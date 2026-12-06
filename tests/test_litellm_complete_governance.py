@@ -38,7 +38,7 @@ def test_work_sensitive_completion_blocked_by_default_approved_providers(tmp_fou
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value"},
+            env={_ICA_KEY_VAR: "rf-secret-value", "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
             sensitivity="work_sensitive",
         )
 
@@ -59,7 +59,7 @@ def test_client_sensitive_completion_also_blocked(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value"},
+            env={_ICA_KEY_VAR: "rf-secret-value", "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
             sensitivity="client_sensitive",
         )
 
@@ -88,7 +88,7 @@ def test_personal_sensitivity_not_gated_by_this_check(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value"},
+            env={_ICA_KEY_VAR: "rf-secret-value", "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
             sensitivity="personal",
         )
 

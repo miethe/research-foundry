@@ -199,7 +199,7 @@ def _complete(
             ],
             source_records=[record],
             paths=paths,
-            env={_ICA_KEY_VAR: _ICA_KEY},
+            env={_ICA_KEY_VAR: _ICA_KEY, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
 
@@ -255,7 +255,7 @@ def test_stamp_nested_only_in_messages_is_refused(tmp_foundry: FoundryPaths) -> 
             model_profile="rf_extract_cheap",
             messages=[tainted_message],
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY},
+            env={_ICA_KEY_VAR: _ICA_KEY, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     assert _TAINTED not in _wire_text(fake)
@@ -317,7 +317,7 @@ def test_unstamped_completion_is_unchanged_regression_floor(
     ):
         result = adapter.complete(
             "ping", model_profile="rf_extract_cheap", paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY},
+            env={_ICA_KEY_VAR: _ICA_KEY, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         )
     assert result["degraded"] is False
     assert result["text"] == "pong"

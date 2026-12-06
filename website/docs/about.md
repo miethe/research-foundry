@@ -177,14 +177,13 @@ Research Foundry is built as part of the Agentic OS ecosystem. To contribute:
 
 ## License
 
-Apache 2.0
+MIT — see [LICENSE](https://github.com/miethe/research-foundry/blob/main/LICENSE).
 
 ## Contact
 
 - **Author:** Nick Miethe
 - **Email:** miethe.dev@gmail.com
 - **GitHub:** https://github.com/miethe/research-foundry
-- **Agentic OS LAN:** 10.42.10.76 (docs, integrations, team infrastructure)
 
 ## Key Links
 
@@ -196,9 +195,6 @@ Apache 2.0
 | Service Contract | docs/projects/research-foundry/SERVICE_CONTRACT.md |
 | Swarm Cost AAR | docs/projects/research-foundry/aars/swarm-orchestration-cost-runs-aar-2026-06-13.md |
 | Roots Wave AAR | docs/projects/research-foundry/aars/roots-wave-high-priority-runs-aar-2026-06-14.md |
-| MeatyWiki | http://10.42.10.76:3020 (LAN) |
-| IntentTree | http://10.42.10.76:5173 (LAN) |
-| CCDash | http://10.42.10.76:3010 (LAN) |
 
 ## FAQ
 
