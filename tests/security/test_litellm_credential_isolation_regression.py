@@ -89,7 +89,7 @@ def test_ica_complete_path_never_reads_vendor_key_env_vars(tmp_foundry) -> None:
     """
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
-    env = _RecordingEnv({_ICA_KEY_VAR: _ICA_KEY_VALUE})
+    env = _RecordingEnv({_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"})
 
     with mock.patch.object(adapter, "available", return_value=True), mock.patch.dict(
         sys.modules, {"litellm": fake}
@@ -132,6 +132,7 @@ def test_vendor_keys_in_os_environ_never_reach_the_wire(
     # env carries the poison AND the RF key; the ICA path must ignore the poison.
     env = {
         _ICA_KEY_VAR: _ICA_KEY_VALUE,
+        "RF_ICA_API_BASE": "https://gateway.example.invalid/v1",
         "ANTHROPIC_API_KEY": _POISON_ANTHROPIC,
         "OPENAI_API_KEY": _POISON_OPENAI,
     }
@@ -175,7 +176,7 @@ def test_os_environ_is_not_mutated_by_the_completion_path(
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY_VALUE},
+            env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     # The ambient vendor vars are untouched (never-clobber contract).
