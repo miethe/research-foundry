@@ -122,7 +122,7 @@ def test_schema_constrained_role_forwards_forced_tool_call(tmp_foundry, profile:
         fake,
         model_profile=profile,
         paths=tmp_foundry,
-        env={_ICA_KEY_VAR: _ICA_KEY_VALUE},
+        env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         tools=[_EXTRACT_TOOL],
         tool_choice=_FORCED_CHOICE,
     )
@@ -158,7 +158,7 @@ def test_no_forbidden_structured_output_key_without_tools(tmp_foundry) -> None:
         fake,
         model_profile="rf_extract_cheap",
         paths=tmp_foundry,
-        env={_ICA_KEY_VAR: _ICA_KEY_VALUE},
+        env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
     )
 
     assert result["degraded"] is False
@@ -181,7 +181,7 @@ def test_free_prose_role_sends_no_tools_and_no_forbidden_keys(tmp_foundry, profi
         fake,
         model_profile=profile,
         paths=tmp_foundry,
-        env={_ICA_KEY_VAR: _ICA_KEY_VALUE},
+        env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
     )
 
     assert result["degraded"] is False
@@ -212,7 +212,7 @@ def test_live_branch_fires_only_when_key_and_available_both_true(
     are both present (provider is ICA for this profile). Every other cell degrades."""
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
-    env = {_ICA_KEY_VAR: _ICA_KEY_VALUE} if has_key else {}
+    env = {_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"} if has_key else {}
 
     with mock.patch.object(adapter, "available", return_value=available), mock.patch.dict(
         sys.modules, {"litellm": fake}

@@ -134,10 +134,10 @@ Profile: work_approved
   Providers: (none; keys required)
   Writebacks: blocked (no keys)
 
-IntentTree: reachable (10.42.10.76:8032)
-ARC: reachable (10.42.10.76:9119)
-MeatyWiki: reachable (10.42.10.76:8765)
-SkillMeat: reachable (10.42.10.76:8080)
+IntentTree: reachable (<host>:8032)
+ARC: reachable (<host>:9119)
+MeatyWiki: reachable (<host>:8765)
+SkillMeat: reachable (<host>:8080)
 NotebookLM: offline (run `notebooklm login` to enable)
 ```
 
