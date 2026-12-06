@@ -543,6 +543,11 @@ def invoke_claim_map(
     def _run() -> ActionEffect:
         result = claim_mapping.build_claim_ledger(run_id, intent_id=intent_id, paths=resolved_paths)
         captured.append(result)
+        # Same post-claim-map strict-assertion step as the drive loop (#74).
+        # Never raises; the claim ledger effect stands either way.
+        from research_foundry.services.assertion_stage import materialize_after_claim_map
+
+        materialize_after_claim_map(run_id, paths=resolved_paths)
         effect_ref = f"{CLAIM_MAP_OPERATION_KIND}:{run_id}"
         return ActionEffect(
             effect_kind="claim_ledger_built",

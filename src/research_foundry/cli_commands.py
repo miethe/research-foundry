@@ -460,6 +460,8 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
 
         from .services import claim_mapping as svc
 
+        from .services.assertion_stage import materialize_after_claim_map
+
         try:
             r = svc.build_claim_ledger(run)
         except RFError as e:
@@ -467,6 +469,14 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
         console.print(f"[green]claim ledger[/green] {r.claims_total} claim(s)")
         for status, n in sorted(r.by_status.items()):
             console.print(f"  {status}: {n}")
+        # Same post-claim-map step the drive loop runs (#74): without it a
+        # stage-by-stage run never produces strict assertions. Never raises.
+        outcome = materialize_after_claim_map(run)
+        if outcome is not None:
+            console.print(
+                f"[green]strict assertions[/green] {outcome.get('status')}"
+                f" ({outcome.get('materialized_count', 0)} materialized)"
+            )
 
     # ----- synthesize -----
     @app.command()
