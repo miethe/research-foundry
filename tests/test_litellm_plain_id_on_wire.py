@@ -119,7 +119,7 @@ def test_wire_model_is_openai_prefixed_plain_id(tmp_foundry, profile: str) -> No
             "ping",
             model_profile=profile,
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY_VALUE},
+            env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     assert result["degraded"] is False
@@ -150,7 +150,7 @@ def test_result_model_field_is_plain_not_suffixed(tmp_foundry) -> None:
             "ping",
             model_profile="rf_verify_balanced",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY_VALUE},
+            env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     assert "[1m]" not in str(result["model"])

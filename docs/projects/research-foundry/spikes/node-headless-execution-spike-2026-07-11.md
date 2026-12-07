@@ -78,7 +78,7 @@ non-Claude provider stacks (GPT-5.x/Perplexity per the KnitWit Operating Spec).
 ## 2. The Web-Tool Feasibility Gate (empirical results)
 
 All three probes were run against the **live IBM ICA gateway** via `~/ica-claude.sh`
-(`ANTHROPIC_BASE_URL=https://api.nextgen-beta.ica.ibm.com/ica`, model
+(`ANTHROPIC_BASE_URL=<gateway endpoint>`, model
 `claude-sonnet-5[1m]`, 1M context confirmed in `modelUsage`). Probes were executed from the Mac; the
 gateway and wrapper are host-independent (see §2.4 caveat).
 

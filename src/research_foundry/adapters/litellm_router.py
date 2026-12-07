@@ -17,6 +17,7 @@ deterministic so routing never depends on network or secrets.
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 from ..config import FoundryConfig
@@ -24,6 +25,25 @@ from ..paths import FoundryPaths
 from ..services import prompt_clearance
 from ..services.governance import GuardContext, guard_check
 from .base import AdapterResult, BaseAdapter, register
+
+_ENV_REF = re.compile(r"^\$\{([A-Z][A-Z0-9_]*)\}$")
+
+
+def _resolve_api_base(value: Any, env: dict[str, str]) -> str | None:
+    """Resolve a profile ``api_base``; ``${VAR}`` reads it from the environment.
+
+    Deployment-specific gateway endpoints stay out of the tracked config: an
+    entry may name an environment variable instead of a URL. An unset variable
+    resolves to ``None`` (the SDK default base), never to the literal text.
+    """
+
+    if not isinstance(value, str) or not value:
+        return None
+    match = _ENV_REF.match(value.strip())
+    if match is None:
+        return value
+    return env.get(match.group(1)) or None
+
 
 # Mapping from a profile's preferred ``provider`` to the env var that would make
 # it live. Used only to *prefer* a reachable provider when keys exist; absence
@@ -112,7 +132,7 @@ class LiteLLMRouterAdapter(BaseAdapter):
             # downstream completion — or the out-of-band swarm reading the routing
             # decision — targets the right OpenAI-compatible endpoint. None for
             # direct-vendor providers that use the SDK default base.
-            "api_base": selected.get("api_base"),
+            "api_base": _resolve_api_base(selected.get("api_base"), env),
             "tier": profile.get("tier"),
             "temperature": profile.get("temperature"),
             "max_tokens": profile.get("max_tokens"),
@@ -325,14 +345,18 @@ class LiteLLMRouterAdapter(BaseAdapter):
                 "violations": [v.rule_id for v in guard_result.violations],
             }
 
-        can_fire = provider == "ica" and self.available() and bool(ica_key)
+        can_fire = provider == "ica" and self.available() and bool(ica_key) and bool(api_base)
         if not can_fire:
             if provider != "ica":
                 reason = "non_ica_provider_completion_unsupported"
             elif not self.available():
                 reason = "litellm_unavailable"
-            else:
+            elif not ica_key:
                 reason = "no_ica_key"
+            else:
+                # An ICA entry without a resolved endpoint must never fall
+                # through to the SDK default base with the ICA key.
+                reason = "no_ica_api_base"
             return {**base, "degraded": True, "reason": reason}
 
         # --- Live path (dark until Gate #2 + key; never reached offline) -------
