@@ -121,7 +121,7 @@ the fetch happens client-side, the model gateway is never asked to run a server 
 ### 2.4 Node-parity caveat **[INFERENCE]**
 
 Probes ran from the Mac. The MeatyWiki-precedent investigation confirmed the node carries a
-**byte-identical** `the leg runner` and `the leg runner settings file` (same IBM gateway URL, same
+**byte-identical** `the leg runner` and `the leg runner settings file` (same gateway URL, same
 model pins) **[VERIFIED by codebase-explorer]**. Gateway tool-execution behavior is a property of the
 *gateway + Claude Code CLI version*, not the client host, so the WebSearch-fails / WebFetch-works
 result is expected to hold on the node. The only unverified variable is the node's local Claude Code

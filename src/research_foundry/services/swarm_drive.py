@@ -99,7 +99,8 @@ _STATUS_BUDGET_EXCEEDED = "budget_exceeded"
 _SUPPORTED_LEGS: frozenset[str] = frozenset({"none", "gateway"})
 # Pre-rename spelling of the gateway leg mode, still accepted on input so
 # existing out-of-band callers keep working; normalized to "gateway" before
-# anything is recorded.
+# anything is recorded. Retire it once the out-of-band operator recipe calls
+# `--llm-legs gateway` (tracked with the deployment of this rename).
 _LEGACY_LEG_ALIASES: dict[str, str] = {"ica": "gateway"}
 
 # gateway per-leg turn-cap ceiling emitted as a hard constraint in the leg-request
