@@ -4,7 +4,7 @@ doc_type: design_spec
 title: "Public Knowledge Platform: Owner Decision Pack"
 status: draft
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-08
 feature_slug: public-knowledge-platform
 owner: project owner
 related_documents:
@@ -19,6 +19,8 @@ related_documents:
 > **Owner intent, 2026-11-13:** The [owner intent](research-foundry-public-knowledge-platform.md#owner-intent-2026-11-13-governs-first-release-scope) supersedes the review-gated human showcase for first-release scope. D2 source rights, D5 separate deployment, and D8 no hosted runs survive; D7 BYOK becomes bring your own model through the toolkit. D3 reviewer quorum and D4 promotion move to the later stage when net-new findings start. The initial domain mix is agent tools and software engineering plus research methods; the earlier picks below remain a historical record, not first-release decisions.
 
 The recommendations below record the earlier proposal; first-release decisions are recorded in the PRD and decision record node_01KZ755YBS3A99PVJBC53R4DTY.
+
+> **Owner picks, 2026-12-08:** D3 = B, D4 = B, D6 = A (stop conditions now, numbers after the pilot) and D9 = A (stable identifiers and canonical paths now; remote read access later) were taken as recommended. The accepted terms, with the two owner-supplied slots (independent reviewer, removal deadline), are in [public-knowledge-platform-owner-picks-2026-12-08.md](public-knowledge-platform-owner-picks-2026-12-08.md).
 
 ## 0. Basis and caveats
 
