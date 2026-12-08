@@ -78,7 +78,7 @@ The runs-viewer facelift shipped partially in v2.1. Several core UX items remain
 
 ### Current state
 
-The runs-viewer is a read-only React SPA (`frontend/runs-viewer`) deployed LAN-only at `10.42.10.76:3030`. Data is a static export: `prebuild-static-data.mjs` calls `rf run export --all`, copies `runs/<id>/run.json` → `public/data/<id>/run.json` plus `public/data/index.json`; Vite bundles it. The viewer never mutates RF data.
+The runs-viewer is a read-only React SPA (`frontend/runs-viewer`) deployed LAN-only at `<node-host>:3030`. Data is a static export: `prebuild-static-data.mjs` calls `rf run export --all`, copies `runs/<id>/run.json` → `public/data/<id>/run.json` plus `public/data/index.json`; Vite bundles it. The viewer never mutates RF data.
 
 v2.1 was shipped by Codex, but verification revealed:
 - Portfolio table shows `run_id` slugs instead of human-readable titles (`deriveRunTitle` exists in `lib/runs.ts:193-202` but `RFRunSummary` lacks the fields it needs).
@@ -308,7 +308,7 @@ After P1 and G-series ship:
 
 - [ ] All P0 child contracts (`task-completion-validator`) reviewed and passed.
 - [ ] F5 implementation plan has `karen` sign-off at feature end.
-- [ ] All P0 workstreams (F1–F4 + F5 core) deployed to `10.42.10.76:3030` and runtime-smoke verified.
+- [ ] All P0 workstreams (F1–F4 + F5 core) deployed to `<node-host>:3030` and runtime-smoke verified.
 - [ ] Zero `[redacted:sensitivity]` markers visible in the viewer after F4 re-export + rebuild.
 - [ ] Every run card shows a non-slug readable title.
 - [ ] Lineage graph renders connector edges; render-level test in CI.

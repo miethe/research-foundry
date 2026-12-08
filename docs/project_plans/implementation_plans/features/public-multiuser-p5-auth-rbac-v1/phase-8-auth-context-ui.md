@@ -44,7 +44,7 @@ target_surfaces:
 seam_tasks:
   - FEAUTH-900
 owner: nick
-contributors: [ui-engineer-enhanced, ICA-Sonnet-4.6, task-completion-validator]
+contributors: [ui-engineer-enhanced, gateway-Sonnet-4.6, task-completion-validator]
 priority: high
 risk_level: medium
 category: "product-planning"
@@ -72,7 +72,7 @@ files_affected:
 **Duration**: ~2-3 days
 **Effort**: 5 story points
 **Dependencies**: P5.1 (AuthProvider contract frozen), P5.4 (Clerk login hook available)
-**Team Members**: `ui-engineer-enhanced` (primary), ICA Sonnet 4.6 (bounded subcomponent offload, gated), `task-completion-validator` (mandatory gate)
+**Team Members**: `ui-engineer-enhanced` (primary), gateway Sonnet 4.6 (bounded subcomponent offload, gated), `task-completion-validator` (mandatory gate)
 
 ---
 
@@ -125,9 +125,9 @@ state.
 |-------|-------|-----------|
 | `AuthContext.tsx` 3-mode core degradation logic | **Claude (sonnet), MUST-stay** | Judgment-heavy: getting the none/local_static/clerk dispatch and the FR-2 resilience behaviors wrong is exactly the class of bug `FEAUTH-900` exists to catch. Not mechanical. |
 | All role-gated-affordance wiring in `AppShell.tsx` / `SettingsScreen.tsx` (which real backend field drives which disabled state) | **Claude (sonnet), MUST-stay** | Must reflect REAL backend contracts (roles, workspace scoping, rate-limit/admin fields) — judgment-heavy, not mechanical. |
-| Individual `AdminSettings/*Panel.tsx` subcomponent widgets (layout, table rendering, form fields) | **ICA Sonnet 4.6, offloadable** | Bounded, contract-clear once the panel's data shape is fixed by `FEAUTH-004`. |
-| `LocalLoginForm.tsx` styling/layout only (not its submit/error-handling logic) | **ICA Sonnet 4.6, offloadable** | Presentational; the auth-flow logic that calls it stays in `AuthContext.tsx`. |
-| **Validator gate** | `task-completion-validator` | MUST review any ICA-produced subcomponent before acceptance — no exceptions. |
+| Individual `AdminSettings/*Panel.tsx` subcomponent widgets (layout, table rendering, form fields) | **gateway Sonnet 4.6, offloadable** | Bounded, contract-clear once the panel's data shape is fixed by `FEAUTH-004`. |
+| `LocalLoginForm.tsx` styling/layout only (not its submit/error-handling logic) | **gateway Sonnet 4.6, offloadable** | Presentational; the auth-flow logic that calls it stays in `AuthContext.tsx`. |
+| **Validator gate** | `task-completion-validator` | MUST review any gateway-produced subcomponent before acceptance — no exceptions. |
 
 ---
 
@@ -211,14 +211,14 @@ state.
 | FEAUTH-001 | AuthContext.tsx core 3-mode abstraction | New `AuthContext.tsx`: Clerk / local_static / none dispatch, FR-2 resilience | AC-5, AC-5a, AC-5c | 1.5 pts | ui-engineer-enhanced | sonnet | adaptive | None (consumes P5.1/P5.4 contracts) |
 | FEAUTH-002 | AppShell.tsx role-gated affordances | Back `NAV_ITEMS` disabled-state with real role checks; defense-in-depth framing | AC-5c | 1 pt | ui-engineer-enhanced | sonnet | adaptive | FEAUTH-001 |
 | FEAUTH-003 | client.ts identity threading + test extension | Thread resolved identity/token through `loopbackGet()`; extend `p5-auth-header.test.ts` per-provider + 403 case | AC-5, AC-5b | 1 pt | ui-engineer-enhanced | sonnet | adaptive | FEAUTH-001 |
-| FEAUTH-004 | Admin settings UI (consumes Phase 6 API) | Extend `SettingsScreen.tsx` with role-gated admin section; 4 subcomponent panels | AC-5c | 1 pt | ui-engineer-enhanced / ICA Sonnet 4.6 (subcomponents) | sonnet | adaptive | FEAUTH-002 |
+| FEAUTH-004 | Admin settings UI (consumes Phase 6 API) | Extend `SettingsScreen.tsx` with role-gated admin section; 4 subcomponent panels | AC-5c | 1 pt | ui-engineer-enhanced / gateway Sonnet 4.6 (subcomponents) | sonnet | adaptive | FEAUTH-002 |
 | FEAUTH-900 | Seam verification: role-gated affordances actually reflect server enforcement, not just optimistic UI state | Cross-phase resilience verification against AUTH-900/RBAC-900/WKSP-900/GATE-900/GATE-901/AUDIT-900 | AC-5, AC-5a, AC-5c | 0.25 pts | ui-engineer-enhanced | sonnet | adaptive | FEAUTH-001, FEAUTH-002, FEAUTH-003, FEAUTH-004 |
 | FEAUTH-901 | Runtime smoke: exercise every target_surfaces entry | Login x2 providers, admin UI, 5 per-role checks, static-export degrade | AC-5 | 0.25 pts | ui-engineer-enhanced | sonnet | adaptive | FEAUTH-900 |
 
 **Model Selection Guidance**: Phase-level default is `sonnet` / `adaptive` (decisions block §6). The
 `AuthContext.tsx` core dispatch and all role-gating wiring stay on Claude per the Offload Plan
-above — do not route those to ICA/Codex regardless of apparent simplicity. Only `AdminSettings/*`
-subcomponent widgets and `LocalLoginForm.tsx` styling/layout may go to ICA Sonnet 4.6, gated behind
+above — do not route those to gateway/Codex regardless of apparent simplicity. Only `AdminSettings/*`
+subcomponent widgets and `LocalLoginForm.tsx` styling/layout may go to gateway Sonnet 4.6, gated behind
 `task-completion-validator`.
 
 ---
@@ -276,11 +276,11 @@ read-only public dataset (AC-5, resilience clause).
 - Do not import the Clerk SDK unconditionally — gate the import behind the resolved provider so
   the static-export bundle never pulls in Clerk (bundle-size / offline-first concern).
 - Keep this file and its direct dispatch logic on Claude (sonnet) per the Offload Plan; only
-  `LocalLoginForm.tsx`'s styling/layout may be ICA-drafted.
+  `LocalLoginForm.tsx`'s styling/layout may be gateway-drafted.
 
 **Files Involved**:
 - `frontend/runs-viewer/src/auth/AuthContext.tsx` - new file, core 3-mode context/provider
-- `frontend/runs-viewer/src/auth/LocalLoginForm.tsx` - new file, local_static login form (logic on Claude, styling may be ICA-drafted)
+- `frontend/runs-viewer/src/auth/LocalLoginForm.tsx` - new file, local_static login form (logic on Claude, styling may be gateway-drafted)
 
 ---
 
@@ -382,7 +382,7 @@ duplicating them) — with:
 ### Task FEAUTH-004: Admin settings UI (consumes Phase 6 backend admin API)
 
 **Estimate**: 1 point
-**Assigned Subagent(s)**: ui-engineer-enhanced (composition/wiring) / ICA Sonnet 4.6 (subcomponent widgets, gated)
+**Assigned Subagent(s)**: ui-engineer-enhanced (composition/wiring) / gateway Sonnet 4.6 (subcomponent widgets, gated)
 **Model**: sonnet
 **Effort**: adaptive
 **Dependencies**: FEAUTH-002
@@ -407,10 +407,10 @@ gating pattern). The section houses four new subcomponent panels under
   status (outbound internet + public domain confirmation).
 
 **Offload note**: the four panel subcomponents (layout, table/list rendering, form field wiring
-against an already-fixed data shape) are ICA Sonnet 4.6 candidates once this task's data contracts
+against an already-fixed data shape) are gateway Sonnet 4.6 candidates once this task's data contracts
 are fixed. The role-gating condition that decides whether the admin section renders at all, and the
 composition of `SettingsScreen.tsx` itself, stay on Claude (sonnet) per the Offload Plan.
-**`task-completion-validator` MUST review any ICA-produced panel before acceptance.**
+**`task-completion-validator` MUST review any gateway-produced panel before acceptance.**
 
 **Acceptance Criteria**:
 - [ ] Admin section renders only for admin/owner roles; hidden (not just visually collapsed) for
@@ -419,7 +419,7 @@ composition of `SettingsScreen.tsx` itself, stay on Claude (sonnet) per the Offl
       backing Phase 6 field is absent/null — never a crash, never silent emptiness.
 - [ ] WCAG 2.1 AA on all new form fields (keyboard nav, labels, visible focus) per PRD NFR
       Accessibility.
-- [ ] Any ICA-produced subcomponent passes `task-completion-validator` review before merge.
+- [ ] Any gateway-produced subcomponent passes `task-completion-validator` review before merge.
 
 **Implementation Notes**:
 - Follow the existing `rv-*`/`it-*` CSS convention (see `frontend/runs-viewer/src/styles/`) — no
@@ -429,10 +429,10 @@ composition of `SettingsScreen.tsx` itself, stay on Claude (sonnet) per the Offl
 
 **Files Involved**:
 - `frontend/runs-viewer/src/screens/SettingsScreen.tsx` - add role-gated admin section
-- `frontend/runs-viewer/src/components/AdminSettings/WorkspaceMembersPanel.tsx` - new (ICA candidate)
-- `frontend/runs-viewer/src/components/AdminSettings/RoleAssignmentPanel.tsx` - new (ICA candidate)
-- `frontend/runs-viewer/src/components/AdminSettings/RateLimitConfigPanel.tsx` - new (ICA candidate)
-- `frontend/runs-viewer/src/components/AdminSettings/AuthProviderStatusPanel.tsx` - new (ICA candidate)
+- `frontend/runs-viewer/src/components/AdminSettings/WorkspaceMembersPanel.tsx` - new (gateway candidate)
+- `frontend/runs-viewer/src/components/AdminSettings/RoleAssignmentPanel.tsx` - new (gateway candidate)
+- `frontend/runs-viewer/src/components/AdminSettings/RateLimitConfigPanel.tsx` - new (gateway candidate)
+- `frontend/runs-viewer/src/components/AdminSettings/AuthProviderStatusPanel.tsx` - new (gateway candidate)
 - `frontend/runs-viewer/src/test/p5-admin-settings.test.tsx` - new, unit tests for role-gating + panel resilience
 
 ---
@@ -571,7 +571,7 @@ This phase is complete when:
       `.claude/evidence/phase-8/` for all 3 provider states + 5 per-role checks (R-P4) — a clean
       unit-test pass alone is not a substitute.
 - [ ] **Reviewer gate**: `task-completion-validator` sign-off, including explicit review of any
-      ICA-produced `AdminSettings/*` subcomponent.
+      gateway-produced `AdminSettings/*` subcomponent.
 
 ---
 
@@ -598,12 +598,12 @@ This phase is complete when:
 | File Path | Lines | Purpose | Subagent |
 |-----------|-------|---------|----------|
 | `frontend/runs-viewer/src/auth/AuthContext.tsx` | new file | 3-mode auth-context core | ui-engineer-enhanced |
-| `frontend/runs-viewer/src/auth/LocalLoginForm.tsx` | new file | local_static login form | ui-engineer-enhanced / ICA (styling only) |
+| `frontend/runs-viewer/src/auth/LocalLoginForm.tsx` | new file | local_static login form | ui-engineer-enhanced / gateway (styling only) |
 | `frontend/runs-viewer/src/app/AppShell.tsx` | ~1-140 | role-gated `NAV_ITEMS` | ui-engineer-enhanced |
 | `frontend/runs-viewer/src/api/client.ts` | ~47-140 | identity/token threading | ui-engineer-enhanced |
 | `frontend/runs-viewer/src/test/p5-auth-header.test.ts` | full file, extended | per-provider + 403 test cases | ui-engineer-enhanced |
 | `frontend/runs-viewer/src/screens/SettingsScreen.tsx` | new section | role-gated admin section | ui-engineer-enhanced |
-| `frontend/runs-viewer/src/components/AdminSettings/*.tsx` | new files | admin subcomponent panels | ICA Sonnet 4.6 (gated) |
+| `frontend/runs-viewer/src/components/AdminSettings/*.tsx` | new files | admin subcomponent panels | gateway Sonnet 4.6 (gated) |
 | `frontend/runs-viewer/src/test/p5-admin-settings.test.tsx` | new file | admin UI unit tests | ui-engineer-enhanced |
 
 ---
@@ -640,7 +640,7 @@ This phase is complete when:
 |------|--------|-----------|
 | Optimistic UI-only role check drifts from real server enforcement (the exact failure mode PRD risk table warns against) | High | `FEAUTH-900` seam verification explicitly tests the mutation path, not just the nav-hide state; server (P5.2/P5.3) remains the actual boundary regardless of FE state. |
 | Clerk SDK bundled into the static-export build, bloating an offline-first artifact | Medium | `AuthContext.tsx` gates the Clerk import behind the resolved provider; verified in `FEAUTH-901`'s static-export smoke check. |
-| ICA-produced `AdminSettings/*` subcomponents diverge from house `rv-*`/`it-*` CSS convention | Medium | `task-completion-validator` review is mandatory before any ICA output is accepted (Offload Plan). |
+| gateway-produced `AdminSettings/*` subcomponents diverge from house `rv-*`/`it-*` CSS convention | Medium | `task-completion-validator` review is mandatory before any gateway output is accepted (Offload Plan). |
 | Missing `roles` array silently defaults to elevated privilege instead of least-privilege | High | AC-5c is a first-class structured AC with its own `verified_by` tasks (`FEAUTH-001`, `FEAUTH-002`, `FEAUTH-900`). |
 | Admin settings UI shape drifts from Phase 6's actual API contract if built before that phase lands | Medium | `FEAUTH-004` depends on Phase 6's admin API by contract reference; `FEAUTH-900`'s `GATE-900`/`GATE-901` sub-items re-verify the seam once both phases are complete. |
 
@@ -663,7 +663,7 @@ This phase is complete when:
 
 Build `AuthContext.tsx` and the role-gating wiring first (Claude, MUST-stay), then extend
 `client.ts`'s identity threading, then build the admin settings UI (composition on Claude,
-subcomponents optionally on ICA), and close with the seam verification and runtime smoke tasks —
+subcomponents optionally on gateway), and close with the seam verification and runtime smoke tasks —
 in that order, since `FEAUTH-900`/`FEAUTH-901` require all four preceding tasks complete.
 
 ### Gotchas

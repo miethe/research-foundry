@@ -63,12 +63,12 @@ files_affected:
 
 ---
 
-> **MUST-STAY — Mode D (auth core). No ICA/Codex offload for any task in this phase.**
+> **MUST-STAY — Mode D (auth core). No gateway/Codex offload for any task in this phase.**
 > Every task below stays on the Claude subscription (sonnet, extended effort by default). This is
 > the P5 auth foundation every later phase (RBAC enforcement, workspace isolation, Clerk, audit,
 > sharing) composes on top of — a defect here propagates everywhere. Per
 > `.claude/skills/planning/references/multi-model-guidance.md` and the parent decisions block §6,
-> P5.1–P5.4 are explicitly excluded from ICA Sonnet 4.6 / Codex offload; only P5.5/P5.7/P5.8
+> P5.1–P5.4 are explicitly excluded from gateway Sonnet 4.6 / Codex offload; only P5.5/P5.7/P5.8
 > (bounded, contract-clear work, behind a `task-completion-validator` gate) are offload-eligible.
 
 > **Not a SPIKE Mode-D human-approval gate.** This phase does not enforce RBAC, does not migrate

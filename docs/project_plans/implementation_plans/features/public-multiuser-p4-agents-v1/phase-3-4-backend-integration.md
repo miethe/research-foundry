@@ -19,7 +19,7 @@ exit_criteria:
 
 [← Back to plan summary](../public-multiuser-p4-agents-v1.md)
 
-**Column conventions**: `Estimate` = story points. `Model`: `opus|sonnet|haiku|gpt-5.5-codex`. `Effort` (claude): `adaptive|extended`. `Provider` (only where offload applies): `claude|ica|codex`. See `.claude/skills/planning/references/multi-model-guidance.md`.
+**Column conventions**: `Estimate` = story points. `Model`: `opus|sonnet|haiku|gpt-5.5-codex`. `Effort` (claude): `adaptive|extended`. `Provider` (only where offload applies): `claude|gateway|codex`. See `.claude/skills/planning/references/multi-model-guidance.md`.
 
 ---
 
@@ -59,8 +59,8 @@ Promote `adapters/claude_agent_sdk.py` from its degraded-mode stub (echoes inten
 **Estimate**: 4 pts
 **Dependencies**: P4.3 complete
 **Isolation**: shared
-**Assigned Subagent(s)**: python-backend-engineer (primary); **ICA Sonnet 4.6** (secondary, bounded endpoints only)
-**Agent Routing**: Contract-clear CRUD/SSE endpoints (API-4.2, API-4.3) are offloadable to ICA Sonnet 4.6 (`~/ica-claude.sh`, `claude-sonnet-4-6[1m]`) **behind a `task-completion-validator` gate** — pipe long prompts via stdin (ICA gotcha). The launch-gate logic (API-4.1) and the accept write-path (API-4.5) are **MUST-stay** on the primary sonnet session: they carry the governance-gate and crown-jewel-write-path logic this whole feature exists to protect.
+**Assigned Subagent(s)**: python-backend-engineer (primary); **gateway Sonnet 4.6** (secondary, bounded endpoints only)
+**Agent Routing**: Contract-clear CRUD/SSE endpoints (API-4.2, API-4.3) are offloadable to gateway Sonnet 4.6 (`the leg runner`, `claude-sonnet-4-6[1m]`) **behind a `task-completion-validator` gate** — pipe long prompts via stdin (gateway gotcha). The launch-gate logic (API-4.1) and the accept write-path (API-4.5) are **MUST-stay** on the primary sonnet session: they carry the governance-gate and crown-jewel-write-path logic this whole feature exists to protect.
 **Integration Owner (R-P3)**: python-backend-engineer owns the API contract this phase produces; P4.5 (frontend) is the consuming owner. See API-4.6 below (seam task).
 
 ### Overview
@@ -72,8 +72,8 @@ Spec §10 endpoints: launch, detail, event streaming (SSE), cancel, accept, arti
 | Task ID | Task Name | Description | Acceptance Criteria | Estimate | Subagent(s) | Model | Effort | Provider | Dependencies |
 |---------|-----------|-------------|----------------------|----------|--------------|-------|--------|----------|--------------|
 | API-4.1 | `POST /api/agent-jobs` launch endpoint | Validates `policy_snapshot`; runs governance `guard_check` before spawn — fails closed on rejection (FR-5, AC-1.2/AC-1.3). | Launch attempt with a rejecting `guard_check` result never spawns a subprocess; test asserts no-spawn on rejection. | 0.75 pt | python-backend-engineer | sonnet | adaptive | claude | ADP-3.3 |
-| API-4.2 | `GET /api/agent-jobs/{id}` detail + `GET .../artifacts` list | Job detail/status (FR-6) + staged-artifacts list distinct from accepted (FR-10). Reuses `reports.py`'s identical-404-for-malformed-vs-missing-id discipline (non-regression on FU-4 partial, see Deferred Items). | 404 responses are indistinguishable for malformed vs. missing `agent_job_id`. | 0.5 pt | python-backend-engineer (delegate) | sonnet | adaptive | **ica** (behind `task-completion-validator` gate) | API-4.1 |
-| API-4.3 | `GET /api/agent-jobs/{id}/events` SSE stream | Server-to-client only v1 (FR-7). Resolve **OQ-A** first: check `api/` for an existing SSE/websocket pattern before deciding new-endpoint vs. reuse. Every streamed event has passed the P4.2 write-time redaction guard (AC-2.1/AC-2.2). | SSE delivers stage-transition events within job lifetime; no unredacted payload reaches the wire. | 1 pt | python-backend-engineer (delegate) | sonnet | adaptive | **ica** (behind `task-completion-validator` gate) | API-4.1, SEC-2.3 |
+| API-4.2 | `GET /api/agent-jobs/{id}` detail + `GET .../artifacts` list | Job detail/status (FR-6) + staged-artifacts list distinct from accepted (FR-10). Reuses `reports.py`'s identical-404-for-malformed-vs-missing-id discipline (non-regression on FU-4 partial, see Deferred Items). | 404 responses are indistinguishable for malformed vs. missing `agent_job_id`. | 0.5 pt | python-backend-engineer (delegate) | sonnet | adaptive | **gateway** (behind `task-completion-validator` gate) | API-4.1 |
+| API-4.3 | `GET /api/agent-jobs/{id}/events` SSE stream | Server-to-client only v1 (FR-7). Resolve **OQ-A** first: check `api/` for an existing SSE/websocket pattern before deciding new-endpoint vs. reuse. Every streamed event has passed the P4.2 write-time redaction guard (AC-2.1/AC-2.2). | SSE delivers stage-transition events within job lifetime; no unredacted payload reaches the wire. | 1 pt | python-backend-engineer (delegate) | sonnet | adaptive | **gateway** (behind `task-completion-validator` gate) | API-4.1, SEC-2.3 |
 | API-4.4 | `POST /api/agent-jobs/{id}/cancel` | Terminates the subprocess and guarantees credential-file cleanup, reusing SEC-2.2's crash-safe cleanup path (FR-8). | Cancel-mid-run leaves zero staged artifacts promoted (AC-3.4); credential temp file confirmed removed. | 0.5 pt | python-backend-engineer | sonnet | adaptive | claude | SEC-2.2, API-4.1 |
 | API-4.5 | `POST /api/agent-jobs/{id}/accept` | Sole write path promoting staged artifacts into Catalog (existing `catalog_service` insert paths) or a report draft (existing `builder_service` block/claim-link APIs); gated by `agent_job_output_requires_review` (FR-9, FR-16). Code-path audit test asserts no other route/service writes directly from agent-job context (AC-3.1–AC-3.3). | Accepted items carry a resolvable `created_by_agent_job_id`; audit test finds zero alternate write paths. | 1 pt | python-backend-engineer | sonnet | extended | claude | API-4.2 |
 | API-4.6 | **Seam task (R-P3)**: freeze API contract for FE consumption | Publish a typed fixture/mock of the job detail shape (incl. `policy_snapshot`), artifacts-list shape, and SSE event schema that P4.5 will build against; verify it satisfies the `propagation_contract` fields named in PRD AC-2.3/AC-3.5/AC-4.4/AC-4.5. This is the explicit cross-owner contract-verification task required by Plan Generator Rule R-P3 (FE+BE phases with overlapping consumption). | Fixture committed; each of the 4 referenced ACs' `propagation_contract` field is satisfied by the fixture shape (spot-checked against the PRD text). | 0.25 pt | python-backend-engineer | sonnet | adaptive | claude | API-4.2, API-4.3, API-4.5 |
@@ -85,7 +85,7 @@ Spec §10 endpoints: launch, detail, event streaming (SSE), cancel, accept, arti
 - [ ] No direct-write code path exists from agent-job context into `catalog_service`/`builder_service` other than `POST .../accept` (audited).
 - [ ] OQ-A resolved and documented (reuse vs. new SSE endpoint) before API-4.3 is marked done.
 - [ ] Seam-task fixture (API-4.6) committed and available to P4.5.
-- [ ] `task-completion-validator` review passed (ICA-delegated tasks reviewed with the same rigor as primary-authored tasks).
+- [ ] `task-completion-validator` review passed (gateway-delegated tasks reviewed with the same rigor as primary-authored tasks).
 
 ---
 

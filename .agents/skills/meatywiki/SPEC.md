@@ -263,7 +263,7 @@ Each `references/` file carries its own `cli_version_range` field in its YAML fr
 
 **Audit date:** 2026-04-14
 **Auditor:** /dev:execute-phase orchestrator (Opus 4.6)
-**Engine PRD:** `/Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/llm_wiki/compilation-engine/PRDs/compilation-engine-v1.md` (795 lines; per-capability A1–A15 in §18)
+**Engine PRD:** `~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/llm_wiki/compilation-engine/PRDs/compilation-engine-v1.md` (795 lines; per-capability A1–A15 in §18)
 
 ### (a) Coverage matrix reconciliation
 

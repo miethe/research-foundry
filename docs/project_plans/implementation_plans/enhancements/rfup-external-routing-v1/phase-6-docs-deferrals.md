@@ -21,7 +21,7 @@ related_documents:
   - docs/project_plans/implementation_plans/enhancements/rfup-external-routing-v1.md
 spike_ref: null
 adr_refs:
-  - /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+  - ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 charter_ref: null
 changelog_ref: CHANGELOG.md
 test_plan_ref: null

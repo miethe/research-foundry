@@ -30,7 +30,7 @@ The skill accepts any of:
 
 1. **Implementation plan path** (preferred): `docs/project_plans/implementation_plans/<category>/<slug>-v1.md`
 2. **Feature slug**: skill resolves to plan path via filesystem search.
-3. **Branch name**: skill infers slug from branch (e.g., `ica/team-features-filtering` → `ica-team-features-filtering`).
+3. **Branch name**: skill infers slug from branch (e.g., `gateway/team-features-filtering` → `ica-team-features-filtering`).
 
 ## Outputs
 

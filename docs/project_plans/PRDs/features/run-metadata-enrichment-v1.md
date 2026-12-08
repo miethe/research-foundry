@@ -97,7 +97,7 @@ Runs in the Research Foundry viewer carry no project, category, or tag metadata 
 
 ### Current state
 
-The runs-viewer SPA (`frontend/runs-viewer`) is a read-only React app deployed LAN-only at `10.42.10.76:3030`. Its data source is a static export: `prebuild-static-data.mjs` invokes `rf run export --all`, which copies `runs/<id>/run.json` → `public/data/<id>/run.json` and builds `public/data/index.json`. Vite bundles the result; the viewer is never writeable.
+The runs-viewer SPA (`frontend/runs-viewer`) is a read-only React app deployed LAN-only at `<node-host>:3030`. Its data source is a static export: `prebuild-static-data.mjs` invokes `rf run export --all`, which copies `runs/<id>/run.json` → `public/data/<id>/run.json` and builds `public/data/index.json`. Vite bundles the result; the viewer is never writeable.
 
 `RFRunExport` (schema 1.1) and `RFRunSummary` (the lighter index.json shape) define the TS contract today. Neither includes `linked_projects`, `category`, `tags`, nor `backlog_idea_ref`. The export is built field-by-field in `export_service.py:export_run()` (~lines 417-436); new `run.yaml` fields are not auto-included.
 
@@ -415,7 +415,7 @@ graph LR
 
 - [ ] `tsc --noEmit` passes with zero errors after all FE changes (excluding pre-existing `__tests__/a11y/` errors).
 - [ ] `rf run export --all` runs to completion on the LAN node with no Python errors.
-- [ ] `pnpm --filter runs-viewer build` succeeds and the SPA loads at `10.42.10.76:3030`.
+- [ ] `pnpm --filter runs-viewer build` succeeds and the SPA loads at `<node-host>:3030`.
 - [ ] Unit tests cover: backfill derivation logic, export threading for each new field, filter reducer.
 - [ ] Runtime-smoke task in Phase 8 covers every `target_surfaces` entry from ACs 5–8.
 

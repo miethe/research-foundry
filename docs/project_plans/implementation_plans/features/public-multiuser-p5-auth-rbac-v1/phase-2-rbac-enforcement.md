@@ -73,7 +73,7 @@ files_affected:
 ---
 
 > **MODE: D — High-Risk Change. MUST-STAY.** This phase is a Mode-D high-risk change per
-> `.claude/rules/delegation-modes.md`: no ICA Sonnet 4.6 offload, no Codex delegation for
+> `.claude/rules/delegation-modes.md`: no gateway Sonnet 4.6 offload, no Codex delegation for
 > implementation. RBAC-enforcement correctness is an explicit public-release blocking control
 > (decisions block §3, Risk 2 — "Server-side RBAC gaps / UI-only enforcement leak", severity
 > **high**). Model routing for this entire phase is `sonnet` / effort `extended`, Claude
@@ -261,7 +261,7 @@ PRD AC-1's format and `verified_by` linkage.
 **Total**: 6.5 pts
 
 **Model Selection Guidance**: This entire phase is `sonnet` / effort `extended` per decisions block
-§6, MUST-stay on the Claude subscription (no ICA Sonnet 4.6, no Codex) — Mode-D classification per
+§6, MUST-stay on the Claude subscription (no gateway Sonnet 4.6, no Codex) — Mode-D classification per
 Risk 2 (server-side RBAC gaps are a public-release blocker).
 
 ---

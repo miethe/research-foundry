@@ -16,7 +16,7 @@ entry_criteria:
 exit_criteria:
   - "Audit-coverage assertion test green: every mutating path in the 6 governed types emits an audit row (or N/A-with-rationale for agent-job launch pending P4)"
   - "Audit-store health probe (AUDIT-004) exists; degraded state is visible via admin warning and API/CLI, not silent"
-  - "task-completion-validator sign-off on the ICA-produced wave"
+  - "task-completion-validator sign-off on the gateway-produced wave"
 related_documents:
   - .claude/worknotes/public-multiuser-p5-auth-rbac/decisions-block.md
   - docs/project_plans/implementation_plans/features/public-multiuser-p5-auth-rbac-v1.md
@@ -37,7 +37,7 @@ target_surfaces:
   - src/research_foundry/services/audit_service.py
 seam_tasks: []
 owner: python-backend-engineer
-contributors: [ICA Sonnet 4.6]
+contributors: [gateway Sonnet 4.6]
 priority: high
 risk_level: medium
 category: "product-planning"
@@ -68,8 +68,8 @@ files_affected:
 schema and connection helper must exist before `audit_event` can extend it. **Not** dependent on
 P5.2/P5.3 (RBAC enforcement / workspace migration) at the schema level; this phase runs in parallel
 with P5.4 (Clerk) and P5.7 (deferred sensitivity) per the wave plan.
-**Team Members**: `python-backend-engineer` (interface + coordination), **ICA Sonnet 4.6** (offload
-wave — mechanical wiring + CLI), `task-completion-validator` (mandatory gate on the ICA wave)
+**Team Members**: `python-backend-engineer` (interface + coordination), **gateway Sonnet 4.6** (offload
+wave — mechanical wiring + CLI), `task-completion-validator` (mandatory gate on the gateway wave)
 
 ---
 
@@ -118,12 +118,12 @@ survive a catalog rebuild the same way identity/RBAC state must.
 
 ---
 
-## Offload Plan (ICA Sonnet 4.6 — one of only 3 phases in this plan with an ICA wave)
+## Offload Plan (gateway Sonnet 4.6 — one of only 3 phases in this plan with a gateway wave)
 
 This phase is contract-clear once the interface is fixed, which is exactly the offload profile the
 decisions block (§2, §6) calls for. Be explicit about the split:
 
-**What's offloaded to ICA Sonnet 4.6**:
+**What's offloaded to gateway Sonnet 4.6**:
 - The mechanical wiring of audit-write calls into the 5 available mutation call-sites (AUDIT-002)
   once `audit_service.py`'s interface and the `audit_event` schema are fixed by Claude.
 - The CLI command implementation for `rf audit list` / `rf audit show` (AUDIT-003), and the
@@ -142,10 +142,10 @@ decisions block (§2, §6) calls for. Be explicit about the split:
 - The audit-store health probe, degraded-health state, admin warning, and public-exposure gate
   (AUDIT-004) — this is the same class of security-adjacent correctness property as the fail-open/
   fail-closed distinction above (a silently-degraded audit store is a governance gap, not a
-  mechanical feature), and stays on Claude in full — not offloaded to ICA at all.
+  mechanical feature), and stays on Claude in full — not offloaded to gateway at all.
 
-**Validator gate (mandatory)**: The ICA-produced wave (AUDIT-002 wiring + AUDIT-003 CLI/API) **must**
-pass `task-completion-validator` review before being considered complete. Do not merge or accept ICA
+**Validator gate (mandatory)**: The gateway-produced wave (AUDIT-002 wiring + AUDIT-003 CLI/API) **must**
+pass `task-completion-validator` review before being considered complete. Do not merge or accept gateway
 output without this gate — this is the phase's primary quality gate (see Quality Gates below) and is
 called out explicitly in the parent plan's Model & Offload Routing section.
 
@@ -158,14 +158,14 @@ called out explicitly in the parent plan's Model & Offload Routing section.
 | Task ID | Task Name | Description | Acceptance Criteria | Estimate | Assigned Subagent(s) | Model | Effort | Dependencies |
 |---------|-----------|--------------|----------------------|----------|------------------------|-------|--------|--------------|
 | AUDIT-001 | `audit_event` schema + `audit_service.py` interface | Design the append-only `audit_event` table (in `rbac.db`) and the `audit_service.py` module: `AuditEvent` dataclass, `record_event`, `list_events`, `get_event`. Claude-owned (not offloaded). | See Task AUDIT-001 below | 1.5 pts | python-backend-engineer | sonnet | adaptive | P5.1 durable store exists |
-| AUDIT-002 | Wire audit-write calls into the 5 available mutation types + N/A note for agent-job launch | Add `audit_service.record_event(...)` calls at the 5 real call-sites; document the 6th (agent-job launch) as N/A-pending-P4 with a reserved taxonomy slot. **ICA offload wave.** | See Task AUDIT-002 below | 1.5 pts | python-backend-engineer (design), **ICA Sonnet 4.6** (wiring) | sonnet | adaptive | AUDIT-001 |
-| AUDIT-003 | `rf audit list`/`show` CLI + `GET /api/audit` read API | Add a `audit` Typer sub-app (`rf audit list`, `rf audit show <id>`) and a thin `api/routers/audit.py` with `GET /api/audit` (cursor-paginated) + `GET /api/audit/{audit_event_id}`. **ICA offload wave.** | See Task AUDIT-003 below | 0.75 pts | **ICA Sonnet 4.6** | sonnet | adaptive | AUDIT-001 |
+| AUDIT-002 | Wire audit-write calls into the 5 available mutation types + N/A note for agent-job launch | Add `audit_service.record_event(...)` calls at the 5 real call-sites; document the 6th (agent-job launch) as N/A-pending-P4 with a reserved taxonomy slot. **gateway offload wave.** | See Task AUDIT-002 below | 1.5 pts | python-backend-engineer (design), **gateway Sonnet 4.6** (wiring) | sonnet | adaptive | AUDIT-001 |
+| AUDIT-003 | `rf audit list`/`show` CLI + `GET /api/audit` read API | Add a `audit` Typer sub-app (`rf audit list`, `rf audit show <id>`) and a thin `api/routers/audit.py` with `GET /api/audit` (cursor-paginated) + `GET /api/audit/{audit_event_id}`. **gateway offload wave.** | See Task AUDIT-003 below | 0.75 pts | **gateway Sonnet 4.6** | sonnet | adaptive | AUDIT-001 |
 | AUDIT-004 | Audit-store degraded-health state + startup/write probe + admin warning + public-exposure gate | Health probe (write-then-read against `rbac.db`'s `audit_event` table) run at `create_app` startup and on-demand; durable `audit_degraded` state; admin-visible warning (`rf audit health`, `GET /api/audit/health`); flags the requirement — enforced at the actual exposure point in P5.6 — that shared/public exposure is blocked while degraded. Claude-owned, not offloaded. | See Task AUDIT-004 below | 0.75 pts | python-backend-engineer | sonnet | adaptive | AUDIT-001 |
 | AUDIT-900 | AC: FE handles missing audit-row fields (conditional) | R-P2 forward-compat AC — applies only if Phase 6/8 ships an admin-settings audit-log UI view. | See Task AUDIT-900 below | 0.25 pts | ui-engineer-enhanced (Phase 8, if applicable) | sonnet | adaptive | AUDIT-001 (schema), Phase 8 (conditional trigger) |
 | **Total** | — | — | — | **4.75 pts** | — | — | — | — |
 
 **Model Selection Guidance**: `python-backend-engineer` owns interface/schema design and reviews the
-ICA output; ICA Sonnet 4.6 executes the two offloadable waves (AUDIT-002 wiring, AUDIT-003 CLI/API)
+gateway output; gateway Sonnet 4.6 executes the two offloadable waves (AUDIT-002 wiring, AUDIT-003 CLI/API)
 behind the mandatory `task-completion-validator` gate. AUDIT-004 (health/degraded-state/exposure-gate)
 stays on Claude in full, same as AUDIT-001. AUDIT-900 is not executed in this phase — it
 is a forward-referenced conditional AC consumed by Phase 8's phase file.
@@ -256,7 +256,7 @@ step consistent with however P5.1 versions that store) and `src/research_foundry
 ### Task AUDIT-002: Wire audit-write calls into the 5 available mutation types (+ N/A note)
 
 **Estimate**: 1.5 points
-**Assigned Subagent(s)**: python-backend-engineer (design of call-site contract), **ICA Sonnet 4.6**
+**Assigned Subagent(s)**: python-backend-engineer (design of call-site contract), **gateway Sonnet 4.6**
 (mechanical wiring)
 **Model**: sonnet
 **Effort**: adaptive
@@ -322,9 +322,9 @@ codebase today, using the concrete call-sites confirmed by direct code read (202
       the mutation still succeeds).
 
 **Implementation Notes**:
-- This is the primary ICA Sonnet 4.6 offload wave. The call-site contract (which function, which
+- This is the primary gateway Sonnet 4.6 offload wave. The call-site contract (which function, which
   `mutation_type`/`action` values, before-or-after-commit placement) is fixed by AUDIT-001 and this
-  task's description — ICA's job is mechanical: import `audit_service`, construct the `AuditEvent`,
+  task's description — the gateway's job is mechanical: import `audit_service`, construct the `AuditEvent`,
   call `record_event`, at each of the 5 named locations. Do not redesign the interface.
 - `task-completion-validator` review of this wave is mandatory before merge (see Quality Gates).
 
@@ -340,7 +340,7 @@ codebase today, using the concrete call-sites confirmed by direct code read (202
 ### Task AUDIT-003: `rf audit list`/`show` CLI + `GET /api/audit` read API
 
 **Estimate**: 0.75 points
-**Assigned Subagent(s)**: **ICA Sonnet 4.6**
+**Assigned Subagent(s)**: **gateway Sonnet 4.6**
 **Model**: sonnet
 **Effort**: adaptive
 **Dependencies**: AUDIT-001
@@ -380,7 +380,7 @@ project conventions exactly (no new patterns):
   dependency is only on P5.1 (not P5.2), so ship the endpoints without a role gate now and add
   `require_role("admin")` as a one-line follow-up once P5.2 merges — do not block this task on P5.2's
   completion. Record this as a note for P5.9's regression pass to confirm it landed.
-- ICA offload wave — same validator gate as AUDIT-002.
+- gateway offload wave — same validator gate as AUDIT-002.
 
 **Files Involved**:
 - `src/research_foundry/api/routers/audit.py` — new.
@@ -554,11 +554,11 @@ This phase is complete when:
 - [ ] **Code Quality**: `flake8`/`mypy` clean on all touched files.
 - [ ] **Architecture**: `audit_event` lives in `.rf_state/rbac.db`, never `catalog.db`; `audit_service.py`
       is the only module performing writes to the `audit_event` table.
-- [ ] **task-completion-validator sign-off on the ICA-produced wave** (AUDIT-002 + AUDIT-003) — this
-      is the phase's primary quality gate; do not merge the ICA output without it.
+- [ ] **task-completion-validator sign-off on the gateway-produced wave** (AUDIT-002 + AUDIT-003) — this
+      is the phase's primary quality gate; do not merge the gateway output without it.
 - [ ] **Seam verification**: N/A — `integration_owner` is null; no cross-owner-specialty seam in this
       phase (both AUDIT-001 design and AUDIT-002/003 offload wiring are backend/python-backend
-      specialty; the ICA/Claude split is an execution-tier distinction, not an owner-specialty one).
+      specialty; the gateway/Claude split is an execution-tier distinction, not an owner-specialty one).
 - [ ] **Runtime smoke**: N/A — `ui_touched: false`; no `.tsx` file is touched by this phase.
 
 No `karen` gate and no human gate apply to this phase (per parent plan Phase Summary table).
@@ -601,15 +601,15 @@ No `karen` gate and no human gate apply to this phase (per parent plan Phase Sum
 |-----------|---------|----------|
 | `src/research_foundry/services/audit_service.py` | New: `AuditEvent`, `record_event`, `list_events`, `get_event`, schema init | python-backend-engineer |
 | `src/research_foundry/services/rbac_store.py` | Reuse connection helper for `rbac.db` | python-backend-engineer |
-| `src/research_foundry/services/catalog_service.py` | Audit hook in `import_run()` | ICA Sonnet 4.6 |
-| `src/research_foundry/services/builder_service.py` | Audit hook in `_save_draft()`, `delete_draft()` | ICA Sonnet 4.6 |
-| `src/research_foundry/services/source_cards.py` | Audit hook in `ingest_source()`/`create_source_card()` | ICA Sonnet 4.6 |
-| `src/research_foundry/api/routers/reports.py` | Audit hook in `publish_preview()` | ICA Sonnet 4.6 |
-| `src/research_foundry/services/writeback.py` | Audit hook in `writeback()` | ICA Sonnet 4.6 |
-| `src/research_foundry/api/routers/audit.py` | New: `GET /api/audit`, `GET /api/audit/{id}`, `GET /api/audit/health` (AUDIT-004) | ICA Sonnet 4.6 (list/get), python-backend-engineer (health) |
-| `src/research_foundry/api/app.py` | Register `audit_router`; startup audit-health probe invocation (AUDIT-004) | ICA Sonnet 4.6 (registration), python-backend-engineer (startup probe) |
-| `src/research_foundry/cli_commands.py` | New `audit_app` Typer sub-app; `rf audit health` (AUDIT-004) | ICA Sonnet 4.6 (`audit_app` base), python-backend-engineer (`health` subcommand) |
-| `src/research_foundry/cli.py` | Register `audit_app` | ICA Sonnet 4.6 |
+| `src/research_foundry/services/catalog_service.py` | Audit hook in `import_run()` | gateway Sonnet 4.6 |
+| `src/research_foundry/services/builder_service.py` | Audit hook in `_save_draft()`, `delete_draft()` | gateway Sonnet 4.6 |
+| `src/research_foundry/services/source_cards.py` | Audit hook in `ingest_source()`/`create_source_card()` | gateway Sonnet 4.6 |
+| `src/research_foundry/api/routers/reports.py` | Audit hook in `publish_preview()` | gateway Sonnet 4.6 |
+| `src/research_foundry/services/writeback.py` | Audit hook in `writeback()` | gateway Sonnet 4.6 |
+| `src/research_foundry/api/routers/audit.py` | New: `GET /api/audit`, `GET /api/audit/{id}`, `GET /api/audit/health` (AUDIT-004) | gateway Sonnet 4.6 (list/get), python-backend-engineer (health) |
+| `src/research_foundry/api/app.py` | Register `audit_router`; startup audit-health probe invocation (AUDIT-004) | gateway Sonnet 4.6 (registration), python-backend-engineer (startup probe) |
+| `src/research_foundry/cli_commands.py` | New `audit_app` Typer sub-app; `rf audit health` (AUDIT-004) | gateway Sonnet 4.6 (`audit_app` base), python-backend-engineer (`health` subcommand) |
+| `src/research_foundry/cli.py` | Register `audit_app` | gateway Sonnet 4.6 |
 | `tests/unit/test_audit_service.py` | Health-probe, durability, `is_healthy_for_exposure()` tests (AUDIT-004) | python-backend-engineer |
 
 ---
@@ -658,7 +658,7 @@ No `karen` gate and no human gate apply to this phase (per parent plan Phase Sum
 | Audit-write failure silently drops a row, breaking the "100% of 6 governed types" guarantee with no visible signal | Medium | `record_event` logs a structured ERROR + OTel error span on any internal write failure — never a silent `except: pass`. Fault-injection test asserts the log/span fire. |
 | Audit-write failure is mistakenly wired to block or roll back the underlying mutation (conflating audit's fail-open contract with RBAC's fail-closed contract) | High | **These are two distinct failure domains and must never be conflated.** `record_event` is called *after* the mutation's own commit and is wrapped in its own internal try/except that never raises outward — a lost audit row cannot roll back or corrupt catalog/draft/writeback state. RBAC authorization (P5.2's `require_role` dependency, evaluated *before* the mutation is attempted) is the opposite: an unresolved identity/role/workspace scope must deny the request. Fail-open applies only to the audit side-channel; fail-closed applies only to the authorization gate. The fault-injection unit test (AUDIT-002 AC) is the concrete guard against this conflation. |
 | `audit_service.py` opens a second, independent SQLite connection to `rbac.db`, risking lock contention or schema drift against Phase 1's connection | Medium | AUDIT-001 explicitly requires reusing Phase 1's connection helper; reconcile the exact helper name/signature with P5.1's shipped implementation at execution time (this phase's entry criterion is the P5.1 store existing, not a hardcoded function name). |
-| ICA-produced wiring (AUDIT-002/003) subtly changes a mutation's return shape or error handling while adding the audit call | Medium | Mandatory `task-completion-validator` gate before merge; fault-injection test isolates whether a failure originates in the audit call vs. the underlying mutation. |
+| gateway-produced wiring (AUDIT-002/003) subtly changes a mutation's return shape or error handling while adding the audit call | Medium | Mandatory `task-completion-validator` gate before merge; fault-injection test isolates whether a failure originates in the audit call vs. the underlying mutation. |
 | Free-text `error_detail` on a `writeback`/`publish_preview` failure accidentally captures a raw secret in the audit row | Low | Pass `error_detail` through `governance.py::scan_secrets`/`_redact` before persisting, mirroring the existing redaction discipline in `middleware/auth.py`. |
 | A persistently-failing audit store goes unnoticed because AUDIT-001/002's fail-open write contract is, by design, silent to the mutation caller — a workspace could run for weeks with 0 audit coverage and no operator would know | High | AUDIT-004: durable health state + startup/on-demand probe + loud admin warning (`rf audit health`/`GET /api/audit/health`) + a public-exposure gate (`is_healthy_for_exposure()`) that P5.6 must call before allowing shared/public exposure. This does not change the fail-open write contract — it makes the degradation visible and gates only the *exposure* decision. |
 | P5.6 forgets to wire `is_healthy_for_exposure()` into its sharing/publish-preview flow, leaving the exposure gate built but unused | Medium | Explicit coordination note in AUDIT-004 and this phase's Integration Points; P5.6's already-scheduled karen public-exposure milestone is the natural review point; flagged again for P5.9's regression sweep to confirm the wiring landed. |
@@ -670,7 +670,7 @@ No `karen` gate and no human gate apply to this phase (per parent plan Phase Sum
 - **Completion**: All 5 tasks (AUDIT-001, AUDIT-002, AUDIT-003, AUDIT-004, AUDIT-900) resolved —
   AUDIT-900 may resolve as N/A-with-rationale in Phase 8 rather than implemented here.
 - **Quality**: All Quality Gates passed, including the mandatory `task-completion-validator` sign-off
-  on the ICA wave.
+  on the gateway wave.
 - **Coverage**: 5 of 5 available governed mutation types produce an audit row (100% of what's
   currently implementable); agent-job launch documented N/A pending P4, with its taxonomy slot
   already reserved (0 follow-up schema changes needed when P4 ships).
@@ -688,10 +688,10 @@ No `karen` gate and no human gate apply to this phase (per parent plan Phase Sum
 ### Implementation Approach
 
 Design the interface once (AUDIT-001, Claude-owned), then offload the repetitive call-site wiring
-(AUDIT-002) and the CLI/API read surface (AUDIT-003) to ICA Sonnet 4.6 behind a validator gate. The
+(AUDIT-002) and the CLI/API read surface (AUDIT-003) to gateway Sonnet 4.6 behind a validator gate. The
 architecturally interesting decisions — where `audit_event` lives, how it reuses Phase 1's store, and
 the fail-open/fail-closed distinction — are exactly the parts that stay on Claude; the mechanical
-"call this function at these 5 places" work is exactly the profile ICA is suited for.
+"call this function at these 5 places" work is exactly the profile gateway is suited for.
 
 ### Gotchas
 
@@ -699,7 +699,7 @@ the fail-open/fail-closed distinction — are exactly the parts that stay on Cla
   through its per-run calls to `import_run()`. Double-wiring both would produce duplicate rows per
   catalog-wide reimport.
 - `_save_draft()` is called from 11 different sites in `builder_service.py` — wiring the audit call
-  there (not at each call-site individually) is both less error-prone and cheaper for the ICA wave.
+  there (not at each call-site individually) is both less error-prone and cheaper for the gateway wave.
   `delete_draft()` is the one exception that needs its own explicit call.
 - Do not gate `GET /api/audit*` on `require_role` in this phase — that dependency doesn't exist yet
   (P5.2 not required by this phase's wave-plan entry). Flag it as a coordination note for P5.9 instead

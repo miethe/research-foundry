@@ -328,10 +328,10 @@ node: an irreversible data migration, human-gated, with its own `karen` mileston
 | P5.2 | RBAC enforcement (5 roles, server-side) | 6.5 | python-backend-engineer | backend-architect | sonnet / extended | **MUST-stay — no offload (Mode D)** | task-completion-validator + **Human gate #2** |
 | P5.3 | Workspace isolation + migration | 6 | data-layer-expert, backend-architect | — | sonnet / extended | **MUST-stay — no offload (Mode D)** | **Human gate #1** + task-completion-validator + **karen** (isolation milestone) |
 | P5.4 | Clerk adapter + OIDC/BYO seam | 5 | backend-architect | ui-engineer-enhanced | sonnet / extended | **MUST-stay — no offload (Mode D)** | **Human gate #3** + task-completion-validator |
-| P5.5 | Audit log (incl. degraded-health probe + exposure gate, AUDIT-004) | 4.75 | python-backend-engineer | ICA Sonnet 4.6 (offload wave) | sonnet / adaptive | ICA offload, gated behind validator (AUDIT-004 Claude-only) | task-completion-validator |
+| P5.5 | Audit log (incl. degraded-health probe + exposure gate, AUDIT-004) | 4.75 | python-backend-engineer | gateway Sonnet 4.6 (offload wave) | sonnet / adaptive | gateway offload, gated behind validator (AUDIT-004 Claude-only) | task-completion-validator |
 | P5.6 | Rate limits + admin settings + sharing/publish-preview gates | 5 | python-backend-engineer | ui-engineer | sonnet / adaptive | none | task-completion-validator + **karen** (public-exposure milestone) |
-| P5.7 | Deferred sensitivity closes (FU-4) | 5 | python-backend-engineer, data-layer-expert | ICA Sonnet 4.6 (offload wave) | sonnet / adaptive | ICA offload, gated behind validator | task-completion-validator |
-| P5.8 | Frontend auth-context + admin UI + role-gated affordances | 5 | ui-engineer-enhanced | ICA Sonnet 4.6 (subcomponents only) | sonnet / adaptive | ICA subcomponents only, gated behind validator | task-completion-validator |
+| P5.7 | Deferred sensitivity closes (FU-4) | 5 | python-backend-engineer, data-layer-expert | gateway Sonnet 4.6 (offload wave) | sonnet / adaptive | gateway offload, gated behind validator | task-completion-validator |
+| P5.8 | Frontend auth-context + admin UI + role-gated affordances | 5 | ui-engineer-enhanced | gateway Sonnet 4.6 (subcomponents only) | sonnet / adaptive | gateway subcomponents only, gated behind validator | task-completion-validator |
 | P5.9 | Regression + E2E + docs + migration runbook | 4 | python-backend-engineer (tests), documentation-writer (docs) | Codex gpt-5.5 (adversarial review, read-only) | sonnet+haiku / adaptive | Codex read-only review only, never implementation | task-completion-validator + **karen** (end-of-feature) + Codex adversarial pass |
 | **Total** | — | **47.25** | — | — | — | — | — |
 
@@ -411,14 +411,14 @@ P5.9 (final phase) cannot be sealed until: FU-2 has a design-spec path in
 
 ## Model & Offload Routing (verbatim from decisions-block §6)
 
-- **P5.1–P5.4**: `sonnet` / `extended`, **MUST-stay — no ICA/Codex offload (Mode D: auth core, RBAC,
+- **P5.1–P5.4**: `sonnet` / `extended`, **MUST-stay — no gateway/Codex offload (Mode D: auth core, RBAC,
   migration, Clerk)**.
-- **P5.5**: `sonnet` / `adaptive` — primary `python-backend-engineer`, **offload wave to ICA Sonnet
+- **P5.5**: `sonnet` / `adaptive` — primary `python-backend-engineer`, **offload wave to gateway Sonnet
   4.6** (bounded/contract-clear), gated behind `task-completion-validator`.
 - **P5.6**: `sonnet` / `adaptive` — `python-backend-engineer` + `ui-engineer`, no offload.
 - **P5.7**: `sonnet` / `adaptive` — `python-backend-engineer`/`data-layer-expert`, **offload wave to
-  ICA Sonnet 4.6**, gated behind `task-completion-validator`.
-- **P5.8**: `sonnet` / `adaptive` — `ui-engineer-enhanced` primary, **ICA Sonnet 4.6 for
+  gateway Sonnet 4.6**, gated behind `task-completion-validator`.
+- **P5.8**: `sonnet` / `adaptive` — `ui-engineer-enhanced` primary, **gateway Sonnet 4.6 for
   subcomponents only**, gated behind `task-completion-validator`.
 - **P5.9**: tests `sonnet`/`adaptive` (`python-backend-engineer`), docs `haiku`/`adaptive`
   (`documentation-writer`), **Codex gpt-5.5 read-only adversarial review** of RBAC completeness +

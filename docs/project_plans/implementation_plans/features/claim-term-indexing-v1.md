@@ -241,7 +241,7 @@ wave_plan:
 
 **Plan ID**: `IMPL-2026-07-24-claim-term-indexing`
 **Date**: 2026-07-24
-**Author**: implementation-planner (ICA-routed sonnet leaf, per decisions block §8)
+**Author**: implementation-planner (gateway-routed sonnet leaf, per decisions block §8)
 **Human Brief**: N/A — not created; the Opus decisions block (`.claude/worknotes/claim-term-indexing/decisions-block.md`) is the equivalent planning-lens artifact for this Tier 2 feature.
 **Related Documents**:
 - **PRD**: `docs/project_plans/PRDs/features/claim-term-indexing-v1.md`
@@ -282,16 +282,16 @@ P1 → P2 → P5, with P3 and P4 forking off P2 and both joining before P5. P1's
 
 | Phase | Title | Estimate | Target Subagent(s) | Model(s) | Notes |
 |-------|-------|----------|--------------------|----------|-------|
-| P1 | Vocabulary + Write-Path Core | 3 pts | ica-executor (python-backend-engineer profile) | claude-sonnet-5[1m] (ICA) | Entry-blocking guard tests gate P2; single flat leaf, no nested agents |
-| P2 | Read-Model Propagation | 4 pts | ica-executor (python-backend-engineer profile) + ica-executor (data-layer-expert profile) for `catalog_terms` DDL | claude-sonnet-5[1m] (ICA) | Highest-risk phase; run-export.ts type bump rides with the backend leaf (D7 dual-update) |
-| P3 | Backfill | 2 pts | ica-executor (python-backend-engineer profile) | claude-sonnet-5[1m] (ICA) | Parallel with P4; modeled on `rights_backfill.py` |
-| P4 | runs-viewer Surfaces | 2 pts | ica-executor (ui-engineer-enhanced profile) | claude-sonnet-5[1m] (ICA) | Parallel with P3; frontend-only file ownership |
-| P5 | Finalization | 1 pt | ica-executor (documentation-writer profile) | claude-sonnet-5[1m] (ICA) | Docs + 3 deferred-item design-spec stubs |
+| P1 | Vocabulary + Write-Path Core | 3 pts | ica-executor (python-backend-engineer profile) | claude-sonnet-5[1m] (gateway) | Entry-blocking guard tests gate P2; single flat leaf, no nested agents |
+| P2 | Read-Model Propagation | 4 pts | ica-executor (python-backend-engineer profile) + ica-executor (data-layer-expert profile) for `catalog_terms` DDL | claude-sonnet-5[1m] (gateway) | Highest-risk phase; run-export.ts type bump rides with the backend leaf (D7 dual-update) |
+| P3 | Backfill | 2 pts | ica-executor (python-backend-engineer profile) | claude-sonnet-5[1m] (gateway) | Parallel with P4; modeled on `rights_backfill.py` |
+| P4 | runs-viewer Surfaces | 2 pts | ica-executor (ui-engineer-enhanced profile) | claude-sonnet-5[1m] (gateway) | Parallel with P3; frontend-only file ownership |
+| P5 | Finalization | 1 pt | ica-executor (documentation-writer profile) | claude-sonnet-5[1m] (gateway) | Docs + 3 deferred-item design-spec stubs |
 | gates (every phase) | Phase gate review | — | task-completion-validator | claude sonnet | MUST-stay verdict class; never offloaded |
 | end | Feature reality check | — | karen | claude opus | End-of-feature gate before merge |
 | **Total** | — | **12 pts** | — | — | — |
 
-**Model column conventions**: all leaf work is `claude-sonnet-5[1m]` via ICA free-tier offload per operator directive; fallback chain is native `claude/claude-sonnet-5` if ICA errors/overloads mid-leaf (re-dispatch the whole leaf — leaves are single-phase and restartable). No external (Codex/Gemini) legs planned; debug escalation to `gpt-5.6-terra` only after 2+ failed Claude cycles.
+**Model column conventions**: all leaf work is `claude-sonnet-5[1m]` via gateway free-tier offload per operator directive; fallback chain is native `claude/claude-sonnet-5` if gateway errors/overloads mid-leaf (re-dispatch the whole leaf — leaves are single-phase and restartable). No external (Codex/Gemini) legs planned; debug escalation to `gpt-5.6-terra` only after 2+ failed Claude cycles.
 
 ## Deferred Items & In-Flight Findings Policy
 
@@ -320,7 +320,7 @@ P5 cannot seal until: all 4 deferred items above have a design-spec path in `def
 
 ## Phase Breakdown
 
-**Column conventions**: `Estimate` = story points. `Model` = `sonnet` (via ICA `claude-sonnet-5[1m]` unless noted). `Effort` = `adaptive` | `extended` for claude leaves (never a size estimate; see `.claude/skills/planning/references/multi-model-guidance.md`).
+**Column conventions**: `Estimate` = story points. `Model` = `sonnet` (via gateway `claude-sonnet-5[1m]` unless noted). `Effort` = `adaptive` | `extended` for claude leaves (never a size estimate; see `.claude/skills/planning/references/multi-model-guidance.md`).
 
 ---
 
@@ -342,7 +342,7 @@ P5 cannot seal until: all 4 deferred items above have a design-spec path in `def
 
 **Validation commands**:
 ```bash
-PYTHONPATH=<execution-worktree>/src /Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/services/test_claim_mapping_term_index.py tests/services/test_assertion_identity_term_index_regression.py tests/services/test_verify_byte_inertness.py -v
+PYTHONPATH=<execution-worktree>/src ~/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/services/test_claim_mapping_term_index.py tests/services/test_assertion_identity_term_index_regression.py tests/services/test_verify_byte_inertness.py -v
 ```
 
 **Phase 1 Quality Gates:**
@@ -373,7 +373,7 @@ PYTHONPATH=<execution-worktree>/src /Users/miethe/dev/homelab/development/resear
 
 **Validation commands**:
 ```bash
-PYTHONPATH=<execution-worktree>/src /Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/services/test_export_service_term_index.py tests/services/test_catalog_terms_sensitivity.py tests/api/test_serve_catalog_term_facets.py -v
+PYTHONPATH=<execution-worktree>/src ~/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/services/test_export_service_term_index.py tests/services/test_catalog_terms_sensitivity.py tests/api/test_serve_catalog_term_facets.py -v
 cd frontend/runs-viewer && npx tsc -p tsconfig.app.json --noEmit
 ```
 
@@ -404,7 +404,7 @@ cd frontend/runs-viewer && npx tsc -p tsconfig.app.json --noEmit
 
 **Validation commands**:
 ```bash
-PYTHONPATH=<execution-worktree>/src /Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/services/test_term_index_backfill.py -v
+PYTHONPATH=<execution-worktree>/src ~/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/services/test_term_index_backfill.py -v
 ```
 
 **Phase 3 Quality Gates:**
@@ -467,7 +467,7 @@ cd frontend/runs-viewer && npx tsc -p tsconfig.app.json --noEmit
 
 **Validation commands**:
 ```bash
-PYTHONPATH=<execution-worktree>/src /Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/ -k "term_index" -v
+PYTHONPATH=<execution-worktree>/src ~/dev/homelab/development/research-foundry/.venv/bin/python -m pytest tests/ -k "term_index" -v
 cd frontend/runs-viewer && npx tsc -p tsconfig.app.json --noEmit
 ```
 
@@ -485,7 +485,7 @@ cd frontend/runs-viewer && npx tsc -p tsconfig.app.json --noEmit
 
 Triggered automatically once Phase 5's quality gates pass.
 
-**Step 1 — Feature Guide**: delegate to `documentation-writer` (haiku or ICA sonnet) to write `.claude/worknotes/claim-term-indexing/feature-guide.md` (What Was Built / Architecture Overview / How to Test / Test Coverage Summary / Known Limitations, <200 lines), frontmatter `doc_type: feature_guide`, `prd_ref`/`plan_ref` set. Commit before opening the PR.
+**Step 1 — Feature Guide**: delegate to `documentation-writer` (haiku or gateway sonnet) to write `.claude/worknotes/claim-term-indexing/feature-guide.md` (What Was Built / Architecture Overview / How to Test / Test Coverage Summary / Known Limitations, <200 lines), frontmatter `doc_type: feature_guide`, `prd_ref`/`plan_ref` set. Commit before opening the PR.
 
 **Step 2 — Open PR**: `gh pr create` with a title ≤70 chars, a summary derived from this plan's Executive Summary, and a Test Plan checklist covering: `pytest` P1-P3 suites, `tsc -p tsconfig.app.json --noEmit`, runtime smoke on P4's three target_surfaces, and the dry-run backfill diff review.
 
@@ -503,7 +503,7 @@ Carried forward from the decisions block §3, with phase-level enforcement:
 | Identity-hash / verify-gate regression | High (likelihood low, impact critical) | Low | P1 guard tests entry-blocking for P2; D8 keeps verify a pure non-consumer | TASK-1.6 |
 | Export/viewer schema drift (`run.json` 1.7) | Medium | Medium | D7 dual-update in the same P2 leaf; real gate is `tsc -p tsconfig.app.json --noEmit` | TASK-2.1, TASK-2.2 |
 | Backfill against verified production bundles | Medium | Medium | `rights_backfill` pattern (dry-run default, idempotent, additive-only); reviewed dry-run diff before any wet run | TASK-3.1, TASK-3.3, TASK-3.4 |
-| ICA leaf process/quality hazards (orphaned leaves, long-session instability, fail-open shortcuts only reviewers catch) | Medium (process) | Medium | `timeout -k` on every dispatch; one phase per leaf, never a marathon; claude-native validator per phase non-negotiable; worktree-interpreter-correct pytest invocation | Every phase's validation commands + gate |
+| gateway leaf process/quality hazards (orphaned leaves, long-session instability, fail-open shortcuts only reviewers catch) | Medium (process) | Medium | `timeout -k` on every dispatch; one phase per leaf, never a marathon; claude-native validator per phase non-negotiable; worktree-interpreter-correct pytest invocation | Every phase's validation commands + gate |
 
 ## Success Metrics
 

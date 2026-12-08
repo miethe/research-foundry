@@ -29,9 +29,9 @@ passes. Phases 4–5 (agents, auth/RBAC hardening) are explicitly OUT of scope h
 
 **Model routing (per MODEL-ROUTING.md):** Opus 4.8 orchestrates + adjudicates gates in-session.
 Sonnet 5 (`claude-sonnet-5`, `xhigh` on the hard waves) does subscription-side implementation.
-ICA Sonnet 4.6 (`~/ica-claude.sh`, `claude-sonnet-4-6[1m]`) takes bounded, contract-clear waves
+gateway Sonnet 4.6 (`the leg runner`, `claude-sonnet-4-6[1m]`) takes bounded, contract-clear waves
 behind a reviewer gate. Codex `gpt-5.5` (`codex exec`, read-only) runs the adversarial review
-pass. Never offload MUST-stay work (anchor contract design, sensitivity paths) to ICA/Codex.
+pass. Never offload MUST-stay work (anchor contract design, sensitivity paths) to gateway/Codex.
 
 ## 1. State as of handoff (2026-07-04)
 
@@ -108,14 +108,14 @@ mid-flight invalidates wave contracts.
 
 Assemble the delegation context bundle once per PR at the plan gate:
 `op context pack --budget 6000 --plan-ref <this file> --project-root ~/dev/homelab/development/research-foundry --project research-foundry`
-Thread the printed path into every delegated leg (`--append-system-prompt-file` for ICA).
+Thread the printed path into every delegated leg (`--append-system-prompt-file` for gateway).
 
 ### PR 1 — Phase 2: Granular Report Audit (branch `feat/public-multiuser-p2`)
 
 | Wave | Scope | Executor | Notes |
 |---|---|---|---|
 | A | Anchor model + AST extraction: add `markdown-it-py`; anchor derivation pass in `export_service.py` emitting `report_anchors` (D8); schema bump; unit tests over fixture runs incl. drift (edit paragraph → hash mismatch → `link_status:"stale"`). | **Sonnet 5 xhigh** (MUST-stay) | Hardest contract work. Do NOT touch sensitivity defaults (`DEFAULT_THRESHOLD="public"`, `export_service.py:48`). |
-| B | API + CLI + catalog surfacing: expose anchors via runs/catalog APIs (`GET /api/reports/{run_id}/anchors` or embedded in run detail — keep read-only, spec §10 report POST endpoints are P3); extend `catalog_service._build_links` (~line 849) to use real anchors for report→claim links; `rf report anchors <run>` + `--sensitivity-threshold` parity. | **ICA Sonnet 4.6** behind review gate | Bounded, contract from Wave A. Pipe long prompts via **stdin** (ICA gotcha); turn cap ~100. |
+| B | API + CLI + catalog surfacing: expose anchors via runs/catalog APIs (`GET /api/reports/{run_id}/anchors` or embedded in run detail — keep read-only, spec §10 report POST endpoints are P3); extend `catalog_service._build_links` (~line 849) to use real anchors for report→claim links; `rf report anchors <run>` + `--sensitivity-threshold` parity. | **gateway Sonnet 4.6** behind review gate | Bounded, contract from Wave A. Pipe long prompts via **stdin** (gateway gotcha); turn cap ~100. |
 | C | Frontend audit upgrade: consume `report_anchors` in `ReportRenderer`/`ReportOverlay`/`ClaimAuditWorkbench` — paragraph+span highlighting, per-section coverage strip, filters (unsupported/contradicted/inference/speculation/stale), paragraph inspector shows exact sources+locators; legacy regex fallback (D9); update `lib/catalog.ts` for static parity (D4). | **Sonnet 5** | Read `current-audit.png` + `mockup-report-builder.png` right panel first. Keep `rv-*` CSS conventions; extend `auditStateMachine.ts`. |
 | R1 | Review gate: Codex `gpt-5.5` read-only adversarial pass over the PR diff (anchors determinism, parity, sensitivity regressions) + Opus adjudication; fix-loop; then full validation (§6), push, PR, **squash-merge to main** (pre-authorized). | Codex + Opus | |
 
@@ -124,8 +124,8 @@ Thread the printed path into every delegated leg (`--append-system-prompt-file` 
 | Wave | Scope | Executor | Notes |
 |---|---|---|---|
 | D | Draft model + service: file-canonical draft store (D10) — `builder_service.py` (create from template/run/collection/blank; block CRUD; claim/source links; revisions); draft verification via D13 checks; export-to-Markdown with frontmatter + stable `[claim:]` links; derived index in catalog.db (version bump, rebuild-safe). | **Sonnet 5 xhigh** (MUST-stay) | Durable-state discipline: never store draft truth in the rebuildable cache. |
-| E | Builder API + CLI: spec §10 report endpoints (`POST /api/reports`, versions, block PATCH, claim-links, verify, publish-preview); publish-preview runs D13 checks fail-closed; `rf report draft *` CLI with threshold parity. | **ICA Sonnet 4.6** behind review gate | Contract-clear from Wave D; stdin prompts; incremental writes. |
-| F | Builder UI: `/builder` route (flip AppShell Builder nav to enabled); layout per `mockup-report-builder.png` — left catalog search (reuse `useCatalog` + `CatalogResultsTable`), center outline+block editor with inline chips, right audit inspector (reuse Wave C components), bottom Claim Basket; coverage/risk live while editing; publish gate UI. **Not a blank markdown editor.** | **Sonnet 5**; Claim Basket + search pane subcomponents may go ICA | Visual grounding: paste mockup into delegate context. Dual-mode: builder is **loopback-only** in v1 — static mode shows read-only published drafts or a disabled state (document choice). |
+| E | Builder API + CLI: spec §10 report endpoints (`POST /api/reports`, versions, block PATCH, claim-links, verify, publish-preview); publish-preview runs D13 checks fail-closed; `rf report draft *` CLI with threshold parity. | **gateway Sonnet 4.6** behind review gate | Contract-clear from Wave D; stdin prompts; incremental writes. |
+| F | Builder UI: `/builder` route (flip AppShell Builder nav to enabled); layout per `mockup-report-builder.png` — left catalog search (reuse `useCatalog` + `CatalogResultsTable`), center outline+block editor with inline chips, right audit inspector (reuse Wave C components), bottom Claim Basket; coverage/risk live while editing; publish gate UI. **Not a blank markdown editor.** | **Sonnet 5**; Claim Basket + search pane subcomponents may go gateway | Visual grounding: paste mockup into delegate context. Dual-mode: builder is **loopback-only** in v1 — static mode shows read-only published drafts or a disabled state (document choice). |
 | R2 | Review gate: Codex adversarial pass (draft durability, publish-gate fail-closed, anchor preservation across revisions) + Opus adjudication; validation; PR; **squash-merge to main**; flip this doc's `status` to completed; run `op story capture` on lessons. | Codex + Opus | |
 
 ## 6. Validation (per PR, before merge)
@@ -164,7 +164,7 @@ revision round-trip preserving anchors.
 5. **CLI threshold parity** (`344a318`): every new read command takes `--sensitivity-threshold`.
 6. **e2e specs w1/w3 exercise today's chip/highlight behavior** — keep them green through the
    D9 migration; extend rather than rewrite.
-7. **ICA delegate gotchas:** long prompts → pipe via stdin; pin `[1m]` aliases; turn caps
+7. **gateway delegate gotchas:** long prompts → pipe via stdin; pin `[1m]` aliases; turn caps
    100–120; require incremental file writes; give FE delegates the mockup image.
 8. **`report_locations` (v1) stays** in the ledger schema for back-compat; V2 anchors are the
    new system of record for report↔claim location links.

@@ -1,5 +1,5 @@
 ---
-title: "SPIKE — Node-Resident Headless Execution of RF Path-B Runs via ica-claude.sh"
+title: "SPIKE — Node-Resident Headless Execution of RF Path-B Runs via the leg runner"
 type: spike
 created: 2026-07-11
 status: draft
@@ -8,7 +8,7 @@ feature_slug: node-headless-execution
 scope: >
   Design (not implement) a node-resident headless executor that drives Research Foundry
   Path-B research runs (discovery + synthesis + deterministic tail) on the agentic nuc
-  (10.42.10.76) using ~/ica-claude.sh (headless Claude Code via IBM ICA), closing gap 1
+  (<node-host>) using the leg runner (headless Claude Code via the model gateway), closing gap 1
   ("the API creates work it cannot finish") from the KnitWit nuc-execution AAR.
 related:
   - docs/projects/research-foundry/aars/knitwit-extension-runs-nuc-execution-aar-2026-07-11.md
@@ -20,7 +20,7 @@ verdict: partial
 verdict_confidence: 0.85
 ---
 
-# SPIKE — Node-Resident Headless Execution of RF Path-B Runs via ica-claude.sh
+# SPIKE — Node-Resident Headless Execution of RF Path-B Runs via the leg runner
 
 > **Mode B — Contract/Spec Drafting.** This is a design document. No node service, executor,
 > or module is implemented here. Every empirical result below is tagged **[VERIFIED]** (a command
@@ -30,25 +30,25 @@ verdict_confidence: 0.85
 
 ## 0. Executive Summary
 
-**Web-tool feasibility verdict: PARTIAL.** Empirically, through the IBM ICA gateway:
+**Web-tool feasibility verdict: PARTIAL.** Empirically, through the model gateway:
 
 - **`WebFetch` WORKS** — client-side URL fetch + local Haiku processing; returns real content. **[VERIFIED]**
 - **`WebSearch` is BROKEN** — it is *listed* as an available tool but *fails on execution* with a
-  gateway `400 {"message":"The provided request is not valid"}` (server-side tool; the ICA gateway
+  gateway `400 {"message":"The provided request is not valid"}` (server-side tool; the model gateway
   does not honor it). **[VERIFIED]**
 
 This does **not** block a node executor, because **Path-B discovery does not need the model's
 `WebSearch` tool at all.** Research Foundry already ships its own `search_router` with live-capable
 discovery providers (Brave, Exa, GitHub) and extraction providers (Firecrawl, Jina). The design
 therefore routes **all web discovery through RF's deterministic search-router (API-key gated), not
-through the model** — sidestepping the broken `WebSearch` entirely — and uses ICA `claude-sonnet-5[1m]`
+through the model** — sidestepping the broken `WebSearch` entirely — and uses gateway `claude-sonnet-5[1m]`
 only for the *intelligence* layers (query strategy, source curation/ranking, deep reading, carding
 judgment, synthesis). The deterministic tail needs no model at all.
 
 **Recommended direction:** Build the executor on RF's **already-scaffolded `AgentJobService`
 subprocess-spawn machinery** (governance guard, SSE events, artifact staging, credential delivery
 all exist today), implementing the currently-missing `research_foundry.agents.sdk_runner` module as
-the headless discovery/synthesis agent — pointed at the ICA gateway. A thinner **`ica-claude.sh`
+the headless discovery/synthesis agent — pointed at the model gateway. A thinner **`the leg runner`
 driver** is a viable faster interim. Either way, the API hands off `planned` runs to the executor via
 a new `awaiting_local_execution` sub-state + a watch/queue, and fan-out (which cannot use the
 interactive-only Workflow tool) is done by a Python driver spawning bounded-concurrency headless
@@ -77,14 +77,14 @@ non-Claude provider stacks (GPT-5.x/Perplexity per the KnitWit Operating Spec).
 
 ## 2. The Web-Tool Feasibility Gate (empirical results)
 
-All three probes were run against the **live IBM ICA gateway** via `~/ica-claude.sh`
+All three probes were run against the **live model gateway** via `the leg runner`
 (`ANTHROPIC_BASE_URL=<gateway endpoint>`, model
 `claude-sonnet-5[1m]`, 1M context confirmed in `modelUsage`). Probes were executed from the Mac; the
 gateway and wrapper are host-independent (see §2.4 caveat).
 
 ### 2.1 Tool inventory — WebSearch/WebFetch are present in the manifest **[VERIFIED]**
 
-`ica-claude.sh --model claude-sonnet-5[1m] --output-format json -p "List the EXACT tool names…"`
+`the leg runner --model claude-sonnet-5[1m] --output-format json -p "List the EXACT tool names…"`
 returned a manifest including `Bash`, `Read`, `Write`, `Edit`, `Agent`, `Task*`, `Skill`,
 `Workflow`, **`WebFetch`**, **`WebSearch`**, plus MCP servers (`context7`, `intenttree`, `stitch`,
 `openai-docs`). Presence in the manifest is necessary but **not sufficient** — a listed tool can
@@ -100,9 +100,9 @@ Received Model Group=claude-haiku-4-5, Available Model Group Fallbacks=None
 ```
 
 `server_tool_use.web_search_requests: 0` confirms nothing executed. **`WebSearch` is a server-side
-tool** — the search is executed by the Anthropic API backend, and the ICA gateway rejects that
+tool** — the search is executed by the Anthropic API backend, and the model gateway rejects that
 server-tool request (it routes the search sub-call to a `claude-haiku-4-5` model group that the
-gateway will not serve). **Conclusion: the model's `WebSearch` cannot be relied on through ICA.**
+gateway will not serve). **Conclusion: the model's `WebSearch` cannot be relied on through gateway.**
 
 ### 2.3 WebFetch — WORKS on execution **[VERIFIED]**
 
@@ -115,21 +115,21 @@ The page's main heading is **"Example Domain"**.
 `modelUsage` shows a small `claude-haiku-4-5[1m]` pass (208 in / 19 out) alongside the sonnet-5 main
 turn — i.e. Claude Code fetched the URL **client-side** and used its internal small model to process
 the page. `server_tool_use.web_fetch_requests: 0` confirms it is **not** a server-side tool. Because
-the fetch happens client-side, the ICA gateway is never asked to run a server tool, so it succeeds.
-**Conclusion: `WebFetch` is fully usable through ICA for reading known URLs.**
+the fetch happens client-side, the model gateway is never asked to run a server tool, so it succeeds.
+**Conclusion: `WebFetch` is fully usable through gateway for reading known URLs.**
 
 ### 2.4 Node-parity caveat **[INFERENCE]**
 
 Probes ran from the Mac. The MeatyWiki-precedent investigation confirmed the node carries a
-**byte-identical** `~/ica-claude.sh` and `~/.claude/ica-settings.json` (same IBM gateway URL, same
+**byte-identical** `the leg runner` and `the leg runner settings file` (same IBM gateway URL, same
 model pins) **[VERIFIED by codebase-explorer]**. Gateway tool-execution behavior is a property of the
 *gateway + Claude Code CLI version*, not the client host, so the WebSearch-fails / WebFetch-works
 result is expected to hold on the node. The only unverified variable is the node's local Claude Code
-CLI version. **→ Phase 0 must re-run the three probes on the node (`ssh agentic-nuc`) before build.**
+CLI version. **→ Phase 0 must re-run the three probes on the node (`ssh node-host`) before build.**
 
 ### 2.5 Why PARTIAL is still a green light
 
-| Path-B web need | Normal (interactive) tool | On ICA | Replacement on-node |
+| Path-B web need | Normal (interactive) tool | On gateway | Replacement on-node |
 |---|---|---|---|
 | Find candidate URLs from a query | `WebSearch` | ❌ broken | **RF `search_router` discovery providers** (Brave/Exa/GitHub) |
 | Read a known URL into a source card | `WebFetch` | ✅ works | `WebFetch` **or** RF `search_router` extraction providers (Firecrawl/Jina) |
@@ -144,20 +144,20 @@ deterministic substitute. **The executor is designed to not call the model's web
 ### 3.1 MeatyWiki is NOT a headless-executor precedent **[VERIFIED]**
 
 Investigation found MeatyWiki runs as a **permanent daemon** (`meatywiki-portal.service` +
-`-ui.service`); it does **not** run a headless ICA executor. External delegators (the Operator,
-CCDash) invoke `~/ica-claude.sh` **on-demand** via the Python `IcaDelegateAdapter`
+`-ui.service`); it does **not** run a headless gateway executor. External delegators (the Operator,
+CCDash) invoke `the leg runner` **on-demand** via the Python `IcaDelegateAdapter`
 (`agentic_meta_dev/src/operator_core/adapters/ica_delegate.py`), which shells
-`ica-claude.sh --append-system-prompt-file <ctx> --output-format json -p <prompt>`, captures the JSON
+`the leg runner --append-system-prompt-file <ctx> --output-format json -p <prompt>`, captures the JSON
 envelope, redacts secrets, and returns an `AdapterResult`. **No timer/cron/queue and no web-tool use**
 — MW's delegations are Bash/file/reasoning work. **Reusable patterns for RF:** (a) the wrapper +
 availability-probe, (b) JSON-envelope capture, (c) fail-closed redaction before persistence,
 (d) `--append-system-prompt-file` for injecting agent-persona context. **Not reusable:** MW gives RF
 no batch-executor or fan-out pattern — RF must design its own.
 
-### 3.2 `ica-claude.sh` wrapper **[VERIFIED]**
+### 3.2 `the leg runner` wrapper **[VERIFIED]**
 
-`exec claude --settings ~/.claude/ica-settings.json --fallback-model <opus/sonnet/haiku [1m] chain> "$@"`.
-Pins `ANTHROPIC_MODEL=claude-opus-4-8[1m]`; `ica-settings.json` sets
+`exec claude --settings the leg runner settings file --fallback-model <opus/sonnet/haiku [1m] chain> "$@"`.
+Pins `ANTHROPIC_MODEL=claude-opus-4-8[1m]`; `the leg runner settings file` sets
 `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5[1m]`. `--model claude-sonnet-5[1m]` override works
 **[VERIFIED]**. The wrapper does **not** pass `--allowedTools` — tool governance is Claude Code's, so
 the executor must pass its own `--allowedTools` to constrain the headless agent (see §4.4).
@@ -200,7 +200,7 @@ discovery run with a real key is still pending. **This is the substitute for the
 
 The headless agent **never** calls the model's `WebSearch`. All URL discovery goes through RF's
 `search_router` (discovery providers, API-key gated). Reading/extraction goes through the
-`search_router` extraction providers (Firecrawl/Jina) **or** `WebFetch` (which works on ICA). ICA
+`search_router` extraction providers (Firecrawl/Jina) **or** `WebFetch` (which works on gateway). gateway
 `claude-sonnet-5[1m]` supplies only: query-strategy expansion, candidate ranking/curation, deep
 reading judgment, source-card authoring, and synthesis narrative. The deterministic tail is model-free.
 
@@ -214,9 +214,9 @@ POST /api/runs  ──►  planned  ──►  awaiting_local_execution  (handof
                                           ▼
    ┌──────────────────────── DISCOVERY (Python fan-out driver) ─────────────────────────┐
    │  bounded-concurrency subagents, each a headless job:                                │
-   │   [ICA sonnet-5] plan queries  ─►  [RF search_router] Brave/Exa/GitHub → URLs       │
-   │   [RF search_router] Firecrawl/Jina extract  (or [ICA] WebFetch) → page text        │
-   │   [ICA sonnet-5] read + judge + author source_card.md → runs/<id>/sources/          │
+   │   [gateway sonnet-5] plan queries  ─►  [RF search_router] Brave/Exa/GitHub → URLs       │
+   │   [RF search_router] Firecrawl/Jina extract  (or [gateway] WebFetch) → page text        │
+   │   [gateway sonnet-5] read + judge + author source_card.md → runs/<id>/sources/          │
    └────────────────────────────────────────────┬───────────────────────────────────────┘
                                                  ▼
    ┌──────────────── DETERMINISTIC TAIL (no model) — same host, shared FS ───────────────┐
@@ -232,15 +232,15 @@ POST /api/runs  ──►  planned  ──►  awaiting_local_execution  (handof
 **Option A (RECOMMENDED, strategic): `AgentJobService` + implement `sdk_runner`.**
 Implement the missing `research_foundry.agents.sdk_runner` as the headless discovery/synthesis agent
 (Claude Agent SDK or a `claude -p` harness), spawned by the existing `spawn_job()`. Point its
-`ANTHROPIC_BASE_URL`/model at the ICA gateway (reuse `ica-settings.json`). It calls the existing
+`ANTHROPIC_BASE_URL`/model at the model gateway (reuse `the leg runner settings file`). It calls the existing
 job-tool catalog (`run_search`, `extract_urls`, `create_source_card`) — all RF-native, all governed.
 - **Pros:** governance guard, SSE progress, artifact staging, credential delivery, cancellation, and
   RBAC scoping **already exist**; tools are RF-owned (no model-web-tool dependency); single coherent
   governance surface; artifacts land through RF's redaction path.
-- **Cons:** must build `sdk_runner`; must confirm the SDK/harness honors ICA base-url + `[1m]` model.
+- **Cons:** must build `sdk_runner`; must confirm the SDK/harness honors gateway base-url + `[1m]` model.
 
-**Option B (interim, thinner): external `ica-claude.sh` driver.**
-A Python/shell driver fans out `ica-claude.sh --model claude-sonnet-5[1m] --append-system-prompt-file
+**Option B (interim, thinner): external `the leg runner` driver.**
+A Python/shell driver fans out `the leg runner --model claude-sonnet-5[1m] --append-system-prompt-file
 <rf_*_agent_persona> --allowedTools Bash,Read,Write --output-format json -p <task>` subprocesses.
 Carders reach the web by shelling `rf search` / `rf fetch` (which internally use `search_router`),
 **not** the model's `WebSearch`.
@@ -276,16 +276,16 @@ as the durable path once `sdk_runner` exists. Both share the §4.3 handoff and �
 
 The interactive **Workflow tool is unavailable headless** — fan-out is done by a **driver process**:
 
-- **Discovery lead (1 ICA call):** given `swarm_plan`/`research_brief`, expand into N source-strategy
+- **Discovery lead (1 gateway call):** given `swarm_plan`/`research_brief`, expand into N source-strategy
   work units (query clusters / domains). Mirrors the `rf_discovery_lead` persona.
 - **Driver fan-out (Python):** spawn N discovery/carding subagents with **bounded concurrency**
-  (Option A: `spawn_job()` per unit; Option B: `ica-claude.sh` subprocess per unit). Each subagent
-  works its assigned query cluster: `search_router` discovery → extraction → ICA-authored
+  (Option A: `spawn_job()` per unit; Option B: `the leg runner` subprocess per unit). Each subagent
+  works its assigned query cluster: `search_router` discovery → extraction → gateway-authored
   `source_card.md`. Personas already exist as agent definitions (`rf_domain_researcher`,
   `rf_source_scout`, `rf_deep_reader`, `rf_source_carder`) and are injected via
   `--append-system-prompt-file` (Option B) or the SDK agent config (Option A).
-- **Note:** headless ICA sessions *do* expose the `Agent`/`Task` tools **[VERIFIED in §2.1]**, so a
-  single ICA orchestrator *could* self-fan-out. **Rejected:** its subagents inherit the same broken
+- **Note:** headless gateway sessions *do* expose the `Agent`/`Task` tools **[VERIFIED in §2.1]**, so a
+  single gateway orchestrator *could* self-fan-out. **Rejected:** its subagents inherit the same broken
   `WebSearch`, one long session is hard to rate-limit/cancel, and it duplicates `AgentJobService`.
   An **external driver with explicit bounded concurrency** is preferred.
 - **Barrier + tail:** driver waits for all carders (or a timeout/partial-quorum), then runs the
@@ -301,16 +301,16 @@ The interactive **Workflow tool is unavailable headless** — fan-out is done by
 
 | Stage | Engine | Model | Effort | Rationale |
 |---|---|---|---|---|
-| Query strategy / discovery-lead planning | ICA headless | `claude-sonnet-5[1m]` | adaptive | Judgment; cheap free-tier offload; 1M context holds brief + plan |
+| Query strategy / discovery-lead planning | gateway headless | `claude-sonnet-5[1m]` | adaptive | Judgment; cheap free-tier offload; 1M context holds brief + plan |
 | URL discovery (find candidates) | **RF `search_router`** | — (no model) | — | Deterministic providers; **replaces broken `WebSearch`** |
-| Page extraction (read known URL) | RF extraction providers **or** `WebFetch` | — / client-side Haiku | — | Both work; `WebFetch` verified on ICA |
-| Deep read + source-card authoring | ICA headless | `claude-sonnet-5[1m]` | adaptive | Curation/credibility judgment |
-| Synthesis draft (narrative) | ICA headless | `claude-sonnet-5[1m]` | adaptive | Path-B uses `synthesize --deterministic --draft`; model drafts prose only |
+| Page extraction (read known URL) | RF extraction providers **or** `WebFetch` | — / client-side Haiku | — | Both work; `WebFetch` verified on gateway |
+| Deep read + source-card authoring | gateway headless | `claude-sonnet-5[1m]` | adaptive | Curation/credibility judgment |
+| Synthesis draft (narrative) | gateway headless | `claude-sonnet-5[1m]` | adaptive | Path-B uses `synthesize --deterministic --draft`; model drafts prose only |
 | Extract / claim-map / verify / bundle / writeback | **`rf` deterministic tail** | — (no model) | — | Model-free by design; the governance authority |
 
-ICA fallback chain (`opus-4-8[1m] → … → sonnet-5 → haiku`) degrades under load; pin `sonnet-5` via
+gateway fallback chain (`opus-4-8[1m] → … → sonnet-5 → haiku`) degrades under load; pin `sonnet-5` via
 `--model` for cost/consistency. **Cost note [INFERENCE]:** probe envelopes reported
-`total_cost_usd ≈ $0.78–1.05` per call, but ICA is the **free owner-offload tier** — the dollar figure
+`total_cost_usd ≈ $0.78–1.05` per call, but gateway is the **free owner-offload tier** — the dollar figure
 is the notional native-API equivalent, not an actual charge. The real constraint is **rate limits**,
 not spend (see §6).
 
@@ -322,10 +322,10 @@ not spend (see §6).
   the AAR (§4) both record that concurrent deep swarms trigger carder rate-limiting. The executor
   **must hold a node-global lock** so only one deep run executes at once; additional
   `awaiting_local_execution` runs queue behind it. Reuse the redeploy `flock` pattern.
-- **Bounded intra-run fan-out.** Cap parallel carders (start **≤4**, tune) to stay within ICA
+- **Bounded intra-run fan-out.** Cap parallel carders (start **≤4**, tune) to stay within gateway
   free-tier limits. The driver owns a semaphore; on `429`/gateway-degrade, back off and retry with
   jitter (mirror the AAR's "sequential discipline paid off").
-- **ICA degrade-safe.** On repeated gateway failures the run pauses to `awaiting_local_execution`
+- **gateway degrade-safe.** On repeated gateway failures the run pauses to `awaiting_local_execution`
   (re-queue) rather than failing hard — matches `search_router`'s degrade-safe ethos.
 - **Cancellation** already exists via `AgentJobService.cancel_job` (Option A) — child unlinked, status
   → `canceled`.
@@ -338,10 +338,10 @@ not spend (see §6).
 |---|---|---|---|---|
 | R1 | Node Claude Code CLI version behaves differently than Mac for web tools | High | Low | **Phase 0** re-runs the 3 probes on-node before any build (§2.4) |
 | R2 | `search_router` providers never live-validated (only offline) → no real URLs | High | Medium | Phase 1 gates on a live `rf search` run with a real `RF_BRAVE_API_KEY`; deal-breaker if unfixable |
-| R3 | `WebSearch` silently "fixed" then re-broken by ICA changes → design regresses to depend on it | Medium | Low | Design **never** uses model `WebSearch`; immune by construction |
-| R4 | Concurrent swarms rate-limited by ICA free tier | High | High (if unguarded) | Global one-swarm lock + bounded fan-out + backoff (§6) |
+| R3 | `WebSearch` silently "fixed" then re-broken by gateway changes → design regresses to depend on it | Medium | Low | Design **never** uses model `WebSearch`; immune by construction |
+| R4 | Concurrent swarms rate-limited by gateway free tier | High | High (if unguarded) | Global one-swarm lock + bounded fan-out + backoff (§6) |
 | R5 | FS split-brain (agents write local, tail runs elsewhere) — the AAR shim trap | High | Low on-node | Executor pins on-node `rf`; both stages same host; never use `AOS_TARGET=node` shim |
-| R6 | `sdk_runner` (Option A) can't honor ICA base-url/`[1m]` model | Medium | Low | Interim Option B (`ica-claude.sh`) is verified-working; de-risks Option A |
+| R6 | `sdk_runner` (Option A) can't honor gateway base-url/`[1m]` model | Medium | Low | Interim Option B (`the leg runner`) is verified-working; de-risks Option A |
 | R7 | API scaffolds untracked runs the destructive viewer-deploy deletes (AAR gap 2) | High | Medium | Adjacent fix: API commits executed runs; non-destructive deploy (out of build scope, flagged) |
 | R8 | Governance bypass in headless path (secrets, sensitivity) | High | Low | Option A reuses wired governance guard (exit 3→422) + redaction; Option B must add redaction (copy `IcaDelegateAdapter`) |
 | R9 | Quality regression vs interactive Path-B (191 claims / 0 unsupported baseline) | Medium | Medium | Keep `[claim:clm_NNN]` gate + authoritative `rf verify`; compare first headless run against baseline before trusting |
@@ -362,8 +362,8 @@ not spend (see §6).
   /api/runs` set it; add the executor watch/claim loop + node-global one-swarm `flock`; atomic
   `awaiting_local_execution → running` claim.
 - **Phase 3 — Discovery driver + fan-out MVP (Option B) (5 pt).** Python driver spawning bounded
-  `ica-claude.sh` carder subprocesses (personas via `--append-system-prompt-file`, hardened
-  `--allowedTools`), each using `rf search`/`rf fetch` + ICA carding. Barrier → deterministic tail
+  `the leg runner` carder subprocesses (personas via `--append-system-prompt-file`, hardened
+  `--allowedTools`), each using `rf search`/`rf fetch` + gateway carding. Barrier → deterministic tail
   (pin on-node `rf`) → authoritative `rf verify` gate → writeback + viewer re-export. Add redaction.
 - **Phase 4 — First governed headless run + baseline compare (2 pt).** Execute one real deep run
   headless; compare claims/unsupported against the interactive baseline (AAR: 191 claims / 0 unsup).
@@ -371,7 +371,7 @@ not spend (see §6).
 - **Phase 5 (strategic migration) — `sdk_runner` + `AgentJobService` (8 pt).** Implement
   `research_foundry.agents.sdk_runner`; migrate fan-out to `spawn_job()` with the RF-native job-tool
   catalog; retire the hand-rolled Option-B lifecycle in favor of the wired governance/SSE/artifact
-  surface. Confirm SDK honors ICA base-url + `[1m]` (R6).
+  surface. Confirm SDK honors gateway base-url + `[1m]` (R6).
 
 **Suggested tier:** the full build (Phases 0–5) is **Tier 3** (≥13 pts, no comparable past feature,
 `risk_level: high`) → warrants a PRD + Implementation Plan after this spike. The MVP subset
@@ -383,9 +383,9 @@ not spend (see §6).
 
 - **ADR-N1 — "Headless RF discovery routes web I/O through `search_router`, never the model's web
   tools."** Records the empirical WebSearch-broken / WebFetch-works finding as the forcing function
-  and makes provider-based discovery the standing architecture (immune to ICA tool regressions).
+  and makes provider-based discovery the standing architecture (immune to gateway tool regressions).
 - **ADR-N2 — "Node executor is a governed job, not an ad-hoc script."** Chooses `AgentJobService` +
-  `sdk_runner` as the durable substrate (with `ica-claude.sh` driver as sanctioned interim), so the
+  `sdk_runner` as the durable substrate (with `the leg runner` driver as sanctioned interim), so the
   headless path inherits governance/redaction/SSE rather than re-implementing them.
 - **ADR-N3 — "One deep swarm at a time is a node-global invariant."** Elevates the memory/AAR
   operational rule to an enforced lock in the executor.
@@ -395,7 +395,7 @@ not spend (see §6).
 ## 10. Handoff Checklist (for `prd-writer` / `implementation-planner`)
 
 - [ ] Phase 0 probes re-run on-node and passing (WebFetch ✅, WebSearch ❌-expected, `rf search` live ✅).
-- [ ] Decision recorded: MVP via Option B (`ica-claude.sh` driver) then migrate to Option A (`sdk_runner`).
+- [ ] Decision recorded: MVP via Option B (`the leg runner` driver) then migrate to Option A (`sdk_runner`).
 - [ ] `awaiting_local_execution` sub-state spec'd in `SERVICE_CONTRACT.md`; `planned` semantics clarified.
 - [ ] Executor systemd `--user` unit design (watch loop, `flock`, linger) drafted for the node.
 - [ ] `--allowedTools` least-privilege allowlist defined for headless carders.
@@ -409,15 +409,15 @@ not spend (see §6).
 
 | Claim | Status | Evidence |
 |---|---|---|
-| ICA lists WebSearch + WebFetch | VERIFIED | tool-list probe output (§2.1) |
-| WebSearch fails on ICA (400, server-tool) | VERIFIED | `WEBSEARCH_FAILED … Model Group=claude-haiku-4-5` (§2.2) |
-| WebFetch works on ICA (client-side) | VERIFIED | returned "Example Domain"; local haiku pass (§2.3) |
-| `--model claude-sonnet-5[1m]` override works via ica-claude.sh | VERIFIED | `modelUsage` shows sonnet-5, 1M ctx |
-| MeatyWiki has no headless ICA executor (daemon + on-demand adapter) | VERIFIED | codebase-explorer read of units + `ica_delegate.py` |
+| gateway lists WebSearch + WebFetch | VERIFIED | tool-list probe output (§2.1) |
+| WebSearch fails on gateway (400, server-tool) | VERIFIED | `WEBSEARCH_FAILED … Model Group=claude-haiku-4-5` (§2.2) |
+| WebFetch works on gateway (client-side) | VERIFIED | returned "Example Domain"; local haiku pass (§2.3) |
+| `--model claude-sonnet-5[1m]` override works via the leg runner | VERIFIED | `modelUsage` shows sonnet-5, 1M ctx |
+| MeatyWiki has no headless gateway executor (daemon + on-demand adapter) | VERIFIED | codebase-explorer read of units + `ica_delegate.py` |
 | `AgentJobService` spawns subprocess SDK jobs; governance/SSE/artifacts/tools wired | VERIFIED | grep of `agent_job_service.py` + `agent_jobs.py` |
 | `research_foundry.agents.sdk_runner` referenced but not implemented (empty `agents/`) | VERIFIED | `ls src/research_foundry/agents/` empty; `_cmd_module` ref |
 | `search_router` has Brave/Exa/Firecrawl/GitHub/Jina, offline-first, env-key gated | VERIFIED | grep of `search_router/providers/*.py` |
 | `POST /api/runs` leaves runs `planned` | VERIFIED | AAR §2 + runs router / export status |
-| Node ICA behavior == Mac ICA behavior | INFERENCE | identical wrapper/settings/gateway; node CLI version unverified → Phase 0 |
+| Node gateway behavior == Mac gateway behavior | INFERENCE | identical wrapper/settings/gateway; node CLI version unverified → Phase 0 |
 | `search_router` returns real URLs with a live key | INFERENCE | providers implemented; validated offline only (memory) → Phase 1 |
-| ICA reported `$` cost is notional (free offload tier) | INFERENCE | global CLAUDE.md: ICA = free owner-scoped offload |
+| gateway reported `$` cost is notional (free offload tier) | INFERENCE | global CLAUDE.md: gateway = free owner-scoped offload |

@@ -282,7 +282,7 @@ graph TD
 
 ### External dependencies
 
-- **IntentTree Web** (sibling AOS app, `web/` sub-tree at `:8032` on `agentic-nuc`): fork target. React + Vite + React Query + Tailwind stack. Similarity 0.92 to the target viewer.
+- **IntentTree Web** (sibling AOS app, `web/` sub-tree at `:8032` on `node-host`): fork target. React + Vite + React Query + Tailwind stack. Similarity 0.92 to the target viewer.
 - **MeatyWiki Portal `ArtifactLineageGraph`** (`src/components/workflow/viewer/artifact-lineage-graph.tsx`): copy-and-adapt target. Custom SVG DAG, no external graph library, bundle ≤ 80 KB gz.
 - **`@miethe/ui`**: card and modal component framework. Compatibility audit against the IntentTree fork's existing component usage required before Phase 3 (OQ-5).
 
@@ -296,7 +296,7 @@ graph TD
 
 ### Assumptions
 
-- A1: The IntentTree Web fork is a separate directory, not a shared branch; the running IntentTree instance on `agentic-nuc` is unaffected.
+- A1: The IntentTree Web fork is a separate directory, not a shared branch; the running IntentTree instance on `node-host` is unaffected.
 - A2: `@miethe/ui` cards/modals are usable in a Vite + React context with the same peer deps as IntentTree Web. Confirmation required at Phase 3 start (OQ-5).
 - A3: The operator's sensitivity threshold for source card body rendering defaults to `public`-only; all higher sensitivity levels are redacted at export. Configurable via `foundry.yaml` viewer config key (OQ-3).
 - A4: Run corpus stays below 1,000 runs for the v1 performance window. Pagination included as a should-have; full in-memory load acceptable for the current ~40-run corpus.
@@ -395,7 +395,7 @@ graph TD
 
 - [ ] **OQ-3 (sensitivity threshold configuration):** Default assumed as `public`-only (A3) — higher sensitivity redacted at export. Is there an operator-configurable override via `foundry.yaml` viewer config key? Decision needed before FR-9 implementation in Phase 1.
 
-- [ ] **OQ-4 (auth / LAN exposure model):** Loopback-only is mandatory for v1. Is there any future scenario requiring LAN exposure (e.g., `agentic-nuc` → local browser at `10.42.10.76`)? If yes, auth model must be designed before loopback restriction is relaxed. Defer to post-v1 unless an active need is confirmed.
+- [ ] **OQ-4 (auth / LAN exposure model):** Loopback-only is mandatory for v1. Is there any future scenario requiring LAN exposure (e.g., `node-host` → local browser at `<node-host>`)? If yes, auth model must be designed before loopback restriction is relaxed. Defer to post-v1 unless an active need is confirmed.
 
 - [ ] **OQ-5 (`@miethe/ui` compatibility audit — BLOCKING for Phase 3):** Before Phase 3 implementation, audit IntentTree Web fork's existing component vocabulary. If `@miethe/ui` cards/modals require peer deps incompatible with the Vite + React fork, use IntentTree's existing panel/card components for v1 and plan `@miethe/ui` adoption as a Phase 4 follow-on. Resolution determines the component vocabulary for FR-3 through FR-8.
 

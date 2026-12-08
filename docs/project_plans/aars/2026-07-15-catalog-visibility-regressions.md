@@ -20,7 +20,7 @@ The operator reported that the runs-viewer Catalog (`:3030`) listed **no Sources
 after recent updates. Investigation found the Catalog data (463 sources, 41 reports, 618 inferences,
 3,033 claims) fully present and indexed on disk the entire time — nothing was lost. It had gone dark
 for **three independent, compounding reasons**, none of which tripped a test or an alert. All three
-are now resolved and deployed (`main` @ `068a4e6`, node `rocket-fedora`, 2026-07-15). Outcome:
+are now resolved and deployed (`main` @ `068a4e6`, node `node-host`, 2026-07-15). Outcome:
 **resolved**; two follow-on items (historical claim backfill, assertion-ledger activation) are
 planned separately.
 

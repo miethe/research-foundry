@@ -1,10 +1,10 @@
 # ADP-M3-R2a — bounded backfill phase + DIVERGENT LIST for Nick
 
-_Generated 2026-09-01. Repo: `/Users/miethe/dev/homelab/development/research-foundry`. Worktree `campaign/adp-m3-r2a-0901` off `origin/main`. Mode C (bounded write, worktree, draft PR, no merge)._
+_Generated 2026-09-01. Repo: `~/dev/homelab/development/research-foundry`. Worktree `campaign/adp-m3-r2a-0901` off `origin/main`. Mode C (bounded write, worktree, draft PR, no merge)._
 
 Inputs: `adp-m3-r2-enumeration-2026-09-01.md` (224 artifacts) · `adp-m3-r2-reconcile-2026-09-01.md` + `.json` (146 gap / 17 drift / 180 expected).
 
-Catalog authority = `skillmeat` Enterprise node `http://10.42.10.76:8080` (same authority Leg 1/2 used via `skillmeat show`). Secrets from `~/.config/aos/secrets.env`. No 401s.
+Catalog authority = `skillmeat` Enterprise node `http://<node-host>:8080` (same authority Leg 1/2 used via `skillmeat show`). Secrets from `~/.config/aos/secrets.env`. No 401s.
 
 ---
 
@@ -91,7 +91,7 @@ Diff pointer = reconcile hash triple `Hc` (catalog / `~/.skillmeat/collections/d
 
 ## Step 5 — reconcile re-run: counts vs baseline
 
-`skillmeat project reconcile /Users/miethe/dev/homelab/development/research-foundry --check --json` (exit 2, `--check` with non-empty gaps — expected):
+`skillmeat project reconcile ~/dev/homelab/development/research-foundry --check --json` (exit 2, `--check` with non-empty gaps — expected):
 
 | metric | baseline (2026-09-01 Leg 2) | after R2a | Δ |
 |---|---|---|---|

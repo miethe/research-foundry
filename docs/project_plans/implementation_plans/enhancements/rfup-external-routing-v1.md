@@ -38,7 +38,7 @@ references:
   - docs/project_plans/PRDs/enhancements/rf-upstream-evidence-foundry-v1.md
 spike_ref: null
 adr_refs:
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 deferred_items_spec_refs:
 - docs/project_plans/design-specs/rfup-6-native-discovery-adapters.md
 - docs/project_plans/design-specs/rfup-external-routing-adr-0008-verdict.md
@@ -258,7 +258,7 @@ changelog_required: true
 **Related Documents**:
 - **PRD**: `docs/project_plans/PRDs/enhancements/rfup-external-routing-v1.md`
 - **Decisions Block**: `.claude/worknotes/rfup-external-routing/decisions-block.md`
-- **ADRs**: `/Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md` (read-only reference, `proposed` — see Hard Constraints)
+- **ADRs**: `~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md` (read-only reference, `proposed` — see Hard Constraints)
 
 **Complexity**: Large (Tier 3)
 **Total Estimated Effort**: ~24-27 pts (bottom-up; see Estimation Sanity Check)

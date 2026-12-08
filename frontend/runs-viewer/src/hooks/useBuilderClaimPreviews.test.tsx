@@ -147,7 +147,7 @@ describe("useBuilderClaimPreviewResolver — loopback mode (AC-1/AC-3/AC-5)", ()
     })();
   });
 
-  it("pins the fix-pass defect: a live item with `confidence: null` (the real production shape — GET /api/catalog/search on 10.42.10.76:7432 returns distinct confidence values of exactly [null, 'medium']) resolves to a fully-populated preview with confidence 'unknown', NOT a fabricated 'medium'", async () => {
+  it("pins the fix-pass defect: a live item with `confidence: null` (the real production shape — GET /api/catalog/search on <node-host>:7432 returns distinct confidence values of exactly [null, 'medium']) resolves to a fully-populated preview with confidence 'unknown', NOT a fabricated 'medium'", async () => {
     const NULL_CONFIDENCE_ITEM = { ...LIVE_CLAIM_ITEM, confidence: null };
     globalThis.fetch = vi.fn(async () => makeJsonResponse(NULL_CONFIDENCE_ITEM)) as unknown as typeof fetch;
 

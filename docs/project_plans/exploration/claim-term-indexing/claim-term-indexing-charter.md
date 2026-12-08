@@ -82,7 +82,7 @@ Operator idea (2026-07-23): index the contents of claims by pulling out key term
 
 ## Investigation Legs
 
-Each leg deposits `docs/project_plans/exploration/claim-term-indexing/spikes/[id]-findings.md` with a `confidence:` frontmatter field (0.0–1.0). Legs run in parallel on the ICA lane (`claude-sonnet-5[1m]`) per delegation-router RoutingRecords; see audit log.
+Each leg deposits `docs/project_plans/exploration/claim-term-indexing/spikes/[id]-findings.md` with a `confidence:` frontmatter field (0.0–1.0). Legs run in parallel on the gateway lane (`claude-sonnet-5[1m]`) per delegation-router RoutingRecords; see audit log.
 
 ## Verdict Criteria Narrative
 

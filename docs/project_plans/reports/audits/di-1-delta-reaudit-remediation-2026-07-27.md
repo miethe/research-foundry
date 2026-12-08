@@ -83,7 +83,7 @@ real defects the single-model (Claude) passes missed or mis-cleared — see the 
 
 ## Deployment interaction — REQUIRED before next `/redeploy` of the LAN node
 
-The live node (`10.42.10.76:7432`) runs `rf serve --bind-host 0.0.0.0` (token auth, single-operator,
+The live node (`<node-host>:7432`) runs `rf serve --bind-host 0.0.0.0` (token auth, single-operator,
 trusted LAN). After F1(1) + G1 land, that node WILL change startup behavior:
 1. F1(1) propagates `bind_host=0.0.0.0` → the `config.py` non-loopback isolation guard now fires; if
    the node's `workspace_isolation_enforcement=disabled`, **startup raises**.

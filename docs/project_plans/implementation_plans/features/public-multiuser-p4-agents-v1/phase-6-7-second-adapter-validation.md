@@ -30,7 +30,7 @@ exit_criteria:
 **Dependencies**: P4.4 complete (proven isolation boundary + stable API contract)
 **Isolation**: shared
 **Assigned Subagent(s)**: python-backend-engineer (primary), backend-architect (secondary)
-**Agent Routing**: MUST-stay — second provider adapter, reuses P4.2's isolation boundary unchanged; no new credential-handling code, so risk is lower than P4.3, but still no ICA/Codex offload for implementation per the decisions block's blanket MUST-stay on provider adapters.
+**Agent Routing**: MUST-stay — second provider adapter, reuses P4.2's isolation boundary unchanged; no new credential-handling code, so risk is lower than P4.3, but still no gateway/Codex offload for implementation per the decisions block's blanket MUST-stay on provider adapters.
 
 **Release constraint (hard gate, not a recommendation)**: `agents.enabled` for this provider must
 remain loopback / single-operator only pre-P5 — do not enable `openai_agents` on shared LAN or

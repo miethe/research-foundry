@@ -43,7 +43,7 @@ policy in workflow scripts, agent prompts, or cascade docs — add a rule here a
 
 ### R2 Policy (Approved 2026-06-09)
 
-> **Opus and Sonnet stay on-primary `claude` by default. ICA for core implementation is an
+> **Opus and Sonnet stay on-primary `claude` by default. gateway for core implementation is an
 > explicit per-task opt-in, never the default.**
 
 The model is the routing axis. The provider is the access transport.
@@ -54,8 +54,8 @@ The model is the routing axis. The provider is the access transport.
 - A task without an explicit `provider:` field defaults to `provider: claude` for all Claude
   model classes (Opus, Sonnet, Haiku).
 
-**ICA is a MIXED provider.** It serves Opus / Sonnet / Haiku / GPT / Gemini / free-tier OSS.
-"ICA" is an access path to a model, not a model itself. Selecting ICA for a Sonnet task is an
+**gateway is a MIXED provider.** It serves Opus / Sonnet / Haiku / GPT / Gemini / free-tier OSS.
+"gateway" is an access path to a model, not a model itself. Selecting gateway for a Sonnet task is an
 explicit cost-shift decision, not a default.
 
 **Routing record emission.** The `delegation-router` skill resolves a `(model, provider,
@@ -73,7 +73,7 @@ effort, profile, task_class)` tuple to a deterministic, JSON-serializable `Routi
   "validation_contract": "none",
   "continuity_mode": "stateless",
   "fallback_chain": [
-    {"plugin_id": "ica", "model": "sonnet"},
+    {"plugin_id": "gateway", "model": "sonnet"},
     {"plugin_id": "claude", "model": "opus"}
   ],
   "reason": "agentic code-review; deterministic; read-only sandbox"
@@ -96,15 +96,15 @@ Opus and `implementation-planner` follow this procedure when authoring plans:
 
 2. **Select provider given model.**
    - Claude models (Opus/Sonnet/Haiku) with no explicit opt-in → `provider: claude`.
-   - Haiku explicitly marked for cost-shift → `provider: ica`, `profile: free-tier`.
-   - Sonnet explicitly opted in for cost-shift (mechanical, non-core) → `provider: ica`,
+   - Haiku explicitly marked for cost-shift → `provider: gateway`, `profile: free-tier`.
+   - Sonnet explicitly opted in for cost-shift (mechanical, non-core) → `provider: gateway`,
      `profile: sonnet-tier`. **Core Sonnet implementation stays `provider: claude` (R2).**
    - Gemini tasks → `provider: gemini`.
    - gpt-5.6-terra → `provider: codex`.
    - Low-risk isolated drafts/scaffolding → `provider: bob`.
 
 3. **Set profile/scope.**
-   - ICA: `{free-tier | sonnet-tier | opus-tier}` or `continuity-{opt-in | disabled}` +
+   - gateway: `{free-tier | sonnet-tier | opus-tier}` or `continuity-{opt-in | disabled}` +
      `--max-turns N`.
    - Codex: `{sandbox=read-only | workspace-write | danger-full-access}`.
      - Sandbox gated by effort: `none/low` → `read-only`; `medium/high` → `workspace-write`;
@@ -133,24 +133,24 @@ to `provider: claude` / `profile: null` — no migration required, no parse erro
 | Task Class | Preferred Model | Provider | Effort | Rationale | Fallback |
 |-----------|----------------|----------|--------|-----------|----------|
 | **Orchestration / verdict / synthesis** | Opus | claude | standard | Master plan, verdicts, Mode-D. **MUST-STAY PRIMARY.** | None — never offload |
-| **Implementation (core)** | Sonnet | **claude (R2 default)** | standard–high | Core coding stays on-primary. ICA is explicit per-task opt-in only. | Opus (claude) on structuring fail |
-| **Mechanical / extraction / CRUD / doc-gen** | Haiku | ica | low (free) | Boilerplate, schema transforms. Cost-shifted. | Sonnet (ica) on structuring miss |
-| **Code review / AC validation** | gpt-5.6-terra | codex | none–low | Edit-less checklist + JSON schema compliance. Sandbox=read-only. | Haiku (ica) + manual verify |
+| **Implementation (core)** | Sonnet | **claude (R2 default)** | standard–high | Core coding stays on-primary. gateway is explicit per-task opt-in only. | Opus (claude) on structuring fail |
+| **Mechanical / extraction / CRUD / doc-gen** | Haiku | gateway | low (free) | Boilerplate, schema transforms. Cost-shifted. | Sonnet (gateway) on structuring miss |
+| **Code review / AC validation** | gpt-5.6-terra | codex | none–low | Edit-less checklist + JSON schema compliance. Sandbox=read-only. | Haiku (gateway) + manual verify |
 | **Debug escalation** | gpt-5.6-terra | codex | xhigh | After 2 failed local cycles. SOTA agentic repair. | Opus (claude) after Codex attempt |
-| **Web research** | Gemini-2.5-pro | gemini | standard | Unique web-search grounding + 1M context. Read-only fan-out. | ICA (Sonnet) on 429/rate-limit |
-| **Adversarial vote / skeptic** | Haiku or Sonnet | ica | free–standard | Second opinion / refutation. Losing a skeptic ≠ safety regression. | Haiku (ica) on token exhaustion |
-| **Exploration / large-context read** | Gemini-2.5-flash | gemini | medium | ≈1M context + web. Read-only. | ICA (Sonnet/Gemini bridge) |
-| **Drafting / scaffolding (low-risk)** | bob-local | bob | standard | Isolated bounded tasks. Output NOT auto-applied. Validation gate required. | Sonnet (ica) on Bob timeout/no-binary |
+| **Web research** | Gemini-2.5-pro | gemini | standard | Unique web-search grounding + 1M context. Read-only fan-out. | gateway (Sonnet) on 429/rate-limit |
+| **Adversarial vote / skeptic** | Haiku or Sonnet | gateway | free–standard | Second opinion / refutation. Losing a skeptic ≠ safety regression. | Haiku (gateway) on token exhaustion |
+| **Exploration / large-context read** | Gemini-2.5-flash | gemini | medium | ≈1M context + web. Read-only. | gateway (Sonnet/Gemini bridge) |
+| **Drafting / scaffolding (low-risk)** | bob-local | bob | standard | Isolated bounded tasks. Output NOT auto-applied. Validation gate required. | Sonnet (gateway) on Bob timeout/no-binary |
 | **Image generation** | nano-banana-pro | gemini | standard | Hi-fidelity text-to-image via Gemini image model. | nano-banana-2 (Flash) on cost |
-| **Doc generation / summarization** | Haiku | ica | free | Low complexity; cheap + sufficient. | Sonnet (ica) on complexity miss |
-| **Deep-read structuring** | gpt-5.6-terra | codex | low | JSON schema compliance via `--json-schema`; preferred for deterministic output shape. | ICA (Haiku) + two-stage fallback |
-| **Completeness critic / gap analysis** | Gemini-2.5-flash | gemini | medium | Large-context gap analysis. Read-only. | ICA (Sonnet) on rate-limit |
+| **Doc generation / summarization** | Haiku | gateway | free | Low complexity; cheap + sufficient. | Sonnet (gateway) on complexity miss |
+| **Deep-read structuring** | gpt-5.6-terra | codex | low | JSON schema compliance via `--json-schema`; preferred for deterministic output shape. | gateway (Haiku) + two-stage fallback |
+| **Completeness critic / gap analysis** | Gemini-2.5-flash | gemini | medium | Large-context gap analysis. Read-only. | gateway (Sonnet) on rate-limit |
 
 **Default preference precedence (highest first):**
 1. MUST-stay boundaries always primary (see §5).
 2. Model fits task naturally (named model class wins).
 3. Cheapest provider serving the required model within the safety tier.
-4. Determinism discipline: nondeterministic providers (Gemini, ICA) excluded from ranking when
+4. Determinism discipline: nondeterministic providers (Gemini, gateway) excluded from ranking when
    same-session resume is active and the stage role is `structural`.
 
 ---
@@ -212,12 +212,12 @@ Rules for whether a stage/model is safe to replay from cache on workflow resume.
 | **codex** | deterministic | `--json-schema` enforces schema compliance; content deterministic within sandbox. |
 | **bob** | deterministic | Local model; stateless; reproducible for fixed prompt. |
 | **gemini** | stochastic | Sampling temperature > 0; content varies between runs. |
-| **ica** | stochastic | Gateway sampling; reflects upstream model stochasticity. |
+| **gateway** | stochastic | Gateway sampling; reflects upstream model stochasticity. |
 
 ### Resume-safety routing rule
 
 When `resume_active=true` AND the stage role is `structural` (output drives downstream branch
-logic), the router MUST exclude nondeterministic providers (`gemini`, `ica`) from ranking and
+logic), the router MUST exclude nondeterministic providers (`gemini`, `gateway`) from ranking and
 fall back to a deterministic provider (`claude`, `codex`, `bob`).
 
 Workflow-internal transient stages (skeptic votes, exploration legs) are non-structural; they
@@ -235,7 +235,7 @@ policy rules that flow from those values.
 
 ### R2 cost policy (Approved 2026-06-09)
 
-> "ICA is cost-shifted — prefer it for Haiku/mechanical and any **explicitly opted-in** Sonnet
+> "gateway is cost-shifted — prefer it for Haiku/mechanical and any **explicitly opted-in** Sonnet
 > task; core Opus/Sonnet stay on-primary `claude` by default; Codex is expensive but
 > irreplaceable for its use cases; Bob/Gemini free."
 
@@ -247,9 +247,9 @@ policy rules that flow from those values.
    caused partial execution when the budget was hit mid-operation. This flag is banned on any
    workflow stage that writes state, commits, or operates on a live system.
 3. **Aggressive cost-shift defaults for Haiku/mechanical.** Haiku mechanical work defaults to
-   `provider: ica`, `profile: free-tier`. No explicit opt-in needed for Haiku cost-shift.
+   `provider: gateway`, `profile: free-tier`. No explicit opt-in needed for Haiku cost-shift.
 4. **No aggressive Sonnet cost-shift default.** Sonnet core implementation stays `provider:
-   claude`. Per-task ICA Sonnet opt-in is allowed when the task is clearly mechanical/CRUD and
+   claude`. Per-task gateway Sonnet opt-in is allowed when the task is clearly mechanical/CRUD and
    not part of core architecture (explicit task-table override, not a phase-level default).
 5. **Codex costs are accepted for its specialty.** `gpt-5.6-terra` is irreplaceable for
    agentic coding, debug escalation, and JSON schema compliance. Cost is accepted; no
@@ -266,10 +266,10 @@ rate-limited, or exhausted. Chains are defined in `.claude/config/provider-plugi
 
 | Primary | Fallback chain | Notes |
 |---------|---------------|-------|
-| Sonnet (any provider) | `["ica/sonnet", "claude/opus"]` | ICA Sonnet first (cost-shifted); escalate to Opus only on second fail. |
-| Haiku (any provider) | `["ica/haiku", "claude/sonnet"]` | ICA Haiku first; escalate to Sonnet on second fail. |
+| Sonnet (any provider) | `["gateway/sonnet", "claude/opus"]` | gateway Sonnet first (cost-shifted); escalate to Opus only on second fail. |
+| Haiku (any provider) | `["gateway/haiku", "claude/sonnet"]` | gateway Haiku first; escalate to Sonnet on second fail. |
 | gpt-5.6-terra | `["claude/sonnet", "claude/opus"]` | No substitute for Codex specialty; fall back to Sonnet, then Opus, with manual review. |
-| Gemini | `["ica/sonnet"]` | ICA Sonnet as web-bridge; accept reduced web-grounding. |
+| Gemini | `["gateway/sonnet"]` | gateway Sonnet as web-bridge; accept reduced web-grounding. |
 
 **Lazy availability checking (default).** The router assumes all providers available (fast
 path). The agent's prompt preamble verifies its provider (`which codex`, etc.) and walks the
@@ -297,7 +297,7 @@ Purpose-keyed defaults for Pattern A:
 
 | Internal purpose | Default model | Default provider | Profile |
 |-----------------|--------------|-----------------|---------|
-| `skeptic-refutation` | haiku | ica | free-tier |
+| `skeptic-refutation` | haiku | gateway | free-tier |
 | `gap-finder` | gemini-3.5-flash | gemini | — |
 | `json-structure` | gpt-5.6-terra | codex | sandbox=read-only |
 | `exploration-leg` | gemini-3.5-flash | gemini | — |

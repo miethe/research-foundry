@@ -20,7 +20,7 @@ related_documents:
 - docs/project_plans/implementation_plans/enhancements/rfup-external-routing-v1.md
 spike_ref: null
 adr_refs:
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 charter_ref: null
 changelog_ref: null
 test_plan_ref: null
@@ -77,7 +77,7 @@ This phase **is** the plan's Tier-3 SPIKE-equivalent (per Hard Constraint 2 / th
 |---------|-----------|-------------|----------|-------------|-------|--------|--------------|
 | P5-001 | Static metadata review | PyPI/GitHub metadata review of `litellm`: maintainer activity, release cadence, CVE history (via public advisory databases, no auth), dependency count. | 1 pt | spike-writer, search-specialist | opus (spike-writer), sonnet (search-specialist) | adaptive | None |
 | P5-002 | `pip download --no-deps` inspection | Run `pip download --no-deps litellm` to obtain the wheel/sdist without installing; inspect the package's declared dependency tree (`METADATA`/`requires.txt`) and top-level code surface (module list, no import/execution) to assess security posture and integration weight. | 1 pt | spike-writer | opus | adaptive | P5-001 |
-| P5-003 | Cross-reference existing `litellm_router.py` adapter | Review the already-landed `litellm_router.py` (including the `2d198a8` ICA-provider mapping fix, pre-dates this branch) against the P5-001/P5-002 findings to assess integration weight if accepted (what's already wired vs. what installing `litellm` itself would newly expose). | 1 pt | spike-writer | opus | adaptive | P5-002 |
+| P5-003 | Cross-reference existing `litellm_router.py` adapter | Review the already-landed `litellm_router.py` (including the `2d198a8` gateway-provider mapping fix, pre-dates this branch) against the P5-001/P5-002 findings to assess integration weight if accepted (what's already wired vs. what installing `litellm` itself would newly expose). | 1 pt | spike-writer | opus | adaptive | P5-002 |
 | P5-004 | Accept/reject verdict + install/wiring plan | Synthesize P5-001 through P5-003 into a working evaluation artifact recording: the accept/reject/conditional recommendation on ADR-0008, rationale, and an (unexecuted) install/wiring plan for a future feature to consume if accepted. | 2 pts | spike-writer | opus | adaptive | P5-003 |
 
 ## Detailed Task Specifications
@@ -115,7 +115,7 @@ This phase **is** the plan's Tier-3 SPIKE-equivalent (per Hard Constraint 2 / th
 
 **Acceptance Criteria**:
 - [x] AC-P5-10: Explicit comparison of "what `litellm_router.py` already does in degraded mode today" (deterministic first-preferred-entry fallback, per its module docstring) vs. "what would newly execute if `litellm` were installed and a provider key present" — this comparison is the basis for the security-posture judgment in P5-004, not a restatement of the existing docstring.
-- [x] AC-P5-11: The `2d198a8` ICA-provider mapping fix (already on `main`-side history, pre-dates this branch) is explicitly factored into the assessment — it is forward-compat correctness work for *when* `litellm` is later installed, not an activation of it now; the verdict should account for this existing groundwork rather than treating the adapter as a from-scratch install.
+- [x] AC-P5-11: The `2d198a8` gateway-provider mapping fix (already on `main`-side history, pre-dates this branch) is explicitly factored into the assessment — it is forward-compat correctness work for *when* `litellm` is later installed, not an activation of it now; the verdict should account for this existing groundwork rather than treating the adapter as a from-scratch install.
 
 **Files Involved**:
 - `.claude/worknotes/rfup-external-routing/litellm-router-eval.md` (append); read-only reference to `src/research_foundry/adapters/litellm_router.py`.

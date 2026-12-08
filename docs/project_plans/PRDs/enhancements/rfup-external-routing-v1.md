@@ -24,11 +24,11 @@ related_documents:
 - docs/project_plans/design-specs/rfup-6-native-discovery-adapters.md
 - .claude/worknotes/rfup-external-routing/scope-brief.md
 - .claude/worknotes/rfup-external-routing/state-audit.md
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/.claude/worknotes/evidence-foundry-buildout/rfup-external-routing-note.md
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/rf-handoff/README.md
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/design-specs/upstream-rf-validators-pediatric.md
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+- ~/dev/homelab/development/pediatric-anemia-site/.claude/worknotes/evidence-foundry-buildout/rfup-external-routing-note.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/rf-handoff/README.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/design-specs/upstream-rf-validators-pediatric.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 references:
   user_docs: []
   context: []
@@ -40,7 +40,7 @@ references:
   - docs/project_plans/PRDs/enhancements/rf-upstream-evidence-foundry-v1.md
 spike_ref: null
 adr_refs:
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+- ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 charter_ref: null
 changelog_ref: null
 test_plan_ref: null
@@ -208,7 +208,7 @@ Per `.claude/worknotes/rfup-external-routing/state-audit.md` (full evidence trai
 | 1. Pediatric schema validator | **Absent** | No quote-content-fidelity or schema-completeness check for `pediatric_cds` blocks exists; `ExtractionStatus` is a retrieval-completeness signal, not content validation. |
 | 2. Exact-passage hard-gate | **Done, warn-only by default** | `resolve_exact_passage_mode()` + the `exact_passage_present` check (`verification.py:412-461`, `:712-753`) are fully wired; `strict` mode hard-gates, but the shipped default is `warn`, and there is no eligibility filter that auto-selects `strict` for threshold/clinical claims. |
 | 3. Path-B parameterization | **Done, untested** | `rf-run-execute.js` and `rf-pediatric-cds-run-execute.js` are fully args-driven (`resolvePath()`, `stampFromTimestamp()`); zero test files reference either script or its date-stamp fallback logic. |
-| 4. Native adapters | **Scaffold-only, 0/6 evaluated** | 8 adapters registered in `adapters/__init__.py`; only `arc_council` is live. `litellm_router.py` got an ICA-provider config-mapping fix (`2d198a8`, pre-dates this branch) but `litellm` remains uninstalled — `available()` is always `False`. No value/security evaluation exists on file for any of the 6 non-`arc_council` adapters. |
+| 4. Native adapters | **Scaffold-only, 0/6 evaluated** | 8 adapters registered in `adapters/__init__.py`; only `arc_council` is live. `litellm_router.py` got a gateway-provider config-mapping fix (`2d198a8`, pre-dates this branch) but `litellm` remains uninstalled — `available()` is always `False`. No value/security evaluation exists on file for any of the 6 non-`arc_council` adapters. |
 | NEW — quote-content fidelity | **Absent, uncovered by any RFUP item** | `check_anchor_hash_match` (`verification.py:1051-1099`) only detects post-hoc tampering of an already-stored quote — it cannot catch corruption introduced at extraction time (e.g. a PMC extractor silently normalizing superscript digits). |
 
 ### Problem Space
@@ -383,7 +383,7 @@ graph TD
 ### Internal Dependencies
 
 - **RFUP-1..5,7** (`rf-upstream-evidence-foundry-v1`, `status: completed`, landed `001a834`): P2's hard-gate reuses the machine-contract/schema-versioning work from that plan's Phase 1; P3 extends `resolve_exact_passage_mode()` from that plan's Phase 2.
-- **`litellm_router.py`'s ICA-provider mapping fix** (`2d198a8`, pre-dates this branch, already on `main`-side history): P5 evaluates the adapter as it exists today, including this fix.
+- **`litellm_router.py`'s gateway-provider mapping fix** (`2d198a8`, pre-dates this branch, already on `main`-side history): P5 evaluates the adapter as it exists today, including this fix.
 
 ### Assumptions
 
@@ -497,7 +497,7 @@ graph TD
 
 - `src/research_foundry/services/verification.py`: `resolve_exact_passage_mode` (412-461), `exact_passage_present` check (712-753), `check_anchor_hash_match` (1051-1099), `_index_source_cards` (273-303).
 - `src/research_foundry/services/source_cards.py`: `ExtractionStatus` enum (37-49).
-- `src/research_foundry/adapters/litellm_router.py`: module docstring (1-16), ICA-provider mapping (28-42).
+- `src/research_foundry/adapters/litellm_router.py`: module docstring (1-16), gateway-provider mapping (28-42).
 - `.claude/workflows/rf-run-execute.js`: `resolvePath()` / path+date resolution (16-38).
 - `.claude/workflows/rf-pediatric-cds-run-execute.js`: parameterized path/stamp resolution (26-29).
 

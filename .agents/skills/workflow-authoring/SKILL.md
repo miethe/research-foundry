@@ -12,11 +12,11 @@ dependency paths below resolve **within this RF repo**:
 
 | Artifact | RF path |
 |---|---|
-| Master contract | `/Users/miethe/dev/homelab/development/research-foundry/.Codex/specs/workflows/workflow-authoring-spec.md` |
-| Schemas directory | `/Users/miethe/dev/homelab/development/research-foundry/.Codex/specs/workflows/schemas/` |
-| Workflow registry | `/Users/miethe/dev/homelab/development/research-foundry/.Codex/specs/workflows/workflow-registry.md` |
-| Pattern library | `/Users/miethe/dev/homelab/development/research-foundry/.Codex/skills/dev-execution/orchestration/workflow-patterns.md` |
-| Workflow scripts output | `/Users/miethe/dev/homelab/development/research-foundry/.Codex/workflows/` |
+| Master contract | `~/dev/homelab/development/research-foundry/.Codex/specs/workflows/workflow-authoring-spec.md` |
+| Schemas directory | `~/dev/homelab/development/research-foundry/.Codex/specs/workflows/schemas/` |
+| Workflow registry | `~/dev/homelab/development/research-foundry/.Codex/specs/workflows/workflow-registry.md` |
+| Pattern library | `~/dev/homelab/development/research-foundry/.Codex/skills/dev-execution/orchestration/workflow-patterns.md` |
+| Workflow scripts output | `~/dev/homelab/development/research-foundry/.Codex/workflows/` |
 
 **In RF**, this skill is used specifically to author the **swarm and council Workflow scripts**
 that drive the evidence-first research pipeline:

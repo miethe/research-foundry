@@ -92,7 +92,7 @@ H1-H6 heuristic application:
 
 **Merge order**: No PR should merge P2 into the integration branch before P1's guard tests are reviewed and green — the entry-blocking gate is a merge-order constraint, not just an execution-order one. P3 and P4 PRs may merge in either order relative to each other once both are individually green; P5 (docs + karen gate) must be the last merge.
 
-**Agent routing**: All leaf implementation routes to `ica-executor` (`claude-sonnet-5[1m]`, ICA free-tier offload) per operator directive — flat legs only, no nested agent dispatch from an ICA leaf. Every phase gate (`task-completion-validator`) and the end-of-feature check (`karen`, claude opus) stay claude-native — MUST-stay verdict class, never offloaded. Fallback chain per RoutingRecord: if ICA errors/overloads mid-leaf, re-dispatch the whole leaf to native `claude/claude-sonnet-5` (leaves are single-phase and restartable, so this is cheap).
+**Agent routing**: All leaf implementation routes to `ica-executor` (`claude-sonnet-5[1m]`, gateway free-tier offload) per operator directive — flat legs only, no nested agent dispatch from a gateway leaf. Every phase gate (`task-completion-validator`) and the end-of-feature check (`karen`, claude opus) stay claude-native — MUST-stay verdict class, never offloaded. Fallback chain per RoutingRecord: if gateway errors/overloads mid-leaf, re-dispatch the whole leaf to native `claude/claude-sonnet-5` (leaves are single-phase and restartable, so this is cheap).
 
 **Cross-feature coupling**: Depends on CARP C3 (`catalog_retrieval.py:385-449`, merged `95e8419`/`d824290`) as the extraction primitive this feature adapts, and on `services/rights_backfill.py` as the backfill pattern template. Both are complete and stable; no in-flight conflicts identified.
 
@@ -129,7 +129,7 @@ H1-H6 heuristic application:
 - **Identity-hash / verify-gate regression** (high impact, low likelihood): `_term_index` touching `source_assertion_fingerprint()` or flipping any `rf verify` outcome would break the claim ledger's authority contract — this is the exploration charter's literal deal-killer condition. P1's guard tests are entry-blocking for a reason: nothing downstream should be trusted until the inertness property is proven in CI, not just asserted in a design doc.
 - **Export/viewer schema drift** (medium severity): `run-export.ts` is hand-written and silently drops unknown fields if not bumped alongside the exporter. This has bitten prior additive schema bumps in this codebase. D7's dual-update rule (same leaf, same phase) is the mitigation; watch for a PR that lands the Python side without the TS side.
 - **Backfill against verified production bundles** (medium severity): The 7 pediatric-CDS bundles are the highest-stakes corpus in the project and live in the private data repo (data-plane split) — a clobbering write here is not recoverable from the public repo alone. Insist on seeing the reviewed dry-run diff before any wet run is authorized, not just a "tests passed" claim.
-- **ICA leaf process/quality hazards** (medium, process risk): Known failure modes from the CARP retrospective — orphaned leaves (wrapper timeout ≠ process actually killed), long-session instability, and fail-open shortcuts that only reviewers caught (5 for 5 in CARP, none caught by the leaves themselves). Treat every `task-completion-validator` gate as load-bearing, not ceremonial.
+- **gateway leaf process/quality hazards** (medium, process risk): Known failure modes from the CARP retrospective — orphaned leaves (wrapper timeout ≠ process actually killed), long-session instability, and fail-open shortcuts that only reviewers caught (5 for 5 in CARP, none caught by the leaves themselves). Treat every `task-completion-validator` gate as load-bearing, not ceremonial.
 
 ---
 
@@ -139,7 +139,7 @@ H1-H6 heuristic application:
 - `npx tsc --noEmit` is a documented no-op in this repo for the runs-viewer; the real P4 gate is `tsc -p tsconfig.app.json --noEmit`. If a phase report cites the former, treat it as unvalidated.
 - Worktree pytest runs need the worktree-scoped interpreter invocation (`PYTHONPATH=<worktree>/src <main>/.venv/bin/python -m pytest`), not the pyenv shim — a recurring false "module not found" failure otherwise.
 - The pediatric-CDS bundle population (P3's real backfill target) lives in the private `research-foundry-data` repo, not this repo — confirm the execution environment actually has that data mounted/accessible before trusting a P3 dry-run result as representative.
-- Watch for an ICA leaf reporting phase completion without the entry-blocking gate (TASK-1.6 for P2, P2's exit gate for P3/P4) actually having run — CARP's lesson is that reviewers catch fail-opens, leaves don't self-report them.
+- Watch for a gateway leaf reporting phase completion without the entry-blocking gate (TASK-1.6 for P2, P2's exit gate for P3/P4) actually having run — CARP's lesson is that reviewers catch fail-opens, leaves don't self-report them.
 - `catalog_terms` DDL work (TASK-2.3) may get split to a `data-layer-expert` profile leaf separate from the rest of P2's `python-backend-engineer` leaf — confirm which leaf actually owns it before assuming a single P2 completion report covers both.
 
 ---

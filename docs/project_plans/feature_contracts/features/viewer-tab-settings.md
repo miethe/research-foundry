@@ -50,7 +50,7 @@ data path), persisted to `localStorage` — no server or export changes required
 ## 2. User / Actor
 
 - **Primary user**: Nick (operator) — the sole LAN user of the read-only runs-viewer SPA deployed
-  at `10.42.10.76:3030`.
+  at `<node-host>:3030`.
 - **Secondary users**: Any developer running the viewer locally who wants to tune display behaviour
   without a rebuild.
 

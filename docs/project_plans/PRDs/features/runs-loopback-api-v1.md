@@ -86,7 +86,7 @@ This feature adds an `rf serve` read-only HTTP API that serves the runs-viewer S
 
 - Operators can browse live, in-flight runs from the SPA without re-running `rf run export --all`.
 - The SPA's already-built dual-mode client activates loopback mode with a single env-var change.
-- LAN access from other devices (e.g. browsing from a phone while `agentic-nuc` serves the API) is available with an explicit, authenticated opt-in — not a footgun.
+- LAN access from other devices (e.g. browsing from a phone while `node-host` serves the API) is available with an explicit, authenticated opt-in — not a footgun.
 
 ---
 
@@ -101,7 +101,7 @@ The runs-viewer SPA (`frontend/runs-viewer/`) reads run data from pre-built stat
 The static export cycle is adequate for a post-hoc audit workflow. It becomes friction when:
 - A run just completed and the operator wants to browse its claims immediately without a manual `rf run export --all` + Vite rebuild.
 - The run corpus grows large enough (100+ runs) that `--all` export time is disruptive.
-- The operator's machine is `agentic-nuc` (10.42.10.76) and browsing happens from a laptop on the same LAN — the static-SPA `npx serve` approach requires SSH forwarding or a manual copy.
+- The operator's machine is `node-host` (<node-host>) and browsing happens from a laptop on the same LAN — the static-SPA `npx serve` approach requires SSH forwarding or a manual copy.
 
 The OQ-6 design stub deferred shipping a live API until these JTBD were confirmed. Both have now been validated by the operator.
 
@@ -153,10 +153,10 @@ The OQ-6 design stub deferred shipping a live API until these JTBD were confirme
 
 ## 5. User personas & journeys
 
-**Primary persona: Solo RF operator (`agentic-nuc` + laptop)**
-- Runs RF research swarms on `agentic-nuc`; browses results in the viewer on a laptop.
+**Primary persona: Solo RF operator (`node-host` + laptop)**
+- Runs RF research swarms on `node-host`; browses results in the viewer on a laptop.
 - Current pain: must SSH in, re-run export, rebuild SPA, then either SSH-forward port or scp the built output to their laptop.
-- With this feature: `rf serve --bind-host 0.0.0.0 --auth-mode token` on `agentic-nuc` (with a pre-configured token); browse `http://10.42.10.76:7432/` from the laptop.
+- With this feature: `rf serve --bind-host 0.0.0.0 --auth-mode token` on `node-host` (with a pre-configured token); browse `http://<node-host>:7432/` from the laptop.
 
 **Secondary persona: Local-only operator**
 - Uses `rf` on a single machine; wants to browse runs in real time.
@@ -226,7 +226,7 @@ graph LR
 - Shared-secret token middleware + optional IP allowlist
 - `client.ts` auth-header wiring (when token configured)
 - FE env-config documentation (`VITE_RUNS_FRONTEND_LOOPBACK_API`, `VITE_RUNS_LOOPBACK_API_BASE`)
-- `systemd --user` unit for `agentic-nuc` deployment
+- `systemd --user` unit for `node-host` deployment
 - ADR update, README/CLI docs, CHANGELOG `[Unreleased]`
 - Design-spec promotion: both `runs-loopback-api.md` and `runs-auth-lan.md` to `maturity: promoted`
 
@@ -246,7 +246,7 @@ graph LR
 
 | Item | Origin | Rationale | Disposition |
 |------|--------|-----------|-------------|
-| mTLS auth mode | OQ-4 / `runs-auth-lan.md` | Requires certificate provisioning infrastructure not present on agentic-nuc; disproportionate to the operator threat model. | Deferred to v2; annotate in `runs-auth-lan.md` |
+| mTLS auth mode | OQ-4 / `runs-auth-lan.md` | Requires certificate provisioning infrastructure not present on node-host; disproportionate to the operator threat model. | Deferred to v2; annotate in `runs-auth-lan.md` |
 | SSH-tunnel auth mode | OQ-4 / `runs-auth-lan.md` | Token-over-HTTPS covers the threat adequately; SSH-tunnel plumbing in the server is out of scope for v1. | Deferred to v2; annotate in `runs-auth-lan.md` |
 | Filesystem-watch hot-reload cache | OQ-3 / `runs-loopback-api.md` | Per-request reads are correct and simple at operator scale; inotify/watchdog dep + invalidation bugs are not worth it for v1. | Deferred to v2; note in `runs-loopback-api.md` |
 
@@ -275,7 +275,7 @@ graph LR
 
 - Port `7432` is not claimed in `agentic_meta_dev/infra/agentic-node/SERVICES.md`; if it is, the implementation-planner selects an alternate.
 - The operator's `foundry.yaml` is not committed to a public repository (the token env-var approach mitigates inline exposure).
-- `agentic-nuc` (10.42.10.76) is the primary LAN deployment target.
+- `node-host` (<node-host>) is the primary LAN deployment target.
 - v1 traffic is low-volume (single operator, interactive browsing); per-request disk reads are not a performance bottleneck.
 
 ### Feature flags
@@ -310,7 +310,7 @@ Applies only when `bind_host=0.0.0.0` is explicitly configured:
 | Token exposed inline in `foundry.yaml` | High | Token lives in env var named by `auth_token_env`; never inline in config |
 | Operator sets `auth_mode=none` on 0.0.0.0 | High | Fail-closed: startup error, not a silent degradation |
 
-**Residual risk:** An operator who uses a weak token or places `agentic-nuc` on an untrusted network bears responsibility for those decisions. The design's default posture (loopback-only, no auth) is the safe path.
+**Residual risk:** An operator who uses a weak token or places `node-host` on an untrusted network bears responsibility for those decisions. The design's default posture (loopback-only, no auth) is the safe path.
 
 ---
 
@@ -319,7 +319,7 @@ Applies only when `bind_host=0.0.0.0` is explicitly configured:
 **Operator experience:**
 
 1. `rf serve` (loopback, no auth, default port `7432`): SPA built with `VITE_RUNS_FRONTEND_LOOPBACK_API=true` browses live runs at `http://127.0.0.1:7432/`.
-2. `rf serve --bind-host 0.0.0.0 --auth-mode token` with `RF_SERVE_TOKEN` set: SPA accessible at `http://10.42.10.76:7432/` from a laptop with the same token in `VITE_RUNS_LOOPBACK_API_TOKEN`.
+2. `rf serve --bind-host 0.0.0.0 --auth-mode token` with `RF_SERVE_TOKEN` set: SPA accessible at `http://<node-host>:7432/` from a laptop with the same token in `VITE_RUNS_LOOPBACK_API_TOKEN`.
 3. `rf run export --json` still works alongside the live server (no conflict; both are read-only, per-request).
 
 **Technical architecture:**
