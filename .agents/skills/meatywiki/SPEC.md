@@ -12,7 +12,7 @@ oq_resolutions:
   OQ-1: "defer-scripts (V1 ships 0 shell scripts; wrapping single-command invocations yields <10% token savings vs. direct CLI call)"
   OQ-3: "option-b-per-file (per-file cli_version_range in references/)"
 status: draft
-engine_prd_ref: "MeatyBrain/App Ideas/Work/Agentic Control Plane/llm_wiki/compilation-engine/PRDs/compilation-engine-v1.md (additional working dir)"
+engine_prd_ref: "<private-notes>/llm_wiki/compilation-engine/PRDs/compilation-engine-v1.md (additional working dir)"
 skill_prd_ref: docs/project_plans/PRDs/features/meatywiki-skill-v1.md
 context_ref: .claude/progress/meatywiki-compilation-engine/context.md
 ---
@@ -263,7 +263,7 @@ Each `references/` file carries its own `cli_version_range` field in its YAML fr
 
 **Audit date:** 2026-04-14
 **Auditor:** /dev:execute-phase orchestrator (Opus 4.6)
-**Engine PRD:** `~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/llm_wiki/compilation-engine/PRDs/compilation-engine-v1.md` (795 lines; per-capability A1–A15 in §18)
+**Engine PRD:** `<private-notes>/llm_wiki/compilation-engine/PRDs/compilation-engine-v1.md` (795 lines; per-capability A1–A15 in §18)
 
 ### (a) Coverage matrix reconciliation
 

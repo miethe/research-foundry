@@ -79,7 +79,7 @@ provenance_legs:
 - |-
   ideation: Sources explored: MeatyIdeas (README, docs/init-prd.md, docs/SEED.md, docs/init_implementation.md, docs/init-2-impl.md, docs/init-2-output.md, docs/BUNDLE_SCHEMA.md, app/api/search.py) and PKM MeatyBrain vault (App Ideas/Work/Agentic Control Plane/LLM Wiki/* including LLM-Wiki.md, llm-wiki-eval.md, llm-wiki-design-spec.md, llm-wiki-impl-spec.md, llm-wiki-workflow-os-addendum.md, compilation-engine-spec.md, meatywiki-overview.md; App Ideas/Ideations/consolidated_notes.md).
 
-  The Agentic Control Plane PKM backup directory at <workspace>/claude-backup/projects/-Users-miethe-Documents-Other-PKM-MeatyBrain-App-Ideas-Work-Agentic-Control-Plane-LLM-Wiki/ contained only a .session-aliases file (no content) — the actual content lives at ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/.
+  The Agentic Control Plane PKM backup directory at <workspace>/claude-backup/projects/<private-notes-project> contained only a .session-aliases file (no content) — the actual content lives at <private-notes>/LLM Wiki/.
 
   No existing Research Foundry backlog convention was discovered in these source directories; the RF backlog would need to be checked in the research-foundry project itself.
 - 'agentic_os: Backlog convention: this ecosystem does not have a dedicated RF research backlog file.
@@ -440,10 +440,10 @@ ideas:
   - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: Defines source cards, evidence bundles, and the contradiction_log artifact this memo would design
       the detection layer for.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Prior evaluation of LLM-maintained knowledge structures; informs how to flag stale/orphaned/conflicting
       claims in a KG.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/compilation-engine/compilation-engine-spec.md
+  - path: <private-notes>/LLM Wiki/compilation-engine/compilation-engine-spec.md
     note: Compilation-engine design with consistency/conflict handling; reference architecture for KG-based
       contradiction flagging at cost.
   rationale: Contradiction detection is the missing piece between source cards and a trustworthy report;
@@ -807,7 +807,7 @@ ideas:
   - path: ./.claude/specs/provider-routing-spec.md
     note: Authoritative routing spec defining model profiles (rf_extract_cheap, rf_synthesize_deep, rf_verify_balanced)
       and cost policy.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/compilation-engine/meatywiki-overview.md
+  - path: <private-notes>/LLM Wiki/compilation-engine/meatywiki-overview.md
     note: MeatyWiki compilation-engine overview; prior art on staged cheap/deep model use in a compilation
       pipeline.
   - path: <workspace>/meatywiki/INTENT.md
@@ -1701,7 +1701,7 @@ ideas:
     - skillbom_candidate
     - meatywiki_writeback
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
     note: Workflow-OS addendum framing sensitivity-aware routing across providers; primary conceptual
       seed for the tier model.
   - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
@@ -3302,9 +3302,9 @@ ideas:
     - Fusion-method recommendation (e.g., RRF vs weighted) with rationale anchored to cited benchmarks
     reusable_output_candidates: []
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: LLM-wiki concept doc; framing for retrieval over a compiled Markdown KB.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Evaluation notes; carries earlier thinking on search quality criteria.
   - path: <workspace>/MeatyIdeas/app/api/search.py
     note: Current search implementation; ground truth for existing FTS5/BM25 behavior to improve.
@@ -3502,9 +3502,9 @@ ideas:
     - A recommended evaluation methodology to validate the crossover on MeatyWiki's own corpus
     reusable_output_candidates: []
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Evaluation notes contrasting compiled-wiki and RAG; primary framing source.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: Core LLM-wiki concept doc describing the compiled persistent wiki idea.
   rationale: 'Single-concept investigation but multi-question, so scoped as a work_package. Medium urgency
     (architectural validation, not blocking) yet high research potential because the answer determines
@@ -3592,9 +3592,9 @@ ideas:
     - Reproducibility/diffability claims grounded in concrete examples or source cards
     reusable_output_candidates: []
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: LLM-wiki concept doc articulating the file-first thesis to test.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-impl-spec.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-impl-spec.md
     note: Implementation spec; concrete file-first design choices to evaluate.
   - path: ./SPEC.md
     note: RF spec; states Markdown/YAML-as-truth and claim-ledger-as-authority invariants this study validates.
@@ -3686,9 +3686,9 @@ ideas:
     - All project-status claims traced to repos/release pages or labeled inference
     reusable_output_candidates: []
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Names the candidate projects and evaluation lens for the scan.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/compilation-engine/compilation-engine-spec.md
+  - path: <private-notes>/LLM Wiki/compilation-engine/compilation-engine-spec.md
     note: MeatyWiki compilation-engine spec; the requirement baseline to map candidates against.
   rationale: 'A landscape/market-scan stub: enumerate and evaluate existing open-source LLM wikis to make
     a build-vs-fork call. Standard depth suffices since it is breadth-first cataloguing rather than deep
@@ -3772,9 +3772,9 @@ ideas:
     - Practical caching/reuse guidance to lower amortized query cost, source-anchored
     reusable_output_candidates: []
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Evaluation notes introducing the L0-L3 progressive-disclosure budget framing.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: LLM-wiki concept doc; context-assembly and query-cost motivation.
   rationale: 'Single-concept but multi-question (tiering strategy plus per-query assembly), so a low-priority
     work_package. Standard depth and modest cost: the L0-L3 framing already exists in source notes, so
@@ -4163,10 +4163,10 @@ ideas:
     - fidelity-radar-mapping
     - artifact-promotion-gate-rubric
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
     note: Defines the F0-F4 fidelity tiers and 8-axis fidelity radar that the frameworks must be mapped
       onto (work-context spec).
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: Parent LLM-Wiki workflow-OS concept providing the artifact lifecycle (draft to durable) the
       fidelity scores gate.
   rationale: 'The F0-F4 fidelity radar is a work-context construct (sources under PKM Work/Agentic Control
@@ -5043,7 +5043,7 @@ ideas:
     - control_plane_competitive_matrix
     - local_first_positioning_brief
   source_refs:
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: Agentic Control Plane / LLM-Wiki idea note — the product vision this landscape positions against
       the market.
   - path: <workspace>/skillmeat/INTENT.md
@@ -5248,7 +5248,7 @@ ideas:
   - path: <workspace>/meatywiki/docs/project_plans/design-specs/audio-bytes-persistence-v1.md
     note: Audio bytes persistence spec — documents the three concrete pipeline gaps (bytes discarded,
       no transcription trigger, no transcript-pending UX) the recommended pipeline must close.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Ideations/consolidated_notes.md
+  - path: <private-notes>/Ideations/consolidated_notes.md
     note: Ideation notes — Stream Deck + voice-notes desk capture flowing directly into AI processing
       with minimal friction.
   rationale: 'Voice is a high-friction-to-low-friction lever for capture, but the current vault discards
@@ -5349,7 +5349,7 @@ ideas:
       research operationalizes into measurable patterns.
   - path: <workspace>/meatywiki/docs/user/use-cases.md
     note: Use cases — capture/triage/retrieval surfaces (Portal, CLI, mobile/PWA) the patterns must serve.
-  - path: ~/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-design-spec.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-design-spec.md
     note: LLM-wiki design spec — capture/understand/produce modes emphasizing fast mobile intake and low-friction
       triage.
   rationale: 'The MeatyWiki intent explicitly demands capture and retrieval with ''never a cognitive lift,''
