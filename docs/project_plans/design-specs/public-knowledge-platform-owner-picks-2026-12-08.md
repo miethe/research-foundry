@@ -92,8 +92,9 @@ this pick:
 - Paths are never reused. A tombstoned record keeps its path and shows its
   tombstone notice (D4); a superseded version keeps its path and links to its
   successor.
-- A read-only HTTP API and a hosted Knowledge MCP are exposed only after the
-  remote access profile qualifies (spec §11.1, §8). The path scheme above is
+- A read-only HTTP API is exposed only after the remote access profile
+  qualifies (spec §11.1, §8). A hosted Knowledge MCP is not part of this pick;
+  adding it is option B and a separate owner decision. The path scheme above is
   the hard-to-reverse part and is fixed now so that citations stay stable.
 
 ## Repository hygiene picks
