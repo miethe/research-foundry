@@ -20,7 +20,7 @@ related_documents:
 
 The recommendations below record the earlier proposal; first-release decisions are recorded in the PRD and decision record node_01KZ755YBS3A99PVJBC53R4DTY.
 
-> **Owner picks, 2026-12-08:** D3 = B, D4 = B, D6 = A (stop conditions now, numbers after the pilot) and D9 = A (stable identifiers and canonical paths now; remote read access later) were taken as recommended. The accepted terms, with the two owner-supplied slots (independent reviewer, removal deadline), are in [public-knowledge-platform-owner-picks-2026-12-08.md](public-knowledge-platform-owner-picks-2026-12-08.md).
+> **Owner picks, 2026-12-08:** D3 = B, D4 = B, D6 = A (stop conditions now, numbers after the pilot) and D9 = A (stable identifiers and canonical paths now; remote read access later) were taken as recommended. The accepted terms (reviewer recorded as a role, 30-day removal deadline, no domain bought) are in [public-knowledge-platform-owner-picks-2026-12-08.md](public-knowledge-platform-owner-picks-2026-12-08.md).
 
 ## 0. Basis and caveats
 

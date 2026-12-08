@@ -21,18 +21,21 @@ milestone node `node_01M7B7XSKCAHS7Q9MFKSSCHXDJ`). Owner intent is
 paraphrased here. Anything published or uploaded still returns to the owner
 before it goes out; this record publishes nothing by itself.
 
-Two values are the owner's to supply and are left as named slots:
-`OWNER: independent reviewer` (D3) and `OWNER: removal deadline` (D4). Until
-both are filled, no record may be promoted to public and the two-person rule
-below cannot be satisfied.
+Owner follow-up answers (2026-12-08): the independent reviewer is recorded
+as a role, not a name (D3); the removal deadline is 30 days (D4); no domain is
+bought (D9); the walkthrough is drafted on the LAN only and published by the
+owner (N6). Until a person is named to the reviewer role, no record may be
+promoted to public.
 
 ## Spec §20 decisions
 
-### D3. Roles and quorum: owner plus one named independent reviewer
+### D3. Roles and quorum: owner plus one independent reviewer
 
 - The owner holds the curator, rights-owner, security and incident roles.
-- One named independent reviewer (`OWNER: independent reviewer`) holds the
-  domain-reviewer role.
+- The domain-reviewer role is held by an "independent reviewer, named on
+  promotion". No person is named in this record; the owner names the reviewer,
+  with that person's agreement, at the first promotion. Until then the
+  two-person rule cannot be satisfied, so nothing is promoted to public.
 - Two-person rule: promotion to public and retraction each need the owner and
   the independent reviewer. A curator never self-approves a required
   independent gate (spec §13), and rights clearance is never delegated to a
@@ -50,8 +53,8 @@ below cannot be satisfied.
   synchronously at the read path (the read returns the tombstone notice, not
   the content); caches and indexes reconcile asynchronously behind that
   block.
-- Removal deadline: `OWNER: removal deadline` from a valid removal request to
-  the tombstone being in force. A request still open past that deadline is a
+- Removal deadline: 30 days from a valid removal request to the tombstone
+  being in force. A request still open past that deadline is a
   stop condition (D6).
 - Scope: owner-curated content only. Public correction requests from readers
   are stage 5 and out of scope here.
@@ -84,9 +87,8 @@ this pick:
 | Source edition | `sed_<sha256>` | `{base}/s/{source_edition_id}` |
 | Passage | `psg_<sha256>` | `{base}/p/{passage_id}` |
 
-- `{base}` is a single public origin chosen by the owner. Registering a domain
-  is a spend item and is not done by this record; until then no canonical URL
-  is published.
+- `{base}` stays a placeholder: no domain is bought (cost $0). The owner picks
+  a single public origin later; until then no canonical URL is published.
 - Paths are never reused. A tombstoned record keeps its path and shows its
   tombstone notice (D4); a superseded version keeps its path and links to its
   successor.
@@ -122,6 +124,10 @@ Preconditions before a draft is worth reviewing:
    12 page navigation text, and both paper abstracts abstained. The ingest fix
    for that (abstract-bound assertions, chrome filtered) must land and be
    deployed, then a real run re-measured.
-2. The run the walkthrough draws on is named by the owner.
-3. The walkthrough itself, and any release, site or post, is published only
-   by the owner.
+2. The draft is written on the LAN only. The walkthrough itself, and any
+   release, site or post, is published only by the owner.
+3. The owner allows the 2026-11-29 research run to be used, on two
+   conditions: the owner clears each of its source cards personally, and the
+   run is re-run under the ingest fix once that fix is deployed. The
+   `allowed_for_public_output` flag on a source card is not a rights
+   clearance.
