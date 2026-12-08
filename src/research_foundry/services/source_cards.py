@@ -9,6 +9,7 @@ raising.
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 from enum import Enum
@@ -134,9 +135,31 @@ _BOILERPLATE_PHRASES = {
     "home",
     "back to top",
     "press enter to search",
+    # Compound arxiv.org/abs header lines (measured 2026-12-08 on two live
+    # arXiv abstract pages, node_01M9B9PYEYDYP5F9NQ4TE9GHDR).
+    "submit donate",
+    "search arxiv",
+    "press enter to search · advanced search",
+    "advanced search",
 }
 _BREADCRUMB = re.compile(r"\s>\s")
-_ARXIV_ID_LINE = re.compile(r"^arxiv:?\s*\d{4}\.\d{4,5}(v\d+)?$", re.I)
+_ARXIV_ID_LINE = re.compile(r"^arxiv:?\s*\d{4}\.\d{4,5}(v\d+)?(\s*\([\w.\-]+\))?$", re.I)
+# arXiv <title> line ("[1908.10084] Sentence-BERT: ...") and the metadata
+# header paragraph ("[Submitted on 27 Aug 2019] Title: ... Authors: ...").
+_ARXIV_TITLE_LINE = re.compile(r"^\[\d{4}\.\d{4,5}(v\d+)?\]\s")
+_ARXIV_SUBMITTED_LINE = re.compile(r"^\[submitted on [^\]]+\]", re.I)
+_HAS_ALNUM = re.compile(r"[^\W_]")
+
+# A labelled abstract on an academic landing page ("Abstract: ..." in one
+# paragraph, or an "Abstract" heading paragraph followed by the text). The
+# label needs its punctuation, so prose that merely starts with the word
+# ("Abstract art is ...") is not an abstract.
+_ABSTRACT_LABEL = re.compile(r"^abstract\s*[:.\-—]\s+", re.I)
+_ABSTRACT_HEADING = re.compile(r"^abstract\s*[:.]?$", re.I)
+# Sentence boundary: terminal punctuation, whitespace, then an upper-case
+# letter / digit / opening bracket. Keeps "et al., 2018" and "e.g., X" intact
+# because no boundary follows a comma.
+_SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\[])")
 
 
 def _is_boilerplate_shaped(paragraph: str) -> bool:
@@ -151,9 +174,43 @@ def _is_boilerplate_shaped(paragraph: str) -> bool:
     flat = " ".join(paragraph.split())
     if flat.lower() in _BOILERPLATE_PHRASES:
         return True
+    if not _HAS_ALNUM.search(flat):
+        # Pure punctuation/markup residue, e.g. a stray "-->" left by tag stripping.
+        return True
     if _BREADCRUMB.search(flat):
         return True
+    if _ARXIV_TITLE_LINE.match(flat) or _ARXIV_SUBMITTED_LINE.match(flat):
+        return True
     return bool(_ARXIV_ID_LINE.match(flat))
+
+
+def _labelled_abstract(paragraphs: list[str]) -> str | None:
+    """Return the text of a labelled abstract, or ``None``.
+
+    Academic landing pages (arxiv.org/abs, aclanthology.org) carry the paper's
+    claims in one labelled abstract surrounded by dozens of navigation, tool
+    and citation-widget paragraphs. When such a label is present the abstract
+    is the evidence; the label itself is dropped, the text is kept verbatim
+    (whitespace-normalised).
+    """
+
+    for i, para in enumerate(paragraphs):
+        flat = " ".join(para.split())
+        if _ABSTRACT_HEADING.match(flat):
+            if i + 1 < len(paragraphs):
+                body = " ".join(paragraphs[i + 1].split())
+                return body or None
+            return None
+        match = _ABSTRACT_LABEL.match(flat)
+        if match and len(flat) > match.end():
+            return flat[match.end():]
+    return None
+
+
+def _sentences(text: str) -> list[str]:
+    """Split whitespace-normalised prose into verbatim sentences."""
+
+    return [s.strip() for s in _SENTENCE_BOUNDARY.split(text) if s.strip()]
 
 
 def _summary_of(paragraph: str, *, limit: int = 200) -> str:
@@ -178,6 +235,9 @@ def _fetch_url(url: str) -> str | None:
         if "<" in text and ">" in text:
             text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text, flags=re.I | re.S)
             text = re.sub(r"<[^>]+>", " ", text)
+            # Decode entities (&middot;, &amp;, &nbsp;) so quotes are page text,
+            # not markup residue.
+            text = html.unescape(text)
         return text
     except Exception:  # noqa: BLE001  (offline / unreachable -> degraded, never raise)
         return None
@@ -268,6 +328,25 @@ def _build_points(content: str | None, *, degraded: bool) -> list[dict]:
             }
         ]
     all_paragraphs = _split_paragraphs(content)
+    abstract = _labelled_abstract(all_paragraphs)
+    if abstract:
+        # One point per abstract sentence, each with its verbatim sentence as
+        # the quote (when short enough), so the paper's own claims can bind to
+        # exact passages. Page furniture around the abstract is not evidence
+        # (node_01M9B9PYEYDYP5F9NQ4TE9GHDR).
+        sentence_points: list[dict] = []
+        for i, sentence in enumerate(_sentences(abstract)[:_MAX_POINTS], start=1):
+            sentence_points.append(
+                {
+                    "evidence_id": f"ev_{i:03d}",
+                    "locator": f"abstract/sentence/{i}",
+                    "summary": _summary_of(sentence),
+                    "quote": sentence if len(sentence) <= _SHORT_QUOTE else None,
+                    "supports_potential_claims": ["clm_pending"],
+                }
+            )
+        if sentence_points:
+            return sentence_points
     substantive = [p for p in all_paragraphs if not _is_boilerplate_shaped(p)]
     # Fall back to the unfiltered list if every paragraph looks like chrome
     # (e.g. a page that really is just nav links) so ingestion never yields
