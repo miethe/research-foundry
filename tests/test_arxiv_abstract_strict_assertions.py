@@ -176,3 +176,26 @@ def test_fetch_decodes_html_entities(monkeypatch: pytest.MonkeyPatch) -> None:
     assert text is not None
     assert "&middot;" not in text and "&amp;" not in text
     assert "A & B." in text
+
+
+def test_prose_starting_with_the_word_abstract_is_not_anchored(tmp_foundry: FoundryPaths) -> None:
+    """Only a punctuated label anchors the abstract path; other pages keep every paragraph."""
+
+    run_id = "rf_run_abstract_word_test"
+    tmp_foundry.run_paths(run_id).run.mkdir(parents=True, exist_ok=True)
+    content = (
+        "Abstract art is a style that does not try to show objects as they look.\n\n"
+        "Second paragraph about galleries.\n\n"
+        "Third paragraph about collectors."
+    )
+    result = source_cards.ingest_source(
+        "https://example.invalid/art", run_id=run_id, content=content, paths=tmp_foundry
+    )
+    meta, _body = load_md(result.path)
+    locators = [p["locator"] for p in meta["extracted_points"]]
+    assert locators == ["para/1", "para/2", "para/3"]
+
+
+def test_short_key_value_line_is_not_dropped_as_chrome() -> None:
+    assert source_cards._is_boilerplate_shaped("k=1") is False
+    assert source_cards._is_boilerplate_shaped("-->") is True

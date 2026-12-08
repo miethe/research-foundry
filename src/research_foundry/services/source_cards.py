@@ -148,11 +148,13 @@ _ARXIV_ID_LINE = re.compile(r"^arxiv:?\s*\d{4}\.\d{4,5}(v\d+)?(\s*\([\w.\-]+\))?
 # header paragraph ("[Submitted on 27 Aug 2019] Title: ... Authors: ...").
 _ARXIV_TITLE_LINE = re.compile(r"^\[\d{4}\.\d{4,5}(v\d+)?\]\s")
 _ARXIV_SUBMITTED_LINE = re.compile(r"^\[submitted on [^\]]+\]", re.I)
-_HAS_WORD = re.compile(r"[^\W_]{2,}")
+_HAS_ALNUM = re.compile(r"[^\W_]")
 
 # A labelled abstract on an academic landing page ("Abstract: ..." in one
-# paragraph, or an "Abstract" heading paragraph followed by the text).
-_ABSTRACT_LABEL = re.compile(r"^abstract\s*[:.\-—]?\s+", re.I)
+# paragraph, or an "Abstract" heading paragraph followed by the text). The
+# label needs its punctuation, so prose that merely starts with the word
+# ("Abstract art is ...") is not an abstract.
+_ABSTRACT_LABEL = re.compile(r"^abstract\s*[:.\-—]\s+", re.I)
 _ABSTRACT_HEADING = re.compile(r"^abstract\s*[:.]?$", re.I)
 # Sentence boundary: terminal punctuation, whitespace, then an upper-case
 # letter / digit / opening bracket. Keeps "et al., 2018" and "e.g., X" intact
@@ -172,7 +174,7 @@ def _is_boilerplate_shaped(paragraph: str) -> bool:
     flat = " ".join(paragraph.split())
     if flat.lower() in _BOILERPLATE_PHRASES:
         return True
-    if not _HAS_WORD.search(flat):
+    if not _HAS_ALNUM.search(flat):
         # Pure punctuation/markup residue, e.g. a stray "-->" left by tag stripping.
         return True
     if _BREADCRUMB.search(flat):
