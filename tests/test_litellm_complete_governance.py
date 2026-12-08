@@ -16,7 +16,7 @@ import unittest.mock as mock
 
 from research_foundry.adapters.litellm_router import LiteLLMRouterAdapter
 
-_ICA_KEY_VAR = "RF_LLM_API_KEY"
+_GATEWAY_KEY_VAR = "RF_LLM_API_KEY"
 
 
 def _fake_litellm() -> types.ModuleType:
@@ -38,7 +38,7 @@ def test_work_sensitive_completion_blocked_by_default_approved_providers(tmp_fou
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value", "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: "rf-secret-value", "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
             sensitivity="work_sensitive",
         )
 
@@ -59,7 +59,7 @@ def test_client_sensitive_completion_also_blocked(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value", "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: "rf-secret-value", "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
             sensitivity="client_sensitive",
         )
 
@@ -88,12 +88,12 @@ def test_personal_sensitivity_not_gated_by_this_check(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value", "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: "rf-secret-value", "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
             sensitivity="personal",
         )
 
     # The guard did not block it — the dark gate's own three conditions
-    # (provider==ica, available(), key present) are all open, so it fires live.
+    # (provider==gateway, available(), key present) are all open, so it fires live.
     assert result["reason"] != "governance_blocked"
     assert result["degraded"] is False
     fake.completion.assert_called_once()
@@ -118,7 +118,7 @@ def test_public_sensitivity_not_gated_by_this_check(tmp_foundry) -> None:
         )
 
     assert result["degraded"] is True
-    assert result["reason"] in {"litellm_unavailable", "no_ica_key"}
+    assert result["reason"] in {"litellm_unavailable", "no_gateway_key"}
     assert result["reason"] != "governance_blocked"
 
 

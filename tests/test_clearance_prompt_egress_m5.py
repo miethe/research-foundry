@@ -76,8 +76,8 @@ def _skip_if_optional_sdk_installed(adapter: Any) -> None:
 # A value that exists nowhere else in the repo, so finding it in a recorded
 # provider payload is unambiguous evidence it egressed.
 _TAINTED = "TAINTED-SOURCE-TEXT-a7f3-do-not-send-to-any-provider"
-_ICA_KEY_VAR = "RF_LLM_API_KEY"
-_ICA_KEY = "rf-test-key-not-a-real-credential"
+_GATEWAY_KEY_VAR = "RF_LLM_API_KEY"
+_GATEWAY_KEY = "rf-test-key-not-a-real-credential"
 
 
 def _stamp(*scopes: str) -> dict[str, Any]:
@@ -199,7 +199,7 @@ def _complete(
             ],
             source_records=[record],
             paths=paths,
-            env={_ICA_KEY_VAR: _ICA_KEY, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: _GATEWAY_KEY, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
 
@@ -255,7 +255,7 @@ def test_stamp_nested_only_in_messages_is_refused(tmp_foundry: FoundryPaths) -> 
             model_profile="rf_extract_cheap",
             messages=[tainted_message],
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: _GATEWAY_KEY, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     assert _TAINTED not in _wire_text(fake)
@@ -317,7 +317,7 @@ def test_unstamped_completion_is_unchanged_regression_floor(
     ):
         result = adapter.complete(
             "ping", model_profile="rf_extract_cheap", paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: _GATEWAY_KEY, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         )
     assert result["degraded"] is False
     assert result["text"] == "pong"

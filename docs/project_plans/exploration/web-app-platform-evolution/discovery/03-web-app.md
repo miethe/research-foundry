@@ -51,7 +51,7 @@ The entire data layer is dual-mode, gated by a single build-time env flag, imple
   `config/governance.yaml`, `prebuild-static-data.mjs:114-143`). Vite bundles/serves these as static
   assets; `fetchRunList()`/`fetchRunDetail()` in `client.ts:270-308` read them via plain `fetch()`
   against `BASE_URL` + the configurable `dataPath` setting (default `/data`). **No backend process
-  is required at runtime.** This is the mode deployed to `10.42.10.76:3030`
+  is required at runtime.** This is the mode deployed to `<node-host>:3030`
   (`frontend/runs-viewer/README.md:7-17`).
 - **Mode B — Live Loopback API.** Build-time flag `VITE_RUNS_FRONTEND_LOOPBACK_API=true` switches
   every client call to `loopbackGet()` against a running `rf serve` instance (default
@@ -80,7 +80,7 @@ Settings screen's admin section (`SettingsScreen.tsx:42-49`) are explicitly comm
 
 ### 1.4 Deploy target & port map
 
-`rf serve` / static SPA serve on **`10.42.10.76:3030`** (README.md:81-89), distinct from MeatyWiki
+`rf serve` / static SPA serve on **`<node-host>:3030`** (README.md:81-89), distinct from MeatyWiki
 Portal (`:8765`), IntentTree API (`:8032`), SkillMeat API (`:8080`), and the RF API itself
 (`:7432`). Redeploy path: `pnpm build` (or `pnpm build:runs-viewer` which runs the prebuild script
 first) → restart `research-foundry-ui.service` on the node (per the v2.2 polish PRD, SC-1).

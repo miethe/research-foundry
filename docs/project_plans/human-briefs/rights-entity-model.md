@@ -21,7 +21,7 @@ intent_ref: null
 epic_ref: null
 
 related_documents:
-  - /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/research/research-foundry-rights-entity-model-handoff-v1.md
+  - <workspace>/pediatric-anemia-site/docs/project_plans/research/research-foundry-rights-entity-model-handoff-v1.md
   - .claude/worknotes/rights-entity-model/decisions-block.md
   - docs/project_plans/design-specs/reusable-assertion-ledger-public-rights-promotion.md
 

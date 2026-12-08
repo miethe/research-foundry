@@ -403,7 +403,7 @@ class FoundryConfig:
 
         Port ``7432`` deconflicts from MeatyWiki Portal API (``8765``),
         IntentTree API (``8032``), SkillMeat API (``8080``), and all other
-        known services on the agentic-nuc node (see SERVICES.md port table).
+        known services on the reference deployment host.
         """
         return int(self.viewer.get("serve_port", 7432))
 

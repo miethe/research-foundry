@@ -117,3 +117,19 @@ runs/**/*.bak
 /ai/
 .claude/skills/symbols/ai/
 .claude/worktrees/
+
+# --- Agent work notes (owner decision 2026-12-08, public-platform pick N3) ---
+# Session notes, progress trackers, findings, logs, reports, evidence and
+# agent memory stay local (or in a private mirror); they are not part of the
+# public tree. Their earlier history remains in git (no history rewrite, N4).
+.claude/worknotes/
+.claude/progress/
+.claude/findings/
+.claude/logs/
+.claude/reports/
+.claude/evidence/
+.claude/agent-memory/
+.adp-*/
+.operator/
+docs/reports/adp-m3-r2a-dev-execution-merge/
+docs/reports/adp-m3-r2a-diffs/

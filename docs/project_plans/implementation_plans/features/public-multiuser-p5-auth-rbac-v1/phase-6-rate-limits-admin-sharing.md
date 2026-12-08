@@ -171,7 +171,7 @@ until both have signed off.
 
 **Points Summary**: 1.5 + 1.5 + 0.5 + 1.0 + 0.25 + 0.25 = **5.0 pts** ✓
 
-**Model Selection Guidance**: `sonnet` / `adaptive` across all tasks in this phase — no ICA/Codex
+**Model Selection Guidance**: `sonnet` / `adaptive` across all tasks in this phase — no gateway/Codex
 offload (explicit decision-block routing for P5.6; this phase gates public exposure and stays on
 the primary Claude subscription end to end).
 

@@ -14,8 +14,8 @@ effort_estimate: "45-55 pts (Tier 3 — bottom-up: 5 phases of substrate/schema 
 prd_ref: null
 plan_ref: null
 related_documents:
-  - /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/research/research-foundry-rights-entity-model-handoff-v1.md
-  - /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/research/research_foundry_rights_governance_spec_v1.0/Research_Foundry_Source_Reuse_and_Rights_Governance_Spec_v1.0.md
+  - <workspace>/pediatric-anemia-site/docs/project_plans/research/research-foundry-rights-entity-model-handoff-v1.md
+  - <workspace>/pediatric-anemia-site/docs/project_plans/research/research_foundry_rights_governance_spec_v1.0/Research_Foundry_Source_Reuse_and_Rights_Governance_Spec_v1.0.md
   - docs/project_plans/design-specs/reusable-assertion-ledger-public-rights-promotion.md
 references:
   user_docs: []

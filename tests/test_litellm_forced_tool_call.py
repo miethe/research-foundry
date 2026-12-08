@@ -22,9 +22,9 @@ Load-bearing invariant (R5/R6, FR-15)
 -------------------------------------
 For the schema-constrained roles the structured shape is ALWAYS a forced
 tool-call. The completion path must **never** put ``response_format`` or
-``output_config`` / ``output_config.format`` on the wire: ICA's
+``output_config`` / ``output_config.format`` on the wire: the gateway's
 OpenAI-compatible chat endpoint honours forced tool-calls but not JSON-mode
-``response_format`` (R5), and ``output_config.format`` is an ICA-native field
+``response_format`` (R5), and ``output_config.format`` is a gateway-native field
 dropped on the OpenAI-compatible path (R6). This module locks both the positive
 (tools+tool_choice forwarded verbatim) and the negative (no response_format /
 output_config ever) sides, plus the live-branch truth table.
@@ -43,8 +43,8 @@ import pytest
 
 from research_foundry.adapters.litellm_router import LiteLLMRouterAdapter
 
-_ICA_KEY_VAR = "RF_LLM_API_KEY"
-_ICA_KEY_VALUE = "rf-secret-value-0003"
+_GATEWAY_KEY_VAR = "RF_LLM_API_KEY"
+_GATEWAY_KEY_VALUE = "rf-secret-value-0003"
 
 # OQ-4 enumeration, machine-checkable.
 _SCHEMA_CONSTRAINED_PROFILES = ("rf_extract_free", "rf_extract_cheap", "rf_verify_balanced")
@@ -122,7 +122,7 @@ def test_schema_constrained_role_forwards_forced_tool_call(tmp_foundry, profile:
         fake,
         model_profile=profile,
         paths=tmp_foundry,
-        env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+        env={_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         tools=[_EXTRACT_TOOL],
         tool_choice=_FORCED_CHOICE,
     )
@@ -135,7 +135,7 @@ def test_schema_constrained_role_forwards_forced_tool_call(tmp_foundry, profile:
     assert kwargs["tools"] == [_EXTRACT_TOOL]
     assert kwargs["tool_choice"] == _FORCED_CHOICE
 
-    # Negative: no JSON-mode / ICA-native structured-output channel on the wire.
+    # Negative: no JSON-mode / gateway-native structured-output channel on the wire.
     for forbidden in _FORBIDDEN_WIRE_KEYS:
         assert forbidden not in kwargs, (
             f"forbidden structured-output key {forbidden!r} reached the wire for "
@@ -158,7 +158,7 @@ def test_no_forbidden_structured_output_key_without_tools(tmp_foundry) -> None:
         fake,
         model_profile="rf_extract_cheap",
         paths=tmp_foundry,
-        env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+        env={_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
     )
 
     assert result["degraded"] is False
@@ -181,7 +181,7 @@ def test_free_prose_role_sends_no_tools_and_no_forbidden_keys(tmp_foundry, profi
         fake,
         model_profile=profile,
         paths=tmp_foundry,
-        env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+        env={_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
     )
 
     assert result["degraded"] is False
@@ -208,11 +208,11 @@ def test_free_prose_role_sends_no_tools_and_no_forbidden_keys(tmp_foundry, profi
 def test_live_branch_fires_only_when_key_and_available_both_true(
     tmp_foundry, available: bool, has_key: bool, expect_fire: bool
 ) -> None:
-    """Truth table (R6): the live wire call fires iff available() AND the ICA key
-    are both present (provider is ICA for this profile). Every other cell degrades."""
+    """Truth table (R6): the live wire call fires iff available() AND the gateway key
+    are both present (provider is gateway for this profile). Every other cell degrades."""
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
-    env = {_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"} if has_key else {}
+    env = {_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"} if has_key else {}
 
     with mock.patch.object(adapter, "available", return_value=available), mock.patch.dict(
         sys.modules, {"litellm": fake}
@@ -228,4 +228,4 @@ def test_live_branch_fires_only_when_key_and_available_both_true(
     else:
         fake.completion.assert_not_called()
         assert result["degraded"] is True
-        assert result["reason"] in {"litellm_unavailable", "no_ica_key"}
+        assert result["reason"] in {"litellm_unavailable", "no_gateway_key"}

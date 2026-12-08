@@ -39,7 +39,7 @@ documentation — requiring no backend data and no export changes.
 
 ## 2. User / Actor
 
-- **Primary user**: Researcher or developer using the runs-viewer SPA on LAN (`10.42.10.76:3030`)
+- **Primary user**: Researcher or developer using the runs-viewer SPA on LAN (`<node-host>:3030`)
   who is unfamiliar with RF terminology or wants a quick reference for keyboard shortcuts.
 - **Secondary users**: New contributors who need an oriented overview of what the viewer shows
   and what terms like "claim", "source", "lineage", and "governance" mean.

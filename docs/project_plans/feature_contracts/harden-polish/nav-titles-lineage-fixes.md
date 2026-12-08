@@ -49,7 +49,7 @@ Fix the broken/missing basics in the runs-viewer so every run shows a readable t
 
 ## 2. User / Actor
 
-- **Primary user**: Researcher / operator browsing the LAN-deployed runs-viewer SPA (`10.42.10.76:3030`) to review research run results, lineage, and trust scores.
+- **Primary user**: Researcher / operator browsing the LAN-deployed runs-viewer SPA (`<node-host>:3030`) to review research run results, lineage, and trust scores.
 - **Secondary users**: Any agent or human reading the runs-viewer as a read-only audit surface.
 
 ---
@@ -113,7 +113,7 @@ When a researcher opens the runs-viewer Portfolio page, they want to immediately
 
 - `src/research_foundry/services/export_service.py`: `export_run()` function — add `title` key to the returned dict.
 - `frontend/runs-viewer/scripts/prebuild-static-data.mjs`: `index.json` builder — include `title` from each run's `run.json` in the summary entry.
-- After any backend export change: run `rf run export --all` (regenerates all `public/data/<id>/run.json` + `public/data/index.json`), then `pnpm --filter runs-viewer build` (prebuild step copies + vite bundles). Deploy to `10.42.10.76:3030` per memory entry `runs-viewer-deploy`.
+- After any backend export change: run `rf run export --all` (regenerates all `public/data/<id>/run.json` + `public/data/index.json`), then `pnpm --filter runs-viewer build` (prebuild step copies + vite bundles). Deploy to `<node-host>:3030` per memory entry `runs-viewer-deploy`.
 
 **Optional loopback API** (`api/client.ts`): not modified; this contract uses only the static export path.
 
@@ -259,7 +259,7 @@ When a researcher opens the runs-viewer Portfolio page, they want to immediately
 - [ ] **Unit tests** added: `coerceDetailTab` fallback test (AC 3.1); `LineageFlow` render-level test (AC 4.3).
 - [ ] **Existing tests pass**: `lineageFlowElements.test.ts` and any existing `detailTabs.test.ts` continue green.
 - [ ] **Build passes**: `pnpm --filter runs-viewer build` completes successfully after export changes.
-- [ ] **Runtime smoke** (manual): open the deployed viewer at `10.42.10.76:3030`; verify (a) run titles on Portfolio, (b) click opens modal, (c) default tab is Overview, (d) Lineage graph shows edges. Capture screenshots for ACs 1.4 and 4.2.
+- [ ] **Runtime smoke** (manual): open the deployed viewer at `<node-host>:3030`; verify (a) run titles on Portfolio, (b) click opens modal, (c) default tab is Overview, (d) Lineage graph shows edges. Capture screenshots for ACs 1.4 and 4.2.
 - [ ] **No unrelated changes** introduced (no refactor of ClaimLedger, ProvenanceModal, or other features not in scope).
 - [ ] **CHANGELOG `[Unreleased]`** entry added (user-facing title display + lineage fix qualify as user-visible improvements).
 

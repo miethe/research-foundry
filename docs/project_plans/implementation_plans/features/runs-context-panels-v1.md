@@ -156,7 +156,7 @@ wave_plan:
 
 This plan implements FR-14 (Run Context Panels) as four collapsed, read-only panels in the runs-viewer run-detail view, feeding from an additive `context` key embedded in `run.json` at export time. The delivery follows a strict **contract → producer → consumer** sequence: Phase 1 freezes the `context` schema shape and TypeScript types under backend-architect governance review; Phase 2 wires the export service to populate `context` from on-disk YAML/Markdown artifacts and extends the existing sensitivity redaction pass; Phase 3 builds the four frontend panels consuming `context.*` fields with full offline resilience; Phase 4 hardens tests, finalizes schema documentation, adds the CHANGELOG entry, and passes `karen` feature-end review.
 
-A parallel slice is available: FE type-scaffolding (from P1 TS types) may start while P2 export wiring executes. The four P3 panels are fully parallel by file ownership. ICA free-tier delegation is recommended for the bounded P2 and P4 test-authoring waves to cost-shift. All authoritative gates (pytest, tsc, backend-architect, karen) run in-session.
+A parallel slice is available: FE type-scaffolding (from P1 TS types) may start while P2 export wiring executes. The four P3 panels are fully parallel by file ownership. gateway free-tier delegation is recommended for the bounded P2 and P4 test-authoring waves to cost-shift. All authoritative gates (pytest, tsc, backend-architect, karen) run in-session.
 
 **Success criteria**: All four panels render correctly from real exported `context`; every panel independently degrades to an empty-state when its backing field is null; `rf run export --json` emits schema 1.3; backend-architect re-review approved; karen feature-end gate passes.
 
@@ -207,9 +207,9 @@ Bottleneck: P1 backend-architect re-review. Initiate early with the `context` fi
 | Phase | Title | Estimate | Target Subagent(s) | Model(s) | Notes |
 |-------|-------|----------|--------------------|----------|-------|
 | P1 | Schema & Contract | 3 pts | python-backend-engineer, data-layer-expert | sonnet | Exit gate: backend-architect re-review APPROVED (extended) |
-| P2 | Export Wiring & Redaction | 4 pts | python-backend-engineer | sonnet | ICA free-tier candidate wave |
+| P2 | Export Wiring & Redaction | 4 pts | python-backend-engineer | sonnet | gateway free-tier candidate wave |
 | P3 | FE Context Panels | 6 pts | ui-engineer-enhanced, frontend-developer | sonnet | 4-panel parallel batch; P3-scaffold ∥ P2 |
-| P4 | Tests, Docs & Validation | 2 pts | python-backend-engineer, ui-engineer-enhanced, documentation-writer, changelog-generator | sonnet / haiku / opus | ICA free-tier for test authoring; karen feature-end (opus/extended) |
+| P4 | Tests, Docs & Validation | 2 pts | python-backend-engineer, ui-engineer-enhanced, documentation-writer, changelog-generator | sonnet / haiku / opus | gateway free-tier for test authoring; karen feature-end (opus/extended) |
 | **Total** | — | **15 pts** | — | — | — |
 
 ---
@@ -296,7 +296,7 @@ P4 cannot be sealed until:
 **Entry Criteria**: P1 exit gate cleared; `context` shape frozen
 **Exit Gate**: Export tests pass including redaction + missing-field cases; serialization barrier verified (P1 TS types unchanged)
 **Assigned Subagent(s)**: python-backend-engineer
-**ICA delegation note**: This phase is a bounded, well-specified, mechanical wave → ICA free-tier candidate (`~/ica-claude.sh`, sonnet-4-6[1m]). Keep P1 + P3 on native agents. Re-run authoritative pytest + backward-compat assertion in-session after ICA completes.
+**gateway delegation note**: This phase is a bounded, well-specified, mechanical wave → gateway free-tier candidate (`the leg runner`, sonnet-4-6[1m]). Keep P1 + P3 on native agents. Re-run authoritative pytest + backward-compat assertion in-session after gateway completes.
 
 **karen checkpoint**: Not required at P2 exit (task-completion-validator per-phase).
 
@@ -431,7 +431,7 @@ These ACs are mandated by Plan Generator Rule R-P2 — one per `context.*` sub-o
 **Entry Criteria**: P3 exit gate cleared including karen milestone
 **Exit Gate**: **`karen` feature-end gate PASS** — full suite green, docs/CHANGELOG merged, design spec for DFR-001 authored
 **Assigned Subagent(s)**: python-backend-engineer, ui-engineer-enhanced, documentation-writer, changelog-generator; karen (feature-end)
-**ICA delegation note**: Test authoring sub-tasks (P4-001, P4-002) are bounded and well-specified → ICA free-tier candidate. Re-run authoritative pytest + tsc in-session after ICA completes.
+**gateway delegation note**: Test authoring sub-tasks (P4-001, P4-002) are bounded and well-specified → gateway free-tier candidate. Re-run authoritative pytest + tsc in-session after gateway completes.
 
 | Task ID | Task Name | Description | Acceptance Criteria | Estimate | Subagent(s) | Model | Effort | Dependencies |
 |---------|-----------|-------------|---------------------|----------|-------------|-------|--------|--------------|

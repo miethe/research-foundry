@@ -18,7 +18,7 @@ effort_estimate: "~29 pts across 6 phases (Estimation Anchors, decisions block \
 prd_ref: null
 plan_ref: docs/project_plans/implementation_plans/enhancements/rf-upstream-evidence-foundry-v1.md
 related_documents:
-- /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
 - .claude/worknotes/rf-upstream-evidence-foundry/decisions-block.md
 - .claude/worknotes/rf-upstream-evidence-foundry/current-state.md
 references:
@@ -27,7 +27,7 @@ references:
   specs:
   - .claude/skills/planning/references/ac-schema.md
   related_prds: []
-spike_ref: /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+spike_ref: <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
 adr_refs: []
 charter_ref: null
 changelog_ref: null
@@ -352,7 +352,7 @@ Six requirement sections follow, one per RFUP item (RFUP-1, RFUP-2, RFUP-3, RFUP
 
 ### 6.6 RFUP-1 — Path-B workflow parameterization (Phase 5)
 
-**Current state:** `.claude/workflows/rf-run-execute.js` hard-codes the `rf` binary path (line 18: `/Users/miethe/.local/bin/rf`), the repo checkout path (line 19), the TMP working dir (line 20), and a frozen date stamp (line 21: `20260613`) baked into `source_card_id` generation (line 121). The TMP→cp write-safety pattern (lines 97–100, 127, 164, 189, 212) must be preserved unchanged.
+**Current state:** `.claude/workflows/rf-run-execute.js` hard-codes the `rf` binary path (line 18: `~/.local/bin/rf`), the repo checkout path (line 19), the TMP working dir (line 20), and a frozen date stamp (line 21: `20260613`) baked into `source_card_id` generation (line 121). The TMP→cp write-safety pattern (lines 97–100, 127, 164, 189, 212) must be preserved unchanged.
 
 | ID | Requirement | Priority | Notes |
 | :-: | ----------- | :------: | ----- |
@@ -365,7 +365,7 @@ Six requirement sections follow, one per RFUP item (RFUP-1, RFUP-2, RFUP-3, RFUP
 **Acceptance Criteria:**
 - **AC-RFUP1-1** — target_surfaces: `.claude/workflows/rf-run-execute.js`. `node --check` passes on the refactored workflow file.
 - **AC-RFUP1-2**: A dry-run execution with explicit `--rf-bin`, `--repo`, `--tmp-dir` args reproduces prior default behavior on this machine (same generated command sequence shape) for a scratch run.
-- **AC-RFUP1-3** — target_surfaces: `.claude/workflows/rf-run-execute.js`. No literal absolute machine paths (e.g. `/Users/miethe/...`) remain hard-coded in the script source, verified by a grep-based source scan in CI/tests.
+- **AC-RFUP1-3** — target_surfaces: `.claude/workflows/rf-run-execute.js`. No literal absolute machine paths (e.g. `~/...`) remain hard-coded in the script source, verified by a grep-based source scan in CI/tests.
 - **AC-RFUP1-4**: The date stamp used in generated `source_card_id`s is computed at invocation time, verified by running the workflow in dry-run mode on two different dates and observing distinct stamps (not the literal `20260613`).
 - **AC-RFUP1-5** (resilience, R-P2): When config args are omitted, the workflow falls back to documented defaults reproducing pre-refactor behavior on this machine, rather than crashing or silently no-op'ing.
 

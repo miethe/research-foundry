@@ -65,7 +65,7 @@ point HERE; do not re-derive.
 
 - **Rule:** nesting is a **claude-primary-only** capability. Nested children ALWAYS run on the
   primary subscription.
-- **Rule:** cross-provider offload (ICA / Bob / Gemini / Codex) stays **FLAT** and router-governed.
+- **Rule:** cross-provider offload (gateway / Bob / Gemini / Codex) stays **FLAT** and router-governed.
 - **Rule:** a router-offloaded executor **NEVER nests.** Nesting from an offloaded leg would create
   ungoverned spawn points that escape the `RoutingRecord` / `routing-decisions.jsonl` audit log.
 - **Rationale:** the router's MUST-stay/RoutingRecord model assumes the orchestrator routes *each*

@@ -89,7 +89,7 @@ wave_plan:
 **Author**: Implementation Planner
 **Human Brief**: N/A — not created (docs site; PRD intentionally skipped per YAGNI)
 **Related Documents**:
-- **Approved plan**: `/Users/miethe/.claude/plans/delightful-whistling-nest.md` (primary source; read before executing any phase)
+- **Approved plan**: `~/.claude/plans/delightful-whistling-nest.md` (primary source; read before executing any phase)
 - **Source AAR**: `docs/projects/research-foundry/aars/roots-wave-high-priority-runs-aar-2026-06-14.md`
 - **Root README**: `README.md`
 - **Source intents**: `intents/intent.md`
@@ -180,7 +180,7 @@ Phase 1 (tooling) → Phase 4 (verification). Phase 1 must complete before Phase
 **Duration**: ~0.5 day
 **Dependencies**: None
 **Assigned Subagent(s)**: `python-backend-engineer`
-**Source reference**: Approved plan §1 (`/Users/miethe/.claude/plans/delightful-whistling-nest.md`)
+**Source reference**: Approved plan §1 (`~/.claude/plans/delightful-whistling-nest.md`)
 
 Create the MkDocs Material configuration, GitHub Actions Pages workflow, pyproject.toml docs extra, and a website README. The `mkdocs.yml` must include the complete `nav:` block for all pages (even stubs) so the strict build in Phase 4 can validate the full IA without errors from missing nav entries.
 

@@ -404,7 +404,7 @@ def test_swarm_start_same_workspace_server_route_completes(
 
 
 # ---------------------------------------------------------------------------
-# ICA-M3-1 (MED): every direct tool call omitting a kind-specific required
+# gateway-M3-1 (MED): every direct tool call omitting a kind-specific required
 # `input_payload` key must yield a TYPED, non-retryable `payload_too_large`
 # denial -- never a raw TypeError misreported as a generic `internal_error`.
 # Enumerated over ALL 13 operation kinds x each kind's own required keys,
@@ -441,7 +441,7 @@ def test_required_key_tables_are_non_empty_for_every_kind() -> None:
 def test_operation_tool_missing_required_key_denies_typed_never_internal_error(
     tmp_foundry: FoundryPaths, kind: str, missing_key: str
 ) -> None:
-    """ICA-M3-1: for every one of the 13 kinds' own required
+    """gateway-M3-1: for every one of the 13 kinds' own required
     `input_payload` keys, a direct tool call (never through
     `operation.preflight`) that omits exactly that one key must deny with
     the typed, non-retryable `payload_too_large` envelope -- never the

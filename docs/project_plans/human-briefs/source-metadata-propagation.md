@@ -231,7 +231,7 @@ this specific disqualification.
 ## 7. What to Watch For
 
 - **MeatyWiki prior-decision search FAILED** during exploration — hybrid mode aborted with `embedding
-  provider unreachable: Ollama 404 at http://10.42.10.76:11434/api/embed`. FTS matched candidates but
+  provider unreachable: Ollama 404 at http://<node-host>:11434/api/embed`. FTS matched candidates but
   nothing rendered. This is a **failed lookup, not a confirmed absence** of prior decisions on this
   surface. Re-run when the node's embedding provider is back before assuming no prior art exists beyond
   what the charter's prior-art leg found.

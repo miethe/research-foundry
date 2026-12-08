@@ -2,8 +2,8 @@ run_id: rf_run_reusable_assertion_ledger_p0_fixture_v1
 passed: true
 exit_code: 0
 generated_at: '2026-07-13T10:43:39-04:00'
-report_path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_reusable_assertion_ledger_p0_fixture_v1/reports/report_draft.md
-claim_ledger_path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_reusable_assertion_ledger_p0_fixture_v1/claims/claim_ledger.yaml
+report_path: /workspace/research-foundry/runs/rf_run_reusable_assertion_ledger_p0_fixture_v1/reports/report_draft.md
+claim_ledger_path: /workspace/research-foundry/runs/rf_run_reusable_assertion_ledger_p0_fixture_v1/claims/claim_ledger.yaml
 human_review_required: false
 checks:
 - id: report_has_frontmatter

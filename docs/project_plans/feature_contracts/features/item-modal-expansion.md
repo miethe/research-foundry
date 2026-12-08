@@ -46,7 +46,7 @@ Any item in the runs-viewer — a run card, a lineage node row, or a claim ledge
 
 ## 2. User / Actor
 
-- **Primary user**: Nick (operator) reviewing research runs on the LAN SPA at `10.42.10.76:3030`.
+- **Primary user**: Nick (operator) reviewing research runs on the LAN SPA at `<node-host>:3030`.
 - **Secondary users**: Any developer consuming the static export viewer.
 
 ---

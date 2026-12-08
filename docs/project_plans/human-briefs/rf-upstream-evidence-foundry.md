@@ -21,7 +21,7 @@ intent_ref: ""
 epic_ref: ""
 
 related_documents:
-  - /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+  - <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
   - .claude/worknotes/rf-upstream-evidence-foundry/decisions-block.md
   - .claude/worknotes/rf-upstream-evidence-foundry/current-state.md
 
@@ -166,7 +166,7 @@ _Observable, human-verifiable post-ship outcomes. Not agent acceptance criteria.
 - [ ] With the optional `pdf` extra NOT installed, fetching a PDF URL still completes (falls back to jina/firecrawl or locator-only) without a stack trace.
 - [ ] `rf council` output (or the CLI summary) shows both the raw ARC verdict text and a normalized `council_verdict: approve|concern|block`; an unparseable verdict shows `concern` with `normalization_confidence: low`, never a silent `approve`.
 - [ ] Sealing a completed run (via whatever surface OQ-2 resolves to) produces a lineage record with a digest; editing `claim_ledger.yaml` on a sealed run and re-checking the digest shows a mismatch. An *unsealed* run can still be freely edited (`rf tail`, report iteration) with no change in behavior versus today.
-- [ ] The Path-B workflow (`rf-run-execute.js`) runs successfully on this machine using explicit `--rf-bin`/`--repo`/`--tmp-dir` args in a dry run, and a `grep` for `/Users/miethe/` in the script source comes back empty.
+- [ ] The Path-B workflow (`rf-run-execute.js`) runs successfully on this machine using explicit `--rf-bin`/`--repo`/`--tmp-dir` args in a dry run, and a `grep` for `~/` in the script source comes back empty.
 - [ ] `./.venv/bin/python -m pytest` is green across the full suite after all six phases land, and `flake8 <src> --select=E9,F63,F7,F82` is clean.
 - [ ] CHANGELOG `[Unreleased]` has entries for the new user-facing surfaces: `verify.exact_passage`, the run-seal command/flag, `extraction_status`, and the council enum.
 

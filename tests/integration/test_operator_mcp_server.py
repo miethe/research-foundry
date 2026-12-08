@@ -497,7 +497,7 @@ def test_legitimate_optional_adapter_parameter_still_reaches_the_adapter(
 def test_unknown_top_level_argument_is_silently_dropped_not_rejected(
     server: Any, tmp_foundry: FoundryPaths
 ) -> None:
-    """M2 fix cycle 1, F1.4/ICA E2 claim correction -- pins the ACTUAL
+    """M2 fix cycle 1, F1.4/gateway E2 claim correction -- pins the ACTUAL
     (silent-drop, not reject) behavior for an unrelated TOP-LEVEL key
     alongside legitimate arguments (a DIFFERENT layer than F1.3's
     `input_payload`-nested allowlist above: the SDK's own generated
@@ -611,7 +611,7 @@ def test_internal_error_envelope_for_genuine_adapter_exception(
     `test_reserved_input_payload_key_maps_to_payload_too_large_envelope`'s
     docstring for why that assertion was inverted, not merely renamed).
     Here every `input_payload` key is legitimate; the exception comes from
-    a monkeypatched adapter's own `.invoke()` body, exactly like ICA's E6
+    a monkeypatched adapter's own `.invoke()` body, exactly like the gateway's E6
     reproduction."""
 
     class _BoomAdapter:

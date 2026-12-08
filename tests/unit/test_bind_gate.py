@@ -135,7 +135,7 @@ class TestAssertBindIsSafeUnit:
 
     def test_lan_ip_no_auth_also_raises(self, tmp_path):
         """A LAN-routable IP is not loopback — must also be refused."""
-        config = _make_config(tmp_path, bind_host="10.42.10.76", provider="none")
+        config = _make_config(tmp_path, bind_host="10.0.0.5", provider="none")
         with pytest.raises(ValueError, match="non-loopback"):
             assert_bind_is_safe(config)
 

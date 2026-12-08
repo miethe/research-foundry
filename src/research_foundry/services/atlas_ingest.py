@@ -30,16 +30,17 @@ repo's checkout -- `POST .../inbox/import` with a `file://` URI would 400 on
 the container's own allowlist). The multipart `POST
 /api/projects/{projectId}/inbox/upload` endpoint transmits bytes over HTTP and
 has no filesystem-coupling requirement, so it is the only ingest surface this
-repo can call from an arbitrary host. Live-verified against
-http://10.42.10.76:8042 on 2026-08-28: uploading a real run's
+repo can call from an arbitrary host. Live-verified against the deployment's
+atlas instance on 2026-08-28: uploading a real run's
 ``reports/report_draft.md`` registered ``asset_7e542cf86890485b`` under
 ``proj_research_foundry`` (confirmed via a follow-up ``GET
 /api/assets/{id}``).
 
 CONTRACT (mirrors agentic_meta_dev's ``sdlc-sync.sh`` / dev-execution hooks):
-  * default ON; only an explicit falsy ``AOS_ATLAS_INGEST`` (0/false/no/off)
-    disables it -- per Nick's standing ruling, EVERYTHING ingests, fully open
-    on LAN; the disable knob exists for OTHER environments only.
+  * default ON wherever an atlas is configured; only an explicit falsy
+    ``AOS_ATLAS_INGEST`` (0/false/no/off) disables it.
+  * the atlas endpoint is deployment-specific: ``AOS_ATLAS_URL`` names it and
+    there is no compiled default, so an unconfigured environment is a no-op.
   * true no-op when the run has nothing ingestible (no report file at all).
   * NEVER raises past the caller -- every failure (atlas unreachable, bad
     response, network timeout) is caught, logged as a warning, and swallowed.
@@ -57,7 +58,6 @@ logger = logging.getLogger(__name__)
 
 _FALSY = {"0", "false", "no", "off"}
 
-_DEFAULT_ATLAS_URL = "http://10.42.10.76:8042"
 _DEFAULT_PROJECT_SLUG = "research-foundry"
 _DEFAULT_TIMEOUT_S = 10.0
 
@@ -183,7 +183,11 @@ def maybe_ingest_run(run_id: str, run_dir: Path) -> dict[str, Any] | None:
         # True no-op: nothing ingestible yet for this run.
         return None
 
-    atlas_url = (os.environ.get("AOS_ATLAS_URL") or _DEFAULT_ATLAS_URL).rstrip("/")
+    atlas_url = (os.environ.get("AOS_ATLAS_URL") or "").strip().rstrip("/")
+    if not atlas_url:
+        # No compiled default endpoint: the deployment names its atlas.
+        logger.info("[atlas-ingest] AOS_ATLAS_URL unset; skipping ingest for %s", run_id)
+        return None
     project_slug = os.environ.get("AOS_ATLAS_PROJECT") or _DEFAULT_PROJECT_SLUG
     sensitivity = os.environ.get("AOS_ATLAS_SENSITIVITY") or "personal"
     agent_access = os.environ.get("AOS_ATLAS_AGENT_ACCESS") or "read_allowed"

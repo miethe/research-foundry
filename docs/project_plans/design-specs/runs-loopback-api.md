@@ -80,7 +80,7 @@ Same threshold model as the export service. The API applies redaction at the res
 
 - `rf serve --port PORT [--bind-host HOST] [--auth-mode auth-mode]` as a long-running foreground process
 - Optional `[serve]` extra in `pyproject.toml`: `pip install research-foundry[serve]` for FastAPI and Uvicorn
-- `systemd/rf-serve.service` provided for deployment on `agentic-nuc`
+- `systemd/rf-serve.service` provided for deployment on `node-host`
 - Default port: `7432` (deconflicts from MeatyWiki `8765`)
 
 ### Hot-Reload Strategy

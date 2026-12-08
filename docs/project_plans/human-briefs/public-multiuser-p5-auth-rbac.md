@@ -157,7 +157,7 @@ The plan's own **Deferred Items & In-Flight Findings Policy** section (`public-m
 
 **Focus: P5.3 (Workspace Isolation + Migration) — the single highest-risk item in the entire 46-pt feature.**
 
-Every other phase in this plan adds new capability alongside what already works. P5.3 is the only phase that **mutates existing durable data** — that difference in kind, not just degree, is why it alone carries a human sign-off gate that blocks phase exit (not just a courtesy review), a dedicated `karen` isolation-milestone review, and a hard "no ICA/Codex offload, ever" rule.
+Every other phase in this plan adds new capability alongside what already works. P5.3 is the only phase that **mutates existing durable data** — that difference in kind, not just degree, is why it alone carries a human sign-off gate that blocks phase exit (not just a courtesy review), a dedicated `karen` isolation-milestone review, and a hard "no gateway/Codex offload, ever" rule.
 
 **What the "Critical Schema Findings" split means in plain language**: "the migration" is actually two very different jobs wearing one task name.
 
@@ -179,7 +179,7 @@ One more thing worth flagging so a reviewer doesn't mistake it for a bug: `creat
 
 - **Silent-reviewer trap** (carried forward from P2/P3 and P4 precedent): `karen` returning only an `idle_notification` is never a pass. This has bitten a prior RF execution. Demand an explicit verdict at all three `karen` milestones (P5.3 isolation, P5.6 public-exposure, P5.9 end-of-feature).
 - **Worktree merge-back discipline**: P5.3 explicitly runs in its own dedicated worktree (Mode D isolation note in the phase file) — don't let it sit unintegrated across a session boundary; explicit merge only after both reviewer gates and the Gate #1 approval artifact are recorded.
-- **ICA offload gotchas** (per P2/P3/P4 precedent): P5.5, P5.7, and P5.8-subcomponents route through ICA Sonnet 4.6 behind a `task-completion-validator` gate — pipe long prompts via stdin, pin `[1m]` aliases, watch turn caps.
+- **gateway offload gotchas** (per P2/P3/P4 precedent): P5.5, P5.7, and P5.8-subcomponents route through gateway Sonnet 4.6 behind a `task-completion-validator` gate — pipe long prompts via stdin, pin `[1m]` aliases, watch turn caps.
 - [to be expanded during/after execution — real-time gotchas as phases actually run]
 
 ---

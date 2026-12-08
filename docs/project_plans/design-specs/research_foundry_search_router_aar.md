@@ -10,14 +10,14 @@ related:
   - docs/project_plans/design-specs/research_foundry_search_router_spec.md
   - docs/project_plans/design-specs/research_foundry_search_router_implementation_plan.md
 merge_commit: d119993
-tags: [search-router, autopilot, ica-delegation, adversarial-review, aar]
+tags: [search-router, autopilot, gateway-delegation, adversarial-review, aar]
 ---
 
 # AAR — Research Foundry Search Router MVP
 
 **What:** Built and squash-merged to `main` (`d119993`) the MVP of the Research Foundry Search
 Router & Source Acquisition Layer from a 1,452-line ADR/spec, via `/autopilot`. Opus orchestrated;
-all implementation was delegated to free-tier ICA (`claude-opus-4-8[1m]`) build waves, each gated
+all implementation was delegated to free-tier gateway (`claude-opus-4-8[1m]`) build waves, each gated
 in-session.
 
 ## Outcome (what shipped)
@@ -40,7 +40,7 @@ in-session.
   collapsed to "new providers + routing + orchestrator reusing existing services" — a far smaller,
   coherent, file-backed MVP aligned with RF's "thin, file-backed, YAGNI" philosophy.
 - **Wave structure + in-session gates.** Foundation -> providers -> orchestrator/CLI -> docs/MCP ->
-  fixes. Re-running ruff/mypy/pytest in-session after every ICA wave caught the one regression
+  fixes. Re-running ruff/mypy/pytest in-session after every gateway wave caught the one regression
   (a hardcoded schema-count test) immediately and kept each commit green.
 - **Offline-first testability.** Splitting each provider into a pure `_parse_*` (no httpx) and a
   lazy `_fetch` made the entire layer testable without httpx or API keys — the right call given no
@@ -54,9 +54,9 @@ in-session.
 ## What went wrong / friction
 
 - **Flaky agent backends.** The in-session Agent (subagent) tool returned `529 Overloaded` twice up
-  front; the first ICA call dropped ("Connection closed mid-response"). Mitigations: leaned on ICA
+  front; the first gateway call dropped ("Connection closed mid-response"). Mitigations: leaned on gateway
   (independent endpoint) for build waves; retried with `< /dev/null` to skip the stdin wait; added
-  `--fallback-model`. After that, ICA was reliable for all five waves.
+  `--fallback-model`. After that, gateway was reliable for all five waves.
 - **Spec/schema internal inconsistencies surfaced late.** The ADR's `source_type` enum (11.3),
   the `source_card` schema enum (`official_doc` singular), and the ranking weights (15.3,
   `official_docs` plural) used three different vocabularies — a latent correctness bug only the
@@ -72,7 +72,7 @@ in-session.
 2. **An adversarial review delegate is not optional for "looks green" code.** Three real bugs sat
    under 124 passing tests. Budget one read-only opus[1m] review pass per feature; treat its
    BLOCKER/MAJOR list as gating.
-3. **ICA build-wave hygiene that worked:** `--bare --append-system-prompt-file CLAUDE.md`,
+3. **gateway build-wave hygiene that worked:** `--bare --append-system-prompt-file CLAUDE.md`,
    `< /dev/null`, `--fallback-model`, one coherent wave per delegate (avoid `__init__.py` write
    races), and **re-run all gates in-session** — never trust the delegate's own green report.
 4. **Distinguish pre-existing failures explicitly.** Confirmed all 13 full-suite failures

@@ -12,7 +12,7 @@
  * `ReportClaimLink.catalog_item_id` is the id-addressable key — confirmed by
  * reading reports.py's add_claim_link route (it persists catalog_item_id
  * verbatim) AND by a live `rf serve` smoke against the LAN node
- * (10.42.10.76:7432 /api/reports/rpt_20260710_untitled_report): every
+ * (<node-host>:7432 /api/reports/rpt_20260710_untitled_report): every
  * observed claim_link on a real draft carries a non-null catalog_item_id.
  * So the correct call is the EXISTING `GET /catalog/items/{catalog_item_id}`
  * binding (`fetchCatalogItem()` in api/client.ts) — no new endpoint, no

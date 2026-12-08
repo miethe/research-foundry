@@ -1,17 +1,17 @@
-"""Journaled ICA leg fulfiller for the ``swarm drive --llm-legs ica`` bundle.
+"""Journaled gateway leg fulfiller for the ``swarm drive --llm-legs gateway`` bundle.
 
-``swarm_drive._drive_ica_emit`` writes ``leg_requests.yaml`` (N ``carding``
+``swarm_drive._drive_gateway_emit`` writes ``leg_requests.yaml`` (N ``carding``
 legs, one per discovered source, plus one ``claim_map`` leg) and makes rf's
 own package a zero-model spine. A caller fulfils each leg out of band by
-calling an external model (ICA); this module is that fulfiller's shared,
+calling an external model (gateway); this module is that fulfiller's shared,
 tested core -- the model call itself (``call_leg``) is always INJECTED,
 never made here, so this module stays as zero-model as the rest of rf.
 
 The measured defect this closes: an ad-hoc fulfiller counted turns only for
 calls it successfully returned from -- a crash mid-run (or a retried,
 initially-erroring call) silently dropped those turns from
-``leg_receipts.yaml``, and ``swarm_drive._ica_turns`` under-counted the run's
-real ICA spend. Here every call -- success, error, or an unreported crash --
+``leg_receipts.yaml``, and ``swarm_drive._gateway_turns`` under-counted the run's
+real gateway spend. Here every call -- success, error, or an unreported crash --
 is journaled to an append-only, fsync'd ``leg_calls.jsonl`` -- a write-ahead
 ``started`` line before the call and a ``call`` line the instant it returns
 (a process killed mid-call leaves an orphaned ``started`` line, counted at
@@ -32,7 +32,7 @@ from ..frontmatter import load_md
 from ..paths import FoundryPaths, distribution_root
 from ..yamlio import dump_yaml, load_yaml
 
-# Matches swarm_drive._LEG_RECEIPTS_SCHEMA -- the schema _ica_turns reads.
+# Matches swarm_drive._LEG_RECEIPTS_SCHEMA -- the schema _gateway_turns reads.
 _LEG_RECEIPTS_SCHEMA = "rf.swarm.leg_receipts/1.0"
 
 __all__ = ["CallJournal", "write_leg_receipts", "fulfil_run"]
@@ -381,7 +381,7 @@ def fulfil_run(
     question = _brief_question(rp)
     already_carded = _existing_locators(rp)
 
-    ctx = _resolve_context(run_id, llm_legs="ica", paths=paths)
+    ctx = _resolve_context(run_id, llm_legs="gateway", paths=paths)
     job = _build_job(ctx)
     service = AgentJobService(paths=paths)
 

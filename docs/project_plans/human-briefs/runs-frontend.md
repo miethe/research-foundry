@@ -109,7 +109,7 @@ Bundle sum = 14 pts floor. Locked at 13 with written justification (P3 reuse opt
 
 **Merge order**: No branch merges during Phases 2–4 (single `frontend/runs-viewer/` directory, additive). P1 merges before P2 starts. P5 merges after all tasks complete and `karen` signs off.
 
-**Cross-feature coupling**: None active. IntentTree Web running on `agentic-nuc` (`:8032`) is unaffected — the fork creates a separate directory (`frontend/runs-viewer/`). MeatyWiki `ArtifactLineageGraph` is copy-adapted, not imported from MeatyWiki's live package.
+**Cross-feature coupling**: None active. IntentTree Web running on `node-host` (`:8032`) is unaffected — the fork creates a separate directory (`frontend/runs-viewer/`). MeatyWiki `ArtifactLineageGraph` is copy-adapted, not imported from MeatyWiki's live package.
 
 **Budget**: 5 phases × ~25–30K tokens each = ~125–150K token budget estimate. P4 is the heaviest single phase (net-new provenance logic + two parallel tracks + seam task).
 

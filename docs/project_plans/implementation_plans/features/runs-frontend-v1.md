@@ -223,7 +223,7 @@ This plan follows a two-layer architecture sequence:
 
 | Item ID | Category | Reason Deferred | Trigger for Promotion | Target Spec Path |
 |---------|----------|-----------------|-----------------------|-----------------|
-| OQ-4 | scope-cut | Auth/LAN exposure not needed for loopback-only v1; no confirmed use case for agentic-nuc multi-device access | Active operator need for LAN exposure confirmed | `docs/project_plans/design-specs/runs-auth-lan.md` |
+| OQ-4 | scope-cut | Auth/LAN exposure not needed for loopback-only v1; no confirmed use case for node-host multi-device access | Active operator need for LAN exposure confirmed | `docs/project_plans/design-specs/runs-auth-lan.md` |
 | OQ-6 | scope-cut | Static-export cycle sufficient for current operator cadence; live-browse JTBD not validated post-P2 | Operator identifies real "browse as runs land" JTBD; static export rebuild too slow | `docs/project_plans/design-specs/runs-loopback-api.md` |
 | FR-13 | backlog | Writeback preview cards (writeback-review governance view) have low traversal value for v1 operator workflows | v1 ships and claim-audit workflow covers >80% of daily use | `docs/project_plans/design-specs/runs-writeback-preview.md` |
 | FR-14 | backlog | Run context panels (routing decision, research brief, swarm plan, upstream entities) are secondary metadata; not on the W1/W2/W3 critical path | Post-v1 operator feedback confirms context panels would reduce run review time | `docs/project_plans/design-specs/runs-context-panels.md` |

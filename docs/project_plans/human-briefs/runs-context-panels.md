@@ -104,7 +104,7 @@ H1–H6 heuristic application (bottom-up, per decisions block §4):
 - **4-panel batch within P3**: `RoutingDecisionPanel`, `ResearchBriefPanel`, `SwarmPlanPanel`, `UpstreamEntitiesPanel` are independent files → execute as a single parallel batch.
 - **Within P1**: Schema-doc stub authoring ∥ Python schema + TS type definitions.
 
-**ICA delegation**: P2 (export wiring) and P4 test-authoring sub-tasks are bounded and well-specified → ICA free-tier candidate (`~/ica-claude.sh`). P1 (schema design + governance) and P3 (FE integration) stay on native agents (higher integration sensitivity). All authoritative gates (pytest, tsc, backend-architect, karen) re-run in-session.
+**gateway delegation**: P2 (export wiring) and P4 test-authoring sub-tasks are bounded and well-specified → gateway free-tier candidate (`the leg runner`). P1 (schema design + governance) and P3 (FE integration) stay on native agents (higher integration sensitivity). All authoritative gates (pytest, tsc, backend-architect, karen) re-run in-session.
 
 **Merge order**: P1 (schema frozen) → P2 (export) → P3 (FE) → P4 (seal). Each phase merges to branch, not main. Final merge to main after karen feature-end gate.
 
