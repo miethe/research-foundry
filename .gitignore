@@ -130,3 +130,6 @@ runs/**/*.bak
 .claude/evidence/
 .claude/agent-memory/
 .adp-*/
+.operator/
+docs/reports/adp-m3-r2a-dev-execution-merge/
+docs/reports/adp-m3-r2a-diffs/
