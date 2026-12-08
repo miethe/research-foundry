@@ -116,7 +116,7 @@ def test_gpt_researcher_empty_request_returns_empty_candidates():
 
 def test_litellm_route_unset_api_base_env_resolves_to_none(tmp_foundry):
     decision = LiteLLMRouterAdapter().route("rf_extract_cheap", paths=tmp_foundry, env={})
-    assert decision["provider"] == "ica"
+    assert decision["provider"] == "gateway"
     assert decision["api_base"] is None
 
 
@@ -125,17 +125,17 @@ def test_litellm_route_returns_preferred_entry(tmp_foundry):
     decision = adapter.route(
         "rf_extract_cheap",
         paths=tmp_foundry,
-        env={"RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+        env={"RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
     )
     # First preferred entry of rf_extract_cheap in config/model_profiles.yaml
-    # (ICA free workhorse, OpenAI-compatible chat path — plain id, no [1m] suffix).
-    assert decision["provider"] == "ica"
+    # (gateway free workhorse, OpenAI-compatible chat path — plain id, no [1m] suffix).
+    assert decision["provider"] == "gateway"
     assert decision["model"] == "claude-haiku-4-5"
-    # api_base is env-indirected (${RF_ICA_API_BASE}) so no deployment endpoint
+    # api_base is env-indirected (${RF_GATEWAY_API_BASE}) so no deployment endpoint
     # is tracked in config.
     assert decision["api_base"] == "https://gateway.example.invalid/v1"
     assert decision["model_profile"] == "rf_extract_cheap"
-    # env carries no RF_LLM_API_KEY, so the ica entry is not reachable → degraded fallback.
+    # env carries no RF_LLM_API_KEY, so the gateway entry is not reachable → degraded fallback.
     assert decision["degraded"] is True
     assert decision["reason"] == "preferred_fallback"
     assert decision["tier"] == "cheap"

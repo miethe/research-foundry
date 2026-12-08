@@ -428,7 +428,7 @@ def test_cli_json_dumps_site_counts_match_pinned_baseline():
     had been silently unclassified since; it now carries the internal-state
     exclusion marker this test's classifier recognizes (0 -> 1).
 
-    ica-burndown-1004 (node_01M24QWV6W45KKDHNYFWEZTMZ7): the `rf run
+    burndown-1004 (node_01M24QWV6W45KKDHNYFWEZTMZ7): the `rf run
     set-visibility` / `rf run set-workspace` repair verbs (#49) emitted
     dict-rooted JSON without `_stamp()` and tripped the unclassified guard;
     both now route through `_stamp()` (31 -> 33)."""

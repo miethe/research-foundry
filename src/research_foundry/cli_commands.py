@@ -867,7 +867,7 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
             "--llm-legs",
             help=(
                 "model-leg mode: 'none' = deterministic pipeline, zero model/network "
-                "calls; 'ica' = emit an out-of-band ICA carding/claim leg-request "
+                "calls; 'gateway' = emit an out-of-band gateway carding/claim leg-request "
                 "bundle (E1-P0b, SD-008) — also zero model calls in rf."
             ),
         ),
@@ -880,8 +880,8 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
         discovery -> ingest -> deterministic claim-map -> synthesis -> verify ->
         bundle, pushing IntentTree milestones as it goes and resuming at the
         first missing artifact.  ``--llm-legs none`` makes zero model/network
-        calls; ``--llm-legs ica`` (E1-P0b, SD-008) emits a leg-request bundle
-        (fenced untrusted bodies) for out-of-band ICA fulfillment — also zero
+        calls; ``--llm-legs gateway`` (E1-P0b, SD-008) emits a leg-request bundle
+        (fenced untrusted bodies) for out-of-band gateway fulfillment — also zero
         model calls in rf.
         """
 

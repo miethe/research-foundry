@@ -3,50 +3,48 @@
 # prioritized list of preferred (provider, model) pairs.
 #
 # ─────────────────────────────────────────────────────────────────────────────
-# AGENTIC-NODE / ICA LANE  —  provider: ica
+# GATEWAY LANE  —  provider: gateway
 # ─────────────────────────────────────────────────────────────────────────────
-# The default deployment routes rf's model lane through the IBM ICA gateway
-# (free / cost-shifted shared pool). Two hard rules for any NON-Claude-Code caller
-# (LiteLLM, raw HTTP, rf's in-process router):
+# The default deployment routes rf's model lane through an OpenAI-compatible
+# model gateway chosen by the deployment. Two hard rules for any
+# NON-Claude-Code caller (LiteLLM, raw HTTP, rf's in-process router):
 #
 #   1. WIRE MODEL IDS ARE PLAIN — never append the `[1m]` context suffix.
 #      `[1m]` is a Claude-Code CLIENT-side hint (CC strips it on the wire); a
-#      LiteLLM/raw call sending the literal `claude-sonnet-5[1m]` gets HTTP 401
-#      (team_model_access_denied). A plain id still gets ~1M context on ICA.
-#   2. USE THE OpenAI-COMPATIBLE CHAT PATH — api_base ends in `/ica/v1` and the
-#      provider label is `ica` (mapped to RF_LLM_API_KEY in litellm_router, NOT
-#      to ANTHROPIC_API_KEY which points at the real Anthropic API). ICA is
-#      chat-completions-only; the Responses API 404s. When the live in-process
+#      gateway may reject the literal `claude-sonnet-5[1m]` as an unknown model.
+#   2. USE THE OpenAI-COMPATIBLE CHAT PATH — the provider label is `gateway`
+#      (mapped to RF_LLM_API_KEY in litellm_router, NOT to ANTHROPIC_API_KEY
+#      which points at the real Anthropic API). When the live in-process
 #      completion path lands, the LiteLLM model string is `openai/<model>` (the
-#      `openai/` prefix forces litellm's OpenAI chat client against api_base); the
-#      WIRE body id is still the plain `<model>` below.
+#      `openai/` prefix forces litellm's OpenAI chat client against api_base);
+#      the WIRE body id is still the plain `<model>` below.
 #
-# Cost reality (ICA): claude-haiku-4-5 / gemma / llama / granite are
-# allowance:unlimited (genuinely free); claude-sonnet-5 / opus / gemini are
-# shared_token_pool (cost-SHIFTED, not free) — so the cheap-extract lanes lead
-# with claude-haiku-4-5 (AOS constraint #5: cheap classify/extract, expensive
-# synthesize). The gateway endpoint is deployment-specific, so entries name it
-# as ${RF_ICA_API_BASE} (resolved from the environment by litellm_router; unset
-# resolves to no api_base). Endpoint and key (RF_LLM_API_KEY) both live in the
-# deployment's serve.env, never in this tracked file.
+# Cost intent: the cheap-extract lanes lead with the cheapest capable model
+# (cheap classify/extract, expensive synthesize). Which models are free or
+# metered is a property of the deployment's gateway, not of this file. The
+# gateway endpoint is deployment-specific, so entries name it as
+# ${RF_GATEWAY_API_BASE} (resolved from the environment by litellm_router;
+# unset resolves to no api_base and the completion path stays dark). Endpoint
+# and key (RF_LLM_API_KEY) both live in the deployment's serve.env, never in
+# this tracked file.
 #
 # FORWARD-COMPAT (OpenRouter / direct keys): the bootstrap RF_PROVIDER toggle
-# (ica|openrouter|direct, default ica) selects the serve.env key set. To move a
-# lane off ICA, swap the entry's `provider`/`api_base` (openrouter →
-# https://openrouter.ai/api/v1 + OPENROUTER_API_KEY; direct → drop api_base and
-# use provider anthropic/openai/google with the real vendor key). See the
-# commented alternates at the foot of each lane.
+# (gateway|openrouter|direct, default gateway) selects the serve.env key set.
+# To move a lane off the gateway, swap the entry's `provider`/`api_base`
+# (openrouter → https://openrouter.ai/api/v1 + OPENROUTER_API_KEY; direct →
+# drop api_base and use provider anthropic/openai/google with the real vendor
+# key). See the commented alternates at the foot of each lane.
 #
 # NOTE ON DRIVING: rf's litellm_router RESOLVES a profile to a decision; the
-# discovery/synthesis swarm is driven OUT-OF-BAND (Path B, Claude-Code agent /
-# Hermes, itself ICA-native). These profiles are the truthful cost/model intent
+# discovery/synthesis swarm is driven OUT-OF-BAND (Path B, a Claude-Code agent
+# or an external operator). These profiles are the truthful cost/model intent
 # carried into swarm_plan.yaml; the in-process live-completion path is a gated
-# future enhancement (see docs: rf-ica-autonomous-node).
+# future enhancement.
 # ─────────────────────────────────────────────────────────────────────────────
 
 model_profiles:
   rf_extract_free:
-    purpose: "Free-lane extraction and formatting (genuinely no-cost ICA models)"
+    purpose: "Free-lane extraction and formatting (genuinely no-cost gateway models)"
     tier: cheap_free
     allowed_for:
       - source_carding
@@ -54,12 +52,12 @@ model_profiles:
       - tagging
       - dedupe
     preferred:
-      - provider: ica          # allowance:unlimited — genuinely free
+      - provider: gateway          # allowance:unlimited — genuinely free
         model: claude-haiku-4-5
-        api_base: ${RF_ICA_API_BASE}
-      - provider: ica          # allowance:unlimited free fallback (keep this lane truly no-cost)
+        api_base: ${RF_GATEWAY_API_BASE}
+      - provider: gateway          # allowance:unlimited free fallback (keep this lane truly no-cost)
         model: gemma-4-26b-a4b-it
-        api_base: ${RF_ICA_API_BASE}
+        api_base: ${RF_GATEWAY_API_BASE}
       # forward-compat alternate: {provider: openrouter, model: <free-tier id>} or
       # {provider: ollama, model: local-small-instruct}
       # NB: gemini-3.5-flash is shared_token_pool (cost-shifted) — use it in a cheap
@@ -75,12 +73,12 @@ model_profiles:
       - extraction_cards
       - initial_claim_mapping
     preferred:
-      - provider: ica          # free workhorse first
+      - provider: gateway          # free workhorse first
         model: claude-haiku-4-5
-        api_base: ${RF_ICA_API_BASE}
-      - provider: ica          # escalate within ICA (shared pool) if haiku misses the bar
+        api_base: ${RF_GATEWAY_API_BASE}
+      - provider: gateway          # escalate within gateway (shared pool) if haiku misses the bar
         model: claude-sonnet-5
-        api_base: ${RF_ICA_API_BASE}
+        api_base: ${RF_GATEWAY_API_BASE}
       # forward-compat: {provider: anthropic, model: claude-haiku-4-5} (direct key, no api_base)
     temperature: 0.1
 
@@ -92,9 +90,9 @@ model_profiles:
       - contradiction_review
       - council_review
     preferred:
-      - provider: ica          # shared pool — cost-shifted, not free
+      - provider: gateway          # shared pool — cost-shifted, not free
         model: claude-sonnet-5
-        api_base: ${RF_ICA_API_BASE}
+        api_base: ${RF_GATEWAY_API_BASE}
       # forward-compat: {provider: anthropic, model: claude-sonnet-5} (direct key)
     temperature: 0.0
 
@@ -106,13 +104,13 @@ model_profiles:
       - executive_synthesis
       - deep_literature_synthesis
     preferred:
-      - provider: ica          # cost-controlled default (shared pool)
+      - provider: gateway          # cost-controlled default (shared pool)
         model: claude-sonnet-5
-        api_base: ${RF_ICA_API_BASE}
-      - provider: ica          # in-ICA escalation when synthesis misses the bar
+        api_base: ${RF_GATEWAY_API_BASE}
+      - provider: gateway          # in-gateway escalation when synthesis misses the bar
         model: claude-opus-4-8
-        api_base: ${RF_ICA_API_BASE}
+        api_base: ${RF_GATEWAY_API_BASE}
       # STANDING ESCALATION (scorecard §1.5): route the synthesis leg to
-      # subscription Opus 4.8 OUT-OF-BAND when the ICA lane misses the bar.
+      # subscription Opus 4.8 OUT-OF-BAND when the gateway lane misses the bar.
       # forward-compat: {provider: anthropic, model: claude-opus-4-8} (direct key)
     temperature: 0.2

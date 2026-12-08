@@ -13,9 +13,9 @@ Hard invariants (decisions block D1/D4, FR-0):
   path and has **no** import of, or reference to, the E2 in-process
   model-completion adapter's ``complete()`` or any live-model path. The two
   genuine LLM legs (carding quality, claim-mapping quality) are fulfilled
-  *out of rf's process* by the caller (Hermes) via ``--llm-legs ica`` — wired
-  in E1-P0b (SD-008). ``--llm-legs ica`` emits a structured leg-request bundle
-  (:func:`_drive_ica_emit`) with fenced untrusted bodies and still makes zero
+  *out of rf's process* by the caller (Hermes) via ``--llm-legs gateway`` — wired
+  in E1-P0b (SD-008). ``--llm-legs gateway`` emits a structured leg-request bundle
+  (:func:`_drive_gateway_emit`) with fenced untrusted bodies and still makes zero
   model/network calls in rf itself.
 * Every disk write this driver performs routes through
   :func:`~research_foundry.services.governance.redact_payload` (D5, Risk 7).
@@ -85,7 +85,7 @@ _MILESTONE_INGESTED = "sources_ingested"
 _MILESTONE_VERIFIED = "verify_passed"
 _MILESTONE_BUNDLED = "bundle_written"
 _STATUS_PLANNED = "planned"
-# Terminal status for the ``--llm-legs ica`` emit path: the deterministic spine
+# Terminal status for the ``--llm-legs gateway`` emit path: the deterministic spine
 # has produced everything it can without a model, and now *awaits* the caller
 # (Hermes) fulfilling the emitted carding/claim-map legs out-of-band. rf's own
 # process made ZERO model calls to reach this state (D2, D4, FR-0).
@@ -96,21 +96,25 @@ _STATUS_AWAITING_LEGS = "awaiting_legs"
 # status — the run is NEVER left silently stuck.
 _STATUS_BUDGET_EXCEEDED = "budget_exceeded"
 
-_SUPPORTED_LEGS: frozenset[str] = frozenset({"none", "ica"})
+_SUPPORTED_LEGS: frozenset[str] = frozenset({"none", "gateway"})
+# Pre-rename spelling of the gateway leg mode, still accepted on input so
+# existing out-of-band callers keep working; normalized to "gateway" before
+# anything is recorded.
+_LEGACY_LEG_ALIASES: dict[str, str] = {"ica": "gateway"}
 
-# ICA per-leg turn-cap ceiling emitted as a hard constraint in the leg-request
-# bundle (SCHED-002 / FR-11). The Hermes recipe (HERM-002) enforces the ICA-side
+# gateway per-leg turn-cap ceiling emitted as a hard constraint in the leg-request
+# bundle (SCHED-002 / FR-11). The Hermes recipe (HERM-002) enforces the gateway-side
 # ``--max-turns`` per leg; rf *emits* the ceiling so a single-source carding leg
-# (and the claim-map leg) can never burn an unbounded ICA budget. The band is
+# (and the claim-map leg) can never burn an unbounded gateway budget. The band is
 # 100–120 turns/leg; rf pins the emitted ceiling to the top of the band.
-_ICA_TURN_CAP_CEILING = 120
+_GATEWAY_TURN_CAP_CEILING = 120
 
 # ---------------------------------------------------------------------------
-# ICA leg-request contract (SD-008 — the seam SEAM-001 verifies)
+# gateway leg-request contract (SD-008 — the seam SEAM-001 verifies)
 # ---------------------------------------------------------------------------
 #
-# ``--llm-legs ica`` emits a structured *leg-request bundle* for the caller
-# (Hermes) to fulfill in its own ICA context via ``ica-claude.sh``, then feed
+# ``--llm-legs gateway`` emits a structured *leg-request bundle* for the caller
+# (Hermes) to fulfill in its own gateway context via its leg runner, then feed
 # the results back through the live in-process tools. rf itself never calls a
 # model. Every untrusted web body is wrapped in the canonical fence below and is
 # DATA, never instructions (design §5.2).
@@ -121,13 +125,13 @@ _LEG_SCHEMA_VERSION = "rf.swarm.leg_requests/1.0"
 _LEG_BUNDLE_KIND = "leg_requests"
 
 # ---------------------------------------------------------------------------
-# Option A phase 2 — ICA turn accounting (fulfiller-written receipts)
+# Option A phase 2 — gateway turn accounting (fulfiller-written receipts)
 # ---------------------------------------------------------------------------
 #
 # rf's own process makes zero model calls (D2/D4/FR-0 above), so its
-# deterministic stages cost 0 ICA turns *by construction* — see
+# deterministic stages cost 0 gateway turns *by construction* — see
 # :func:`_stage_receipt`. The two genuine LLM legs (carding, claim_map) run
-# out-of-band in the caller's (Hermes) ICA context; rf can only know how many
+# out-of-band in the caller's (Hermes) gateway context; rf can only know how many
 # turns they actually burned if the fulfiller writes that back. It does so as
 # an OPTIONAL ``leg_receipts.yaml`` in the run directory (``rp.run``):
 #
@@ -139,8 +143,8 @@ _LEG_BUNDLE_KIND = "leg_requests"
 #       turns_used: 5
 #       model: claude-haiku-4-5[1m]   # optional
 #
-# :func:`_ica_turns` reads this file (never raises) and reports whether the
-# ICA turn total for the run is *measured* (fulfiller wrote a well-formed
+# :func:`_gateway_turns` reads this file (never raises) and reports whether the
+# gateway turn total for the run is *measured* (fulfiller wrote a well-formed
 # file) or not (legs are still awaiting fulfillment, or the file is missing
 # or malformed) — rf never invents a turn count it did not read.
 _LEG_RECEIPTS_SCHEMA = "rf.swarm.leg_receipts/1.0"
@@ -316,7 +320,7 @@ class RosterSchemaError(SchemaError):
 class LegsNotImplemented(DriveError):
     """A requested ``--llm-legs`` mode is not wired in this phase.
 
-    ``--llm-legs ica`` is consumed by SD-008 in E1-P0b; until then this fails
+    ``--llm-legs gateway`` is consumed by SD-008 in E1-P0b; until then this fails
     loudly rather than silently no-opping (FR-2).
     """
 
@@ -454,7 +458,7 @@ class DriveContext:
 
     Read from ``run.yaml`` + ``swarm_plan.yaml``. ``model_profiles`` maps each
     roster role to its ``model_profile`` intent (advisory cost-tier metadata
-    the ICA legs read in E1-P0b); ``tool:`` fields are intentionally absent —
+    the gateway legs read in E1-P0b); ``tool:`` fields are intentionally absent —
     they are dead/advisory and the driver never dispatches them.
     """
 
@@ -491,7 +495,7 @@ class DriveState:
     verified: bool = False
     bundle_path: Path | None = None
     notes: tuple[str, ...] = ()
-    # Populated only on the ``--llm-legs ica`` emit path: the full leg-request
+    # Populated only on the ``--llm-legs gateway`` emit path: the full leg-request
     # bundle (SD-008 seam contract) the caller (Hermes) fulfils out-of-band.
     # ``None`` on the deterministic ``none`` path.
     leg_bundle: Mapping[str, Any] | None = None
@@ -505,9 +509,9 @@ class DriveState:
     # The _BudgetGuard's accumulated estimated cost for this drive (measured,
     # never re-derived — see :attr:`_BudgetGuard.cost_usd`).
     cost_usd_measured: float = 0.0
-    # Cumulative ICA turn accounting for the run (see :func:`_ica_turns`);
+    # Cumulative gateway turn accounting for the run (see :func:`_gateway_turns`);
     # ``measured`` is False whenever rf cannot yet know the true total.
-    ica_turns: Mapping[str, Any] | None = None
+    gateway_turns: Mapping[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -525,7 +529,7 @@ class DriveState:
             "abort_reason": self.abort_reason,
             "stage_receipts": [dict(r) for r in self.stage_receipts],
             "cost_usd_measured": self.cost_usd_measured,
-            "ica_turns": dict(self.ica_turns) if self.ica_turns is not None else None,
+            "gateway_turns": dict(self.gateway_turns) if self.gateway_turns is not None else None,
         }
 
 
@@ -557,8 +561,8 @@ def drive_run(
         ``run.yaml`` and ``swarm_plan.yaml``.
     llm_legs:
         ``"none"`` (E1-P0a) runs the fully deterministic pipeline with zero
-        model/network calls. ``"ica"`` (E1-P0b, SD-008) emits a leg-request
-        bundle for out-of-band ICA fulfillment via :func:`_drive_ica_emit` —
+        model/network calls. ``"gateway"`` (E1-P0b, SD-008) emits a leg-request
+        bundle for out-of-band gateway fulfillment via :func:`_drive_gateway_emit` —
         also zero model/network calls in rf's process.
     paths:
         FoundryPaths override (defaults to ``FoundryPaths.discover()``).
@@ -608,6 +612,7 @@ def drive_run(
     paths = paths or FoundryPaths.discover()
     config = FoundryConfig(paths=paths)
 
+    llm_legs = _LEGACY_LEG_ALIASES.get(llm_legs, llm_legs)
     if llm_legs not in _SUPPORTED_LEGS:
         raise DriveError(
             f"unknown --llm-legs value {llm_legs!r}; expected one of "
@@ -615,8 +620,8 @@ def drive_run(
         )
 
     # Resolve + validate (sensitivity assert + roster schema pin) FIRST, so the
-    # ica emit path is gated by the same guards as the deterministic path — a
-    # work-sensitive or drifted-roster run must never emit an ICA leg-request.
+    # gateway emit path is gated by the same guards as the deterministic path — a
+    # work-sensitive or drifted-roster run must never emit a gateway leg-request.
     ctx = _resolve_context(
         run_id,
         llm_legs=llm_legs,
@@ -629,12 +634,12 @@ def drive_run(
     # AFTER the sensitivity + roster guards so a blocked run never even arms it.
     guard = _BudgetGuard.from_budget(ctx.budget, clock=clock)
 
-    if llm_legs == "ica":
+    if llm_legs == "gateway":
         # SD-008 (E1-P0b): emit structured carding + claim-map leg-requests with
         # fenced untrusted bodies for the caller (Hermes) to fulfill out-of-band.
         # rf's own process makes ZERO model calls here — no in-process model
         # adapter import, no live-completion call (FR-0). Never a no-op (FR-2).
-        return _drive_ica_emit(
+        return _drive_gateway_emit(
             ctx, rp, paths=paths, config=config, providers=providers, guard=guard
         )
 
@@ -871,7 +876,7 @@ def drive_run(
         notes=tuple(notes),
         stage_receipts=tuple(receipts),
         cost_usd_measured=guard.cost_usd,
-        ica_turns=_ica_turns(rp, llm_legs),
+        gateway_turns=_gateway_turns(rp, llm_legs),
     )
 
 
@@ -942,16 +947,16 @@ def _abort_on_budget(
         abort_reason=reason,
         stage_receipts=tuple(receipts),
         cost_usd_measured=guard.cost_usd,
-        ica_turns=_ica_turns(rp, llm_legs),
+        gateway_turns=_gateway_turns(rp, llm_legs),
     )
 
 
 # ---------------------------------------------------------------------------
-# SD-008: the ICA emit path — build + write the leg-request bundle (SEAM-001)
+# SD-008: the gateway emit path — build + write the leg-request bundle (SEAM-001)
 # ---------------------------------------------------------------------------
 
 
-def _drive_ica_emit(
+def _drive_gateway_emit(
     ctx: DriveContext,
     rp: RunPaths,
     *,
@@ -960,7 +965,7 @@ def _drive_ica_emit(
     providers: Mapping[str, Any] | None,
     guard: _BudgetGuard | None = None,
 ) -> DriveState:
-    """Emit a structured leg-request bundle for out-of-band ICA fulfillment.
+    """Emit a structured leg-request bundle for out-of-band gateway fulfillment.
 
     rf's own process makes **zero** model/network calls: it runs the
     deterministic free-discovery lane (reusing :func:`_discover`) to enumerate
@@ -969,7 +974,7 @@ def _drive_ica_emit(
     Every untrusted web body is wrapped in the canonical
     :data:`_FENCE_BEGIN`/:data:`_FENCE_END` fence and flagged ``untrusted=True``
     (design §5.2) — it is DATA, never instructions. The caller (Hermes) fulfils
-    each leg in its own ICA context via ``ica-claude.sh`` and feeds the results
+    each leg in its own gateway context via its leg runner and feeds the results
     back through the live in-process tools on a subsequent ``--llm-legs none``
     drive.
 
@@ -981,8 +986,8 @@ def _drive_ica_emit(
     (FR-2), and the terminal status is :data:`_STATUS_AWAITING_LEGS`.
 
     SCHED-002 / FR-11: every leg carries a ``max_turns`` ceiling
-    (:data:`_ICA_TURN_CAP_CEILING`) and the bundle carries a top-level
-    ``turn_cap_per_leg`` so the caller (Hermes) can enforce the ICA-side
+    (:data:`_GATEWAY_TURN_CAP_CEILING`) and the bundle carries a top-level
+    ``turn_cap_per_leg`` so the caller (Hermes) can enforce the gateway-side
     per-leg turn cap; carding is strictly **one leg per discovered source**
     (asserted below). The same :class:`_BudgetGuard` runtime/cost ceilings that
     gate the deterministic path gate discovery here — a breach aborts cleanly.
@@ -1020,7 +1025,7 @@ def _drive_ica_emit(
             exc,
             paths=paths,
             config=config,
-            llm_legs="ica",
+            llm_legs="gateway",
             guard=guard,
             steps_run=steps_run,
             steps_skipped=steps_skipped,
@@ -1051,7 +1056,7 @@ def _drive_ica_emit(
                 "id": f"carding-{idx}",
                 "leg_type": _LEG_CARDING,
                 "model": _CARDING_MODEL,
-                "max_turns": _ICA_TURN_CAP_CEILING,
+                "max_turns": _GATEWAY_TURN_CAP_CEILING,
                 "prompt": _CARDING_PROMPT,
                 "feedback_note": _CARDING_FEEDBACK_NOTE,
                 "untrusted": True,
@@ -1085,7 +1090,7 @@ def _drive_ica_emit(
         "id": _CLAIM_MAP_LEG_ID,
         "leg_type": _LEG_CLAIM_MAP,
         "model": _CLAIM_MAP_MODEL,
-        "max_turns": _ICA_TURN_CAP_CEILING,
+        "max_turns": _GATEWAY_TURN_CAP_CEILING,
         "prompt": _CLAIM_MAP_PROMPT,
         "feedback_note": _CLAIM_MAP_FEEDBACK_NOTE,
         "claim_schema": _CLAIM_SCHEMA,
@@ -1097,8 +1102,8 @@ def _drive_ica_emit(
         "kind": _LEG_BUNDLE_KIND,
         "run_id": ctx.run_id,
         "safety_instruction": _SAFETY_INSTRUCTION,
-        # SCHED-002 / FR-11: the per-leg ICA turn-cap ceiling the caller enforces.
-        "turn_cap_per_leg": _ICA_TURN_CAP_CEILING,
+        # SCHED-002 / FR-11: the per-leg gateway turn-cap ceiling the caller enforces.
+        "turn_cap_per_leg": _GATEWAY_TURN_CAP_CEILING,
         "legs": [*carding_legs, claim_map_leg],
     }
 
@@ -1117,7 +1122,7 @@ def _drive_ica_emit(
     leg_bundle = safe_bundle if isinstance(safe_bundle, Mapping) else bundle
     return DriveState(
         run_id=ctx.run_id,
-        llm_legs="ica",
+        llm_legs="gateway",
         status_derived=_STATUS_AWAITING_LEGS,
         steps_run=tuple(steps_run),
         steps_skipped=tuple(steps_skipped),
@@ -1128,7 +1133,7 @@ def _drive_ica_emit(
         leg_bundle=leg_bundle,
         stage_receipts=tuple(receipts),
         cost_usd_measured=guard.cost_usd,
-        ica_turns=_ica_turns(rp, "ica"),
+        gateway_turns=_gateway_turns(rp, "gateway"),
     )
 
 
@@ -1223,7 +1228,7 @@ def _resolve_context(
     Asserts sensitivity (SD-002 / GOV-001) and the roster role-set schema
     BEFORE the caller dispatches any step. A non-personal/public run is
     escalated to a HITL/``op`` gate (never a silent downgrade) and THEN blocked
-    — no ICA leg is ever emitted.
+    — no gateway leg is ever emitted.
     """
 
     rp = paths.run_paths(run_id)
@@ -1250,7 +1255,7 @@ def _resolve_context(
         raise SensitivityBlocked(
             f"run {run_id} has sensitivity {sensitivity!r}; swarm drive only "
             f"dispatches {sorted(_ALLOWED_SENSITIVITIES)} runs. Escalated to a "
-            "HITL/op gate; no ICA leg dispatched (GOV-001, FR-7).",
+            "HITL/op gate; no gateway leg dispatched (GOV-001, FR-7).",
             escalated=request_id is not None,
             escalation_request_id=request_id,
         )
@@ -1326,7 +1331,7 @@ def _resolve_context(
 # ---------------------------------------------------------------------------
 
 # The IntentTree HITL request kind the driver opens for a work/client-sensitive
-# run that must not reach the shared ICA pool (governance.yaml
+# run that must not reach the shared gateway pool (governance.yaml
 # no_work_sensitive_to_unapproved_provider, D7).
 _SENSITIVITY_ESCALATION_KIND = "swarm_drive_sensitivity_escalation"
 
@@ -1353,7 +1358,7 @@ def _escalate_sensitivity_gate(
     """Open a HITL/``op`` gate for a sensitivity-blocked run (GOV-001, FR-7).
 
     A ``work_sensitive``/``client_sensitive`` run must never be silently
-    downgraded nor dispatched to the shared ICA pool. This opens an IntentTree
+    downgraded nor dispatched to the shared gateway pool. This opens an IntentTree
     ``request_create`` gate (best-effort) and writes a durable escalation record
     so the block is visible and actionable — then the caller raises
     :class:`SensitivityBlocked`. It never dispatches any leg and never raises
@@ -1378,7 +1383,7 @@ def _escalate_sensitivity_gate(
             title=f"Sensitivity escalation — run {run_id}",
             body=(
                 f"run {run_id} has sensitivity {sensitivity!r}; the swarm driver "
-                "refuses to dispatch any ICA leg for work/client-sensitive data "
+                "refuses to dispatch any gateway leg for work/client-sensitive data "
                 "(no_work_sensitive_to_unapproved_provider, approved_work_providers=[]). "
                 "Human review required to relabel, sanitize, or route via an "
                 "approved provider."
@@ -1457,7 +1462,7 @@ def _discover(
     """Run the free_discovery (SearXNG) lane and write source_candidates.yaml.
 
     Cost 0.0, keyless. Every hit body is untrusted web content — carding of
-    that body is an out-of-band ICA leg (E1-P0b); the deterministic path just
+    that body is an out-of-band gateway leg (E1-P0b); the deterministic path just
     records the candidate locators. The write routes through
     :func:`redact_payload` (D5). Each provider's ``estimated_cost_usd`` is fed
     into the :class:`_BudgetGuard` (SCHED-002) so a cost ceiling can trip.
@@ -1571,7 +1576,7 @@ def _ingest(
     :meth:`~research_foundry.services.agent_job_service.AgentJobService.run_job_tool`
     guarantees redaction (SD-003). ``fetch`` is left at its service default
     (off) so the deterministic path performs no network fetch — LLM-quality
-    carding of fetched bodies is the E1-P0b ICA leg.
+    carding of fetched bodies is the E1-P0b gateway leg.
     """
 
     candidates = _load_candidates(rp)
@@ -1673,8 +1678,8 @@ def _stage_receipt(stage: str, started_at: str, artifact: Path | None) -> dict[s
 
     Every rf-side stage is deterministic and makes zero model calls by
     construction, so ``turns_used`` is always ``0`` here with
-    ``turns_source == "deterministic_zero_model_calls"`` — the genuine ICA
-    leg turns are accounted separately by :func:`_ica_turns`, never invented
+    ``turns_source == "deterministic_zero_model_calls"`` — the genuine gateway
+    leg turns are accounted separately by :func:`_gateway_turns`, never invented
     here.
     """
 
@@ -1688,17 +1693,17 @@ def _stage_receipt(stage: str, started_at: str, artifact: Path | None) -> dict[s
     }
 
 
-def _ica_turns(rp: RunPaths, llm_legs: str) -> dict[str, Any]:
-    """Cumulative ICA turn accounting for this run (Option A phase 2).
+def _gateway_turns(rp: RunPaths, llm_legs: str) -> dict[str, Any]:
+    """Cumulative gateway turn accounting for this run (Option A phase 2).
 
     Reads the OPTIONAL fulfiller-written ``leg_receipts.yaml`` (schema
     :data:`_LEG_RECEIPTS_SCHEMA`, see the module comment above it) — never
-    raises, never invents a turn count rf did not read. ``llm_legs == "ica"``
+    raises, never invents a turn count rf did not read. ``llm_legs == "gateway"``
     is special-cased: *this very call* is the emit, so any legs are freshly
     dispatched and definitionally not yet fulfilled.
     """
 
-    if llm_legs == "ica":
+    if llm_legs == "gateway":
         return {"measured": False, "total": None, "source": "awaiting_legs"}
 
     receipts_path = rp.run / "leg_receipts.yaml"
@@ -1709,12 +1714,12 @@ def _ica_turns(rp: RunPaths, llm_legs: str) -> dict[str, Any]:
             return {
                 "measured": True,
                 "total": 0,
-                "source": "deterministic: no ICA legs emitted",
+                "source": "deterministic: no gateway legs emitted",
             }
         return {
             "measured": False,
             "total": None,
-            "source": "ICA legs emitted but no leg_receipts.yaml",
+            "source": "gateway legs emitted but no leg_receipts.yaml",
         }
 
     try:
@@ -1742,7 +1747,7 @@ def _ica_turns(rp: RunPaths, llm_legs: str) -> dict[str, Any]:
         total += turns
 
     # A partial receipt file (some emitted legs unreported) is not a measurement
-    # of the run's ICA turns: report it unmeasured rather than under-count.
+    # of the run's gateway turns: report it unmeasured rather than under-count.
     requested_ids = _requested_leg_ids(legs_path)
     reported_ids = {str(leg.get("id")) for leg in legs}
     if requested_ids and not requested_ids <= reported_ids:

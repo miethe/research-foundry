@@ -465,7 +465,7 @@
           "runs"
         ],
         "summary": "Drive a planned run through the swarm spine",
-        "description": "Thin wrapper over :func:`swarm_drive.drive_run` \u2014 drives one step of\n\nthe deterministic (or ICA leg-emit) swarm spine for an already-planned\nrun. See ``swarm_drive.drive_run`` for the actual pipeline; this route\nperforms no logic of its own beyond error mapping + audit.",
+        "description": "Thin wrapper over :func:`swarm_drive.drive_run` \u2014 drives one step of\n\nthe deterministic (or gateway leg-emit) swarm spine for an already-planned\nrun. See ``swarm_drive.drive_run`` for the actual pipeline; this route\nperforms no logic of its own beyond error mapping + audit.",
         "operationId": "drive_run_endpoint_api_runs__run_id__drive_post",
         "parameters": [
           {
@@ -4992,7 +4992,7 @@
             "type": "string",
             "enum": [
               "none",
-              "ica"
+              "gateway"
             ],
             "title": "Llm Legs",
             "default": "none"
