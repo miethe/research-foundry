@@ -95,7 +95,7 @@ Supported:
 
 **Rationale**: Requires certificate provisioning infrastructure (CA, cert distribution). Disproportionate to the threat model (shared LAN, local users). Token auth covers current needs.
 
-**Promotion trigger**: Agentic-nuc deploys a certificate authority (e.g. HashiCorp Vault) **or** operator explicitly requests mTLS for multi-user untrusted networks.
+**Promotion trigger**: The deployment host deploys a certificate authority (e.g. HashiCorp Vault) **or** operator explicitly requests mTLS for multi-user untrusted networks.
 
 **Implementation sketch**: Starlette middleware to validate client certificate against trusted CA; optional server certificate pinning.
 

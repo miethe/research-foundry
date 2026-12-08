@@ -7,7 +7,7 @@ author: Nick Miethe (orchestrated by Claude Opus, spike-writer)
 feature_slug: node-headless-execution
 scope: >
   Design (not implement) a node-resident headless executor that drives Research Foundry
-  Path-B research runs (discovery + synthesis + deterministic tail) on the agentic nuc
+  Path-B research runs (discovery + synthesis + deterministic tail) on the node-host
   (<node-host>) using the leg runner (headless Claude Code via the model gateway), closing gap 1
   ("the API creates work it cannot finish") from the KnitWit nuc-execution AAR.
 related:
