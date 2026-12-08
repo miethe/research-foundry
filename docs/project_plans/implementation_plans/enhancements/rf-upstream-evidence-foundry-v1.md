@@ -20,7 +20,7 @@ architecture_summary: Backend/CLI Python work in the research_foundry package (v
   fetch/extraction, council adapter, run storage) plus one JS workflow-script parameterization;
   no new frontend surface except an additive-only runs-viewer export check.
 related_documents:
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
 - .claude/worknotes/rf-upstream-evidence-foundry/decisions-block.md
 - .claude/worknotes/rf-upstream-evidence-foundry/current-state.md
 - docs/project_plans/human-briefs/rf-upstream-evidence-foundry.md
@@ -32,7 +32,7 @@ references:
   - .claude/specs/changelog-spec.md
   - .claude/skills/planning/references/deferred-items-and-findings.md
   related_prds: []
-spike_ref: ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+spike_ref: <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
 adr_refs: []
 deferred_items_spec_refs:
 - docs/project_plans/design-specs/rfup-6-native-discovery-adapters.md

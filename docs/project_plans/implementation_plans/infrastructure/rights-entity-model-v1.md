@@ -25,8 +25,8 @@ architecture_summary: 'Schema-first: 5 new RF-canonical schemas + 2 extended exi
   control-plane pattern.'
 related_documents:
 - .claude/worknotes/rights-entity-model/decisions-block.md
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/research/research-foundry-rights-entity-model-handoff-v1.md
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/research/research_foundry_rights_governance_spec_v1.0/Research_Foundry_Source_Reuse_and_Rights_Governance_Spec_v1.0.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/research/research-foundry-rights-entity-model-handoff-v1.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/research/research_foundry_rights_governance_spec_v1.0/Research_Foundry_Source_Reuse_and_Rights_Governance_Spec_v1.0.md
 - docs/project_plans/design-specs/reusable-assertion-ledger-public-rights-promotion.md
 - docs/project_plans/implementation_plans/features/reusable-assertion-ledger-v1.md
 references:

@@ -18,7 +18,7 @@ effort_estimate: "~29 pts across 6 phases (Estimation Anchors, decisions block \
 prd_ref: null
 plan_ref: docs/project_plans/implementation_plans/enhancements/rf-upstream-evidence-foundry-v1.md
 related_documents:
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
 - .claude/worknotes/rf-upstream-evidence-foundry/decisions-block.md
 - .claude/worknotes/rf-upstream-evidence-foundry/current-state.md
 references:
@@ -27,7 +27,7 @@ references:
   specs:
   - .claude/skills/planning/references/ac-schema.md
   related_prds: []
-spike_ref: ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+spike_ref: <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
 adr_refs: []
 charter_ref: null
 changelog_ref: null

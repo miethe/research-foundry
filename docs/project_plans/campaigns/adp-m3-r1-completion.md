@@ -144,7 +144,7 @@ rescoped R1's reconcile predicate to a fixture and moved the repo-wide predicate
 - **Deploy fixture / worktree-registration blocker** — resolved by running the deploy against
   the *registered project root* (this repo, not the phase worktree), exactly as the blocker's own
   recommendation stated. `skillmeat deploy research-foundry --type skill --project
-  ~/dev/homelab/development/research-foundry --non-interactive` exits `0` and writes
+  . --non-interactive` exits `0` and writes
   a real `[[deployed]]` row to `.claude/.skillmeat-deployed.toml` (`377d72f`, committed directly
   to `main` — the tracked side effect the blocker predicted, landed as its own small commit since
   the artifact and its canonical/deployed split were already on `main` from #30).

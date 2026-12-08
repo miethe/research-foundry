@@ -10,7 +10,7 @@ related:
   - docs/project_plans/design-specs/research_foundry_search_router_spec.md
   - docs/project_plans/design-specs/research_foundry_search_router_implementation_plan.md
 merge_commit: d119993
-tags: [search-router, autopilot, ica-delegation, adversarial-review, aar]
+tags: [search-router, autopilot, gateway-delegation, adversarial-review, aar]
 ---
 
 # AAR — Research Foundry Search Router MVP

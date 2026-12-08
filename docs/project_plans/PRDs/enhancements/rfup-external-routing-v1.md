@@ -24,11 +24,11 @@ related_documents:
 - docs/project_plans/design-specs/rfup-6-native-discovery-adapters.md
 - .claude/worknotes/rfup-external-routing/scope-brief.md
 - .claude/worknotes/rfup-external-routing/state-audit.md
-- ~/dev/homelab/development/pediatric-anemia-site/.claude/worknotes/evidence-foundry-buildout/rfup-external-routing-note.md
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/rf-handoff/README.md
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
-- ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/design-specs/upstream-rf-validators-pediatric.md
-- ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+- <workspace>/pediatric-anemia-site/.claude/worknotes/evidence-foundry-buildout/rfup-external-routing-note.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/expansion/rf-handoff/README.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+- <workspace>/pediatric-anemia-site/docs/project_plans/design-specs/upstream-rf-validators-pediatric.md
+- <workspace>/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 references:
   user_docs: []
   context: []
@@ -40,7 +40,7 @@ references:
   - docs/project_plans/PRDs/enhancements/rf-upstream-evidence-foundry-v1.md
 spike_ref: null
 adr_refs:
-- ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+- <workspace>/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 charter_ref: null
 changelog_ref: null
 test_plan_ref: null

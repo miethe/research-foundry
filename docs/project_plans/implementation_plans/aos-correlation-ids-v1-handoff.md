@@ -2,8 +2,8 @@
 schema_version: 1
 status: completed
 updated: 2026-07-06
-source_plan: ~/dev/homelab/development/agentic_meta_dev/.claude/plans/aos-universal-correlation-ids-v1.md
-contract: ~/dev/homelab/development/agentic_meta_dev/docs/agentic-operator/contracts/aos-correlation.md
+source_plan: <workspace>/agentic_meta_dev/.claude/plans/aos-universal-correlation-ids-v1.md
+contract: <workspace>/agentic_meta_dev/docs/agentic-operator/contracts/aos-correlation.md
 ---
 
 # AOS Correlation IDs v1 - Research Foundry Handoff

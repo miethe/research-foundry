@@ -41,7 +41,7 @@ contributors: [gateway Sonnet 4.6]
 priority: high
 risk_level: medium
 category: "product-planning"
-tags: [phase-plan, implementation, audit, ica-offload]
+tags: [phase-plan, implementation, audit, gateway-offload]
 milestone: "public-multiuser-p5"
 commit_refs: []
 pr_refs: []

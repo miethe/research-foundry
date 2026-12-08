@@ -21,7 +21,7 @@ intent_ref: ""
 epic_ref: ""
 
 related_documents:
-  - ~/dev/homelab/development/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
+  - <workspace>/pediatric-anemia-site/docs/project_plans/expansion/02-evidence-foundry-on-research-foundry.md
   - .claude/worknotes/rf-upstream-evidence-foundry/decisions-block.md
   - .claude/worknotes/rf-upstream-evidence-foundry/current-state.md
 

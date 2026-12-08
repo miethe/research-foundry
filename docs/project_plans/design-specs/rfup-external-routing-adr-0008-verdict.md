@@ -19,7 +19,7 @@ related_documents:
 related_prds:
   - docs/project_plans/PRDs/enhancements/rfup-external-routing-v1.md
 adr_refs:
-  - ~/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+  - <workspace>/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 ---
 
 # Design Spec: ADR-0008 Verdict — `litellm_router` Native-Adapter Eval (rf-side)

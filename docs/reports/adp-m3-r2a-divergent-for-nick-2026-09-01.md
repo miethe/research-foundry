@@ -1,6 +1,6 @@
 # ADP-M3-R2a — bounded backfill phase + DIVERGENT LIST for Nick
 
-_Generated 2026-09-01. Repo: `~/dev/homelab/development/research-foundry`. Worktree `campaign/adp-m3-r2a-0901` off `origin/main`. Mode C (bounded write, worktree, draft PR, no merge)._
+_Generated 2026-09-01. Repo: `.`. Worktree `campaign/adp-m3-r2a-0901` off `origin/main`. Mode C (bounded write, worktree, draft PR, no merge)._
 
 Inputs: `adp-m3-r2-enumeration-2026-09-01.md` (224 artifacts) · `adp-m3-r2-reconcile-2026-09-01.md` + `.json` (146 gap / 17 drift / 180 expected).
 
@@ -39,7 +39,7 @@ Verified: `skillmeat show rf_claim_auditor --type agent` → found (was "not fou
 - **23 `[in_catalog]` gaps — name present in catalog, none deployed at the expected path.** Split by on-disk evidence:
   - **9 with an on-disk file at a non-catalog path/type** (catalog expects `context:`; file lives under `rules/` or `specs/`) → **divergent list, table B.**
     `context-budget`, `delegation-modes`, `git-workflow`, `lsp-diagnostics`, `progress-cli-only` (in `.claude/rules/`); `changelog-spec`, `doc-policy-spec`, `skills-index`, `version-bump-spec` (in `.claude/specs/`).
-  - **14 with no on-disk file** → genuine not-deployed gaps, nothing to adopt: `bob-delegate-executor`, `codex-executor`, `ica-executor`, `artifact-tracker` (only nested inside `skill:artifact-tracking`), `aos-operating-rules`, `artifact-provisioning`, `finding-capture`, `intenttree-integration`, `meatywiki` (context: expected; only the 3 `meatywiki*` skills exist), `mode-d-enforcement`, `shared-checkout-safety`, `delegation-router`, `delivery-report` (only `verify-delivery-report.sh` inside `skill:dev-execution`), `skillmeat-cli`.
+  - **14 with no on-disk file** → genuine not-deployed gaps, nothing to adopt: `bob-delegate-executor`, `codex-executor`, `gateway-executor`, `artifact-tracker` (only nested inside `skill:artifact-tracking`), `aos-operating-rules`, `artifact-provisioning`, `finding-capture`, `intenttree-integration`, `meatywiki` (context: expected; only the 3 `meatywiki*` skills exist), `mode-d-enforcement`, `shared-checkout-safety`, `delegation-router`, `delivery-report` (only `verify-delivery-report.sh` inside `skill:dev-execution`), `skillmeat-cli`.
 
 ---
 
@@ -91,7 +91,7 @@ Diff pointer = reconcile hash triple `Hc` (catalog / `~/.skillmeat/collections/d
 
 ## Step 5 — reconcile re-run: counts vs baseline
 
-`skillmeat project reconcile ~/dev/homelab/development/research-foundry --check --json` (exit 2, `--check` with non-empty gaps — expected):
+`skillmeat project reconcile . --check --json` (exit 2, `--check` with non-empty gaps — expected):
 
 | metric | baseline (2026-09-01 Leg 2) | after R2a | Δ |
 |---|---|---|---|

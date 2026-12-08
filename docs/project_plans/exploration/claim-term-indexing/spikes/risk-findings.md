@@ -55,7 +55,7 @@ Charter deal-killer: *"the index... would require a model call on the read/rende
 ## Empirical Addendum (verify-gate idempotency)
 
 **Follow-up executed 2026-07-23**, against real run data on the host filesystem
-(`~/dev/homelab/development/research-foundry/runs/`, outside this worktree/repo). This
+(`./runs/`, outside this worktree/repo). This
 closes the empirical gap flagged above for the `rf verify` idempotency risk. All work happened on a
 throwaway copy under `/tmp/cti-verify-test/`; the real data plane was never modified (verified by
 inspecting the copy operations only — no writes issued against the source tree).
@@ -70,9 +70,9 @@ as first-listed).
 
 ```bash
 mkdir -p /tmp/cti-verify-test/runs
-cp ~/dev/homelab/development/research-foundry/foundry.yaml /tmp/cti-verify-test/foundry.yaml
-cp -R ~/dev/homelab/development/research-foundry/config /tmp/cti-verify-test/config
-cp -R ~/dev/homelab/development/research-foundry/runs/rf_run_20260717_rf_cbc_001_pediatric_cds_establish \
+cp ./foundry.yaml /tmp/cti-verify-test/foundry.yaml
+cp -R ./config /tmp/cti-verify-test/config
+cp -R ./runs/rf_run_20260717_rf_cbc_001_pediatric_cds_establish \
       /tmp/cti-verify-test/runs/rf_run_20260717_rf_cbc_001_pediatric_cds_establish
 ```
 
@@ -80,7 +80,7 @@ cp -R ~/dev/homelab/development/research-foundry/runs/rf_run_20260717_rf_cbc_001
 
 ```bash
 cd /tmp/cti-verify-test
-~/dev/homelab/development/research-foundry/.venv/bin/rf verify \
+./.venv/bin/rf verify \
   rf_run_20260717_rf_cbc_001_pediatric_cds_establish
 ```
 
@@ -104,7 +104,7 @@ _term_index:
 
 ```bash
 cd /tmp/cti-verify-test
-~/dev/homelab/development/research-foundry/.venv/bin/rf verify \
+./.venv/bin/rf verify \
   rf_run_20260717_rf_cbc_001_pediatric_cds_establish
 ```
 

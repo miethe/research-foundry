@@ -23,26 +23,26 @@ investigation_legs:
     (extract, verify, export, serve, catalog, search) must change to compute, 
     store, and query it deterministically? Can the usage-role pass (how a term 
     is used) stay off the read path?
-  assigned_to: ica-executor
+  assigned_to: gateway-executor
 - id: priorart
   question: What internal prior art (search-router MVP rf search/fetch, CARP 
     catalog, MeatyWiki semantic/vector search, runs-viewer assertion ledger) and
     external patterns (controlled vocabularies like MeSH/UMLS/LOINC, BM25 vs 
     embedding retrieval, deterministic NER/term extraction) exist, and what is 
     the best build-vs-adapt anchor?
-  assigned_to: ica-executor
+  assigned_to: gateway-executor
 - id: risk
   question: 'What are the top risks: migration of existing verified bundles (7 pediatric-CDS
     runs), sensitivity/redaction of derived term indexes at export, rights-governance
     guard interactions (no_agent_cleared_rights_value), reproducibility of embedding-derived
     usage roles, and rf verify gate interactions? Confirm or refute the declared deal_killer.'
-  assigned_to: ica-executor
+  assigned_to: gateway-executor
 - id: value
   question: Does the pediatric-anemia-site evidence-foundry use case 
     (term-centric views over WBC/CBC/ferritin claims) plus RF-general 
     search/report-driving value justify the build? What do users do today 
     instead (counterfactual)?
-  assigned_to: ica-executor
+  assigned_to: gateway-executor
 verdict_criteria:
   go:
   - tech and risk legs report confidence >= 0.7

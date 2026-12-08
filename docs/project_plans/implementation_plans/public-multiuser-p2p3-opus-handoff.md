@@ -107,7 +107,7 @@ mid-flight invalidates wave contracts.
 ## 5. Wave plan
 
 Assemble the delegation context bundle once per PR at the plan gate:
-`op context pack --budget 6000 --plan-ref <this file> --project-root ~/dev/homelab/development/research-foundry --project research-foundry`
+`op context pack --budget 6000 --plan-ref <this file> --project-root . --project research-foundry`
 Thread the printed path into every delegated leg (`--append-system-prompt-file` for gateway).
 
 ### PR 1 — Phase 2: Granular Report Audit (branch `feat/public-multiuser-p2`)
