@@ -137,3 +137,48 @@ def test_unchanged_ledger_does_not_rewrite_projection(tmp_foundry, tmp_path):
     _search_ids(tmp_foundry)
 
     assert projection.stat().st_mtime_ns == stamp
+
+
+def test_pointer_replaced_in_place_marks_projection_stale(tmp_foundry, tmp_path):
+    """Writers publish via temp file + os.replace; a same-name replace must register."""
+
+    _enable_ledger(tmp_foundry)
+    run_id = _staged_run(tmp_foundry, tmp_path, name="first", text="Latency dropped 30% with the new router.\n")
+    assert _claim_map_cli(tmp_foundry, run_id).exit_code == 0
+    catalog = AssertionCatalog(tmp_foundry)
+    _search_ids(tmp_foundry)
+    assert not catalog.is_stale("default")
+
+    pointer = next((tmp_foundry.root / "assertion_ledger").rglob("published.yaml"))
+    temp = pointer.with_name(".published.yaml.tmp")
+    temp.write_text(pointer.read_text(), encoding="utf-8")
+    os.replace(temp, pointer)
+
+    assert catalog.is_stale("default")
+
+
+def test_resumed_drive_refreshes_a_pre_fingerprint_projection(tmp_foundry, tmp_path):
+    """A drive that skips materialization (receipt already good) still refreshes the projection."""
+
+    import json
+
+    from tests.test_swarm_drive import _normal_local_run
+
+    from research_foundry.services.swarm_drive import drive_run
+
+    run_id = _normal_local_run(tmp_foundry, tmp_path)
+    drive_run(run_id, paths=tmp_foundry, providers={}, writeback=False)
+    catalog = AssertionCatalog(tmp_foundry)
+    projection_path = catalog.projection_path("default")
+    projection = json.loads(projection_path.read_text())
+    projection.pop("ledger_fingerprint")  # shape written before this fix
+    projection["records"] = []
+    projection_path.write_text(json.dumps(projection))
+
+    state = drive_run(run_id, paths=tmp_foundry, providers={}, writeback=False)
+    assert "assertion_materialization" in state.steps_skipped
+
+    refreshed = json.loads(projection_path.read_text())
+    assert refreshed.get("ledger_fingerprint")
+    payload = catalog.search_read_only(identity=_IDENTITY, limit=100)
+    assert {item["assertion_id"] for item in payload["items"]} == _ledger_assertion_ids(tmp_foundry)

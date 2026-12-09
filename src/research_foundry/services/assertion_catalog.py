@@ -32,12 +32,13 @@ from __future__ import annotations
 
 import base64
 import binascii
+import contextlib
 import hashlib
 import json
 import logging
 import os
 import tempfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -127,13 +128,15 @@ def _canonical_generation_digest(records: list[dict[str, Any]]) -> str:
 
 
 def _ledger_fingerprint(root: Path) -> str:
-    """Cheap change detector for one workspace's ledger tree.
+    """Cheap, bounded change detector for one workspace's ledger tree.
 
-    Sha256 over every regular file's relative path, size and ``mtime_ns``.
-    Ledger records are immutable blobs plus atomically replaced pointers, so
-    any write the projection could reflect changes this value. It is stored
-    beside the records (never inside them), so ``catalog_generation_id`` stays
-    a pure content digest (Seam 1).
+    Sha256 over every DIRECTORY's relative path, ``mtime_ns`` and entry count.
+    Every ledger writer adds immutable blobs or replaces a pointer through a
+    temp file + ``os.replace`` in the same directory, and both change that
+    directory's mtime and/or entry count, so no per-file ``stat`` is needed:
+    cost grows with the number of directories, not records. It is stored
+    beside the records (never inside them), so ``catalog_generation_id``
+    stays a pure content digest (Seam 1).
     """
 
     if not root.is_dir():
@@ -141,14 +144,37 @@ def _ledger_fingerprint(root: Path) -> str:
     entries: list[str] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames.sort()
-        for name in sorted(filenames):
-            full = Path(dirpath) / name
-            try:
-                stat = full.lstat()
-            except OSError:
-                continue
-            entries.append(f"{full.relative_to(root).as_posix()}\0{stat.st_size}\0{stat.st_mtime_ns}")
+        directory = Path(dirpath)
+        try:
+            stat = directory.lstat()
+        except OSError:
+            continue
+        rel = directory.relative_to(root).as_posix()
+        entries.append(f"{rel}\0{stat.st_mtime_ns}\0{len(dirnames) + len(filenames)}")
     return hashlib.sha256("\n".join(entries).encode("utf-8")).hexdigest()
+
+
+@contextlib.contextmanager
+def _projection_lock(path: Path) -> Iterator[None]:
+    """Serialize projection rebuilds per workspace (advisory ``flock``).
+
+    Without it an older rebuild could publish after a newer one. Where
+    ``fcntl`` is unavailable this is a no-op; the stored fingerprint still
+    makes the next rebuilding read notice and repair an out-of-order write.
+    """
+
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover - non-POSIX
+        yield
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path.with_name(path.name + ".lock"), "a+") as handle:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def _mapping(path: Path) -> dict[str, Any] | None:
@@ -379,20 +405,23 @@ class AssertionCatalog:
 
         if not workspace_id.strip():
             raise AssertionCatalogError("workspace_context_missing")
-        fingerprint = _ledger_fingerprint(self._ledger_root(workspace_id))
-        records = self._build_records(workspace_id)
-        generation_id = _canonical_generation_digest(records)
         path = self.projection_path(workspace_id)
-        _atomic_json_dump(
-            {
-                "schema_version": 1,
-                "workspace_key": _workspace_key(workspace_id),
-                "catalog_generation_id": generation_id,
-                "ledger_fingerprint": fingerprint,
-                "records": records,
-            },
-            path,
-        )
+        with _projection_lock(path):
+            # Fingerprint BEFORE reading: a write racing the build leaves an
+            # older fingerprint behind, so the next read rebuilds again.
+            fingerprint = _ledger_fingerprint(self._ledger_root(workspace_id))
+            records = self._build_records(workspace_id)
+            generation_id = _canonical_generation_digest(records)
+            _atomic_json_dump(
+                {
+                    "schema_version": 1,
+                    "workspace_key": _workspace_key(workspace_id),
+                    "catalog_generation_id": generation_id,
+                    "ledger_fingerprint": fingerprint,
+                    "records": records,
+                },
+                path,
+            )
         return ProjectionReceipt(
             workspace_id=workspace_id,
             record_count=len(records),
@@ -653,7 +682,9 @@ class AssertionCatalog:
         and is stale. Read-only: never rebuilds.
         """
 
-        projection = _mapping(self.projection_path(workspace_id))
+        return self._is_stale_projection(workspace_id, _mapping(self.projection_path(workspace_id)))
+
+    def _is_stale_projection(self, workspace_id: str, projection: Mapping[str, Any] | None) -> bool:
         if not projection:
             return True
         return projection.get("ledger_fingerprint") != _ledger_fingerprint(self._ledger_root(workspace_id))
@@ -675,9 +706,10 @@ class AssertionCatalog:
         # Rebuild on miss AND when the ledger moved on since the last rebuild
         # (node_01M9B9QPZEGK7FVMB9WTC6ZQ31: a claim-map that added assertions
         # left search serving a weeks-old projection).
-        if not path.exists() or self.is_stale(workspace_id):
+        projection = _mapping(path) if path.exists() else None
+        if projection is None or self._is_stale_projection(workspace_id, projection):
             self.rebuild(workspace_id)
-        projection = _mapping(path)
+            projection = _mapping(path)
         if not projection or projection.get("workspace_key") != _workspace_key(workspace_id):
             raise AssertionCatalogError("projection_invalid")
         records = projection.get("records")
