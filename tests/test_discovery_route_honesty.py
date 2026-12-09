@@ -63,3 +63,61 @@ def test_cli_swarm_run_all_degraded_points_at_real_discovery(tmp_foundry):
     plain = _ANSI.sub("", out.output)
     assert "no adapter performed a web scan" in plain
     assert "rf search" in plain and "rf swarm drive" in plain
+
+
+def _patch_adapter_result(monkeypatch, *, degraded: bool, url: str | None):
+    from research_foundry.adapters.base import AdapterResult
+
+    def fake_run(self, request):
+        return AdapterResult(
+            adapter=self.id,
+            degraded=degraded,
+            source_candidates=[
+                {
+                    "candidate_id": "cand_x",
+                    "title": "x",
+                    "source_type": "other",
+                    "locator": {"url": url, "file_path": None, "doi": None, "repo": None},
+                }
+            ],
+            notes=[],
+        )
+
+    monkeypatch.setattr(GPTResearcherAdapter, "run", fake_run)
+
+
+def test_hint_is_judged_by_candidate_urls_not_the_degraded_flag(tmp_foundry, monkeypatch):
+    """A non-degraded adapter that found no URL (e.g. a critique adapter) still gets the hint."""
+
+    run_id = _planned_run(tmp_foundry)
+    _patch_adapter_result(monkeypatch, degraded=False, url=None)
+
+    out = _invoke(["swarm", "run", run_id, "--adapters", "gpt_researcher", "--execute"], tmp_foundry.root)
+
+    assert out.exit_code == 0, out.output
+    assert "no adapter performed a web scan" in _ANSI.sub("", out.output)
+
+
+def test_no_hint_when_a_candidate_has_a_url(tmp_foundry, monkeypatch):
+    run_id = _planned_run(tmp_foundry)
+    _patch_adapter_result(monkeypatch, degraded=True, url="https://example.org/paper")
+
+    out = _invoke(["swarm", "run", run_id, "--adapters", "gpt_researcher", "--execute"], tmp_foundry.root)
+
+    assert out.exit_code == 0, out.output
+    assert "no adapter performed a web scan" not in _ANSI.sub("", out.output)
+
+
+def test_hint_warns_that_drive_skips_discovery_after_swarm_run():
+    from research_foundry.adapters.gpt_researcher import REAL_DISCOVERY_HINT
+
+    assert "source_candidates.yaml" in REAL_DISCOVERY_HINT
+    assert "rf ingest" in REAL_DISCOVERY_HINT
+
+
+def test_installed_package_notes_do_not_claim_unavailable(monkeypatch):
+    monkeypatch.setattr(GPTResearcherAdapter, "available", lambda self: True)
+    notes = " ".join(GPTResearcherAdapter().run({"research_questions": ["q?"]}).notes)
+
+    assert "unavailable" not in notes
+    assert "no real mode" in notes

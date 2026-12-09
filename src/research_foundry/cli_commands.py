@@ -787,6 +787,23 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
 
     app.add_typer(ccdash_app, name="ccdash")
 
+    def _candidates_have_urls(path) -> bool:
+        """True when any persisted source candidate carries a web URL."""
+
+        from .yamlio import load_yaml as _load
+
+        try:
+            doc = _load(path)
+        except Exception:  # noqa: BLE001 -- a hint must never fail the command
+            return True
+        for cand in (doc or {}).get("source_candidates") or []:
+            if not isinstance(cand, dict):
+                continue
+            locator = cand.get("locator") if isinstance(cand.get("locator"), dict) else {}
+            if locator.get("url") or cand.get("url"):
+                return True
+        return False
+
     # ----- swarm (thin adapter orchestration) -----
     swarm_app = typer.Typer(help="Run swarm adapters per swarm_plan (spec §10.6).")
 
@@ -858,12 +875,13 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
             mark = " (degraded)" if outcome.degraded else ""
             console.print(f"  {outcome.adapter_id}: {outcome.source_candidate_count} candidate(s){mark}")
         console.print(f"[green]source candidates[/green] {result.source_candidates_path}")
-        ran = [o for o in result.outcomes if o.denial is None and o.error is None]
-        if ran and all(o.degraded for o in ran):
+        # Judge by provenance, not adapter flags: a non-degraded critique
+        # adapter (arc_council, litellm_router) still discovers no web source.
+        if result.source_candidates_path is not None and not _candidates_have_urls(result.source_candidates_path):
             from .adapters.gpt_researcher import REAL_DISCOVERY_HINT
 
             err_console.print(
-                f"[yellow]no adapter performed a web scan (all degraded stubs); {REAL_DISCOVERY_HINT}[/yellow]"
+                f"[yellow]no adapter performed a web scan (no candidate has a URL); {REAL_DISCOVERY_HINT}[/yellow]"
             )
 
     @swarm_app.command("drive")

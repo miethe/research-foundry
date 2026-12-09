@@ -56,9 +56,13 @@ def _questions_from_request(request: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 #: Where real (web) discovery lives; printed whenever discovery is a stub.
+#: ``rf swarm drive`` resumes off ``source_candidates.yaml``, so it only runs
+#: SearXNG discovery for a planned run that ``rf swarm run`` has not touched.
 REAL_DISCOVERY_HINT = (
     "for real web discovery use `rf search <query> --mode free_discovery` "
-    "or `rf swarm drive <run>` (keyless SearXNG lane)"
+    "(then `rf ingest <url> --run <run> --fetch`), or `rf swarm drive <run>` on a "
+    "freshly planned run (keyless SearXNG lane; drive skips discovery once "
+    "source_candidates.yaml exists)"
 )
 
 
@@ -69,11 +73,10 @@ class GPTResearcherAdapter(BaseAdapter):
     requires = ("gpt_researcher",)
 
     def run(self, request: dict[str, Any]) -> AdapterResult:
-        if not self.available():
-            return self._degraded(request)
-        return self._degraded(request, note="gpt_researcher is installed but this adapter has no real mode")
+        # No real mode exists, installed package or not: always the stub.
+        return self._degraded(request)
 
-    def _degraded(self, request: dict[str, Any], *, note: str | None = None) -> AdapterResult:
+    def _degraded(self, request: dict[str, Any]) -> AdapterResult:
         questions = _questions_from_request(request)
         candidates: list[dict[str, Any]] = []
         for idx, q in enumerate(questions, start=1):
@@ -95,14 +98,12 @@ class GPTResearcherAdapter(BaseAdapter):
                 }
             )
         notes = [
-            "gpt_researcher unavailable: derived source_candidates from brief "
-            "questions without network access",
+            "gpt_researcher stub (this adapter has no real mode): derived "
+            "source_candidates from brief questions without network access",
             REAL_DISCOVERY_HINT,
         ]
         if not candidates:
             notes.append("no research questions in request; returned empty candidate set")
-        if note:
-            notes.append(note)
         return AdapterResult(
             adapter=self.id,
             degraded=True,
