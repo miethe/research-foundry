@@ -858,6 +858,13 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
             mark = " (degraded)" if outcome.degraded else ""
             console.print(f"  {outcome.adapter_id}: {outcome.source_candidate_count} candidate(s){mark}")
         console.print(f"[green]source candidates[/green] {result.source_candidates_path}")
+        ran = [o for o in result.outcomes if o.denial is None and o.error is None]
+        if ran and all(o.degraded for o in ran):
+            from .adapters.gpt_researcher import REAL_DISCOVERY_HINT
+
+            err_console.print(
+                f"[yellow]no adapter performed a web scan (all degraded stubs); {REAL_DISCOVERY_HINT}[/yellow]"
+            )
 
     @swarm_app.command("drive")
     def swarm_drive_cmd(

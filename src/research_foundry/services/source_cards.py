@@ -33,6 +33,10 @@ from .source_rank import derive_source_rank
 _MAX_POINTS = 8
 _SHORT_QUOTE = 280
 _FETCH_TIMEOUT = 8
+# A descriptive agent: some sites (en.wikipedia.org, measured 2026-12-09)
+# answer the default "Python-urllib/x.y" agent with 403, which made their
+# fetches come back as degraded cards (node_01M9B9R3HX5M0D5F2SPV52N7ES).
+_FETCH_USER_AGENT = "research-foundry/0 (+https://github.com/miethe/research-foundry)"
 
 # --- Provider-metadata ingest-boundary bounds (SMP-1.6, untrusted-input) ---
 #
@@ -171,7 +175,8 @@ def _fetch_url(url: str) -> str | None:
     try:
         import urllib.request
 
-        with urllib.request.urlopen(url, timeout=_FETCH_TIMEOUT) as resp:  # noqa: S310
+        request = urllib.request.Request(url, headers={"User-Agent": _FETCH_USER_AGENT})
+        with urllib.request.urlopen(request, timeout=_FETCH_TIMEOUT) as resp:  # noqa: S310
             raw = resp.read()
         text = raw.decode("utf-8", errors="replace")
         # Strip HTML tags lightly so deterministic point extraction stays readable.
