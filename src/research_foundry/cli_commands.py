@@ -788,7 +788,12 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
     app.add_typer(ccdash_app, name="ccdash")
 
     def _candidates_have_urls(path) -> bool:
-        """True when any persisted source candidate carries a web URL."""
+        """True when any persisted candidate is a web-discovered URL.
+
+        Provenance, not presence: a candidate counts only when it carries a
+        URL AND a ``discovery_method`` that is not a stub/degraded marker, so
+        a URL an adapter produced without a web scan does not hide the hint.
+        """
 
         from .yamlio import load_yaml as _load
 
@@ -800,7 +805,9 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
             if not isinstance(cand, dict):
                 continue
             locator = cand.get("locator") if isinstance(cand.get("locator"), dict) else {}
-            if locator.get("url") or cand.get("url"):
+            method = str(cand.get("discovery_method") or "").lower()
+            web_method = bool(method) and "stub" not in method and "degraded" not in method
+            if (locator.get("url") or cand.get("url")) and web_method:
                 return True
         return False
 
@@ -881,7 +888,7 @@ def register(app: typer.Typer) -> None:  # noqa: C901 - flat command wiring
             from .adapters.gpt_researcher import REAL_DISCOVERY_HINT
 
             err_console.print(
-                f"[yellow]no adapter performed a web scan (no candidate has a URL); {REAL_DISCOVERY_HINT}[/yellow]"
+                f"[yellow]no adapter performed a web scan (no web-discovered candidate); {REAL_DISCOVERY_HINT}[/yellow]"
             )
 
     @swarm_app.command("drive")

@@ -13,6 +13,8 @@ import io
 import re
 import urllib.request
 
+import pytest
+
 from tests.test_swarm_drive import _invoke, _planned_run
 
 from research_foundry.adapters.gpt_researcher import GPTResearcherAdapter
@@ -65,7 +67,7 @@ def test_cli_swarm_run_all_degraded_points_at_real_discovery(tmp_foundry):
     assert "rf search" in plain and "rf swarm drive" in plain
 
 
-def _patch_adapter_result(monkeypatch, *, degraded: bool, url: str | None):
+def _patch_adapter_result(monkeypatch, *, degraded: bool, url: str | None, method: str | None = None):
     from research_foundry.adapters.base import AdapterResult
 
     def fake_run(self, request):
@@ -78,6 +80,7 @@ def _patch_adapter_result(monkeypatch, *, degraded: bool, url: str | None):
                     "title": "x",
                     "source_type": "other",
                     "locator": {"url": url, "file_path": None, "doi": None, "repo": None},
+                    "discovery_method": method,
                 }
             ],
             notes=[],
@@ -98,9 +101,9 @@ def test_hint_is_judged_by_candidate_urls_not_the_degraded_flag(tmp_foundry, mon
     assert "no adapter performed a web scan" in _ANSI.sub("", out.output)
 
 
-def test_no_hint_when_a_candidate_has_a_url(tmp_foundry, monkeypatch):
+def test_no_hint_when_a_candidate_was_web_discovered(tmp_foundry, monkeypatch):
     run_id = _planned_run(tmp_foundry)
-    _patch_adapter_result(monkeypatch, degraded=True, url="https://example.org/paper")
+    _patch_adapter_result(monkeypatch, degraded=False, url="https://example.org/paper", method="web_search")
 
     out = _invoke(["swarm", "run", run_id, "--adapters", "gpt_researcher", "--execute"], tmp_foundry.root)
 
@@ -121,3 +124,16 @@ def test_installed_package_notes_do_not_claim_unavailable(monkeypatch):
 
     assert "unavailable" not in notes
     assert "no real mode" in notes
+
+
+@pytest.mark.parametrize("method", [None, "degraded_stub"])
+def test_hint_when_a_url_has_no_web_provenance(tmp_foundry, monkeypatch, method):
+    """A URL without web-discovery provenance does not prove a web scan happened."""
+
+    run_id = _planned_run(tmp_foundry)
+    _patch_adapter_result(monkeypatch, degraded=False, url="https://example.org/paper", method=method)
+
+    out = _invoke(["swarm", "run", run_id, "--adapters", "gpt_researcher", "--execute"], tmp_foundry.root)
+
+    assert out.exit_code == 0, out.output
+    assert "no adapter performed a web scan" in _ANSI.sub("", out.output)
