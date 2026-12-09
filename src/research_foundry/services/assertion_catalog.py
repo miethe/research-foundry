@@ -32,12 +32,13 @@ from __future__ import annotations
 
 import base64
 import binascii
+import contextlib
 import hashlib
 import json
 import logging
 import os
 import tempfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -124,6 +125,75 @@ def _canonical_generation_digest(records: list[dict[str, Any]]) -> str:
     """
     encoded = json.dumps(records, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+#: Materializer blob directories. Their files become visible only when the
+#: run's ``materializations/runs/<run>/published.yaml`` pointer is replaced, so
+#: the fingerprint ignores them (a blob written before publication must not
+#: trigger a rebuild that could project it) and reads the pointers instead.
+_PRE_PUBLICATION_DIRS = frozenset({"assertions", "observations", "evaluations", "audits", "materializations"})
+
+
+def _ledger_fingerprint(root: Path) -> str:
+    """Cheap change detector for one workspace's ledger, keyed on publication.
+
+    * Each materialized run contributes its ``published.yaml`` pointer
+      (path, size, ``mtime_ns``); the pointer is the visibility boundary, so
+      blobs written before it (``_PRE_PUBLICATION_DIRS``) never change this
+      value.
+    * Every other ledger directory contributes (path, ``mtime_ns``, entry
+      count): those writers add immutable blobs or ``os.replace`` a pointer in
+      place, which changes the directory, so no per-file ``stat`` is needed.
+
+    Stored beside the records (never inside them), so ``catalog_generation_id``
+    stays a pure content digest (Seam 1).
+    """
+
+    if not root.is_dir():
+        return "empty"
+    entries: list[str] = []
+    for pointer in sorted(root.glob("materializations/runs/*/published.yaml")):
+        try:
+            stat = pointer.lstat()
+        except OSError:
+            continue
+        entries.append(f"{pointer.relative_to(root).as_posix()}\0{stat.st_size}\0{stat.st_mtime_ns}")
+    for top in sorted(root.iterdir()):
+        if top.name in _PRE_PUBLICATION_DIRS or top.is_symlink() or not top.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(top):
+            dirnames.sort()
+            directory = Path(dirpath)
+            try:
+                stat = directory.lstat()
+            except OSError:
+                continue
+            rel = directory.relative_to(root).as_posix()
+            entries.append(f"{rel}\0{stat.st_mtime_ns}\0{len(dirnames) + len(filenames)}")
+    return hashlib.sha256("\n".join(entries).encode("utf-8")).hexdigest()
+
+
+@contextlib.contextmanager
+def _projection_lock(path: Path) -> Iterator[None]:
+    """Serialize projection rebuilds per workspace (advisory ``flock``).
+
+    Without it an older rebuild could publish after a newer one. Where
+    ``fcntl`` is unavailable this is a no-op; the stored fingerprint still
+    makes the next rebuilding read notice and repair an out-of-order write.
+    """
+
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover - non-POSIX
+        yield
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path.with_name(path.name + ".lock"), "a+") as handle:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def _mapping(path: Path) -> dict[str, Any] | None:
@@ -354,18 +424,23 @@ class AssertionCatalog:
 
         if not workspace_id.strip():
             raise AssertionCatalogError("workspace_context_missing")
-        records = self._build_records(workspace_id)
-        generation_id = _canonical_generation_digest(records)
         path = self.projection_path(workspace_id)
-        _atomic_json_dump(
-            {
-                "schema_version": 1,
-                "workspace_key": _workspace_key(workspace_id),
-                "catalog_generation_id": generation_id,
-                "records": records,
-            },
-            path,
-        )
+        with _projection_lock(path):
+            # Fingerprint BEFORE reading: a write racing the build leaves an
+            # older fingerprint behind, so the next read rebuilds again.
+            fingerprint = _ledger_fingerprint(self._ledger_root(workspace_id))
+            records = self._build_records(workspace_id)
+            generation_id = _canonical_generation_digest(records)
+            _atomic_json_dump(
+                {
+                    "schema_version": 1,
+                    "workspace_key": _workspace_key(workspace_id),
+                    "catalog_generation_id": generation_id,
+                    "ledger_fingerprint": fingerprint,
+                    "records": records,
+                },
+                path,
+            )
         return ProjectionReceipt(
             workspace_id=workspace_id,
             record_count=len(records),
@@ -615,11 +690,45 @@ class AssertionCatalog:
             "rights_decision": record["rights_decision"],
         }
 
+    def _ledger_root(self, workspace_id: str) -> Path:
+        return self.paths.root / "assertion_ledger" / "workspaces" / _workspace_key(workspace_id)
+
+    def is_stale(self, workspace_id: str) -> bool:
+        """True when the projection is missing or older than the ledger it projects.
+
+        Compares the fingerprint recorded at rebuild time with the ledger as
+        it is now. A projection written before fingerprints existed has none
+        and is stale. Read-only: never rebuilds.
+        """
+
+        return self._is_stale_projection(workspace_id, _mapping(self.projection_path(workspace_id)))
+
+    def _is_stale_projection(self, workspace_id: str, projection: Mapping[str, Any] | None) -> bool:
+        if not projection:
+            return True
+        return projection.get("ledger_fingerprint") != _ledger_fingerprint(self._ledger_root(workspace_id))
+
+    def refresh(self, workspace_id: str) -> ProjectionReceipt | None:
+        """Rebuild the projection if the ledger changed since it was built.
+
+        Called right after a ledger write (claim-map materialization) so both
+        the rebuilding and the non-rebuilding read paths see the new
+        assertions. Returns the rebuild receipt, or ``None`` when already fresh.
+        """
+
+        if not self.is_stale(workspace_id):
+            return None
+        return self.rebuild(workspace_id)
+
     def _records(self, workspace_id: str) -> list[dict[str, Any]]:
         path = self.projection_path(workspace_id)
-        if not path.exists():
+        # Rebuild on miss AND when the ledger moved on since the last rebuild
+        # (node_01M9B9QPZEGK7FVMB9WTC6ZQ31: a claim-map that added assertions
+        # left search serving a weeks-old projection).
+        projection = _mapping(path) if path.exists() else None
+        if projection is None or self._is_stale_projection(workspace_id, projection):
             self.rebuild(workspace_id)
-        projection = _mapping(path)
+            projection = _mapping(path)
         if not projection or projection.get("workspace_key") != _workspace_key(workspace_id):
             raise AssertionCatalogError("projection_invalid")
         records = projection.get("records")
@@ -650,7 +759,7 @@ class AssertionCatalog:
         return [dict(record) for record in records]
 
     def _build_records(self, workspace_id: str) -> list[dict[str, Any]]:
-        root = self.paths.root / "assertion_ledger" / "workspaces" / _workspace_key(workspace_id)
+        root = self._ledger_root(workspace_id)
         if not root.exists():
             return []
         if root.is_symlink():
