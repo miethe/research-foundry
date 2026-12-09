@@ -747,6 +747,10 @@ def drive_run(
                     logger.warning("Assertion materialization failed (%s)", error_type)
                     notes.append(f"assertion_materialization failed: {error_type}")
                     outcome = {"run_id": ctx.run_id, "status": "error", "error_type": error_type}
+                if outcome.get("status") in {"materialized", "reused"}:
+                    from .assertion_stage import refresh_assertion_projection
+
+                    refresh_assertion_projection(resolution.workspace_id, paths=paths)
                 outcome["inputs"] = materialization_inputs
                 _redacted_dump(outcome, receipt_path, config=config)
                 steps_run.append("assertion_materialization")

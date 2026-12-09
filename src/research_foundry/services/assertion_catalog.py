@@ -126,6 +126,31 @@ def _canonical_generation_digest(records: list[dict[str, Any]]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _ledger_fingerprint(root: Path) -> str:
+    """Cheap change detector for one workspace's ledger tree.
+
+    Sha256 over every regular file's relative path, size and ``mtime_ns``.
+    Ledger records are immutable blobs plus atomically replaced pointers, so
+    any write the projection could reflect changes this value. It is stored
+    beside the records (never inside them), so ``catalog_generation_id`` stays
+    a pure content digest (Seam 1).
+    """
+
+    if not root.is_dir():
+        return "empty"
+    entries: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in sorted(filenames):
+            full = Path(dirpath) / name
+            try:
+                stat = full.lstat()
+            except OSError:
+                continue
+            entries.append(f"{full.relative_to(root).as_posix()}\0{stat.st_size}\0{stat.st_mtime_ns}")
+    return hashlib.sha256("\n".join(entries).encode("utf-8")).hexdigest()
+
+
 def _mapping(path: Path) -> dict[str, Any] | None:
     if not path.is_file() or path.is_symlink():
         return None
@@ -354,6 +379,7 @@ class AssertionCatalog:
 
         if not workspace_id.strip():
             raise AssertionCatalogError("workspace_context_missing")
+        fingerprint = _ledger_fingerprint(self._ledger_root(workspace_id))
         records = self._build_records(workspace_id)
         generation_id = _canonical_generation_digest(records)
         path = self.projection_path(workspace_id)
@@ -362,6 +388,7 @@ class AssertionCatalog:
                 "schema_version": 1,
                 "workspace_key": _workspace_key(workspace_id),
                 "catalog_generation_id": generation_id,
+                "ledger_fingerprint": fingerprint,
                 "records": records,
             },
             path,
@@ -615,9 +642,40 @@ class AssertionCatalog:
             "rights_decision": record["rights_decision"],
         }
 
+    def _ledger_root(self, workspace_id: str) -> Path:
+        return self.paths.root / "assertion_ledger" / "workspaces" / _workspace_key(workspace_id)
+
+    def is_stale(self, workspace_id: str) -> bool:
+        """True when the projection is missing or older than the ledger it projects.
+
+        Compares the fingerprint recorded at rebuild time with the ledger as
+        it is now. A projection written before fingerprints existed has none
+        and is stale. Read-only: never rebuilds.
+        """
+
+        projection = _mapping(self.projection_path(workspace_id))
+        if not projection:
+            return True
+        return projection.get("ledger_fingerprint") != _ledger_fingerprint(self._ledger_root(workspace_id))
+
+    def refresh(self, workspace_id: str) -> ProjectionReceipt | None:
+        """Rebuild the projection if the ledger changed since it was built.
+
+        Called right after a ledger write (claim-map materialization) so both
+        the rebuilding and the non-rebuilding read paths see the new
+        assertions. Returns the rebuild receipt, or ``None`` when already fresh.
+        """
+
+        if not self.is_stale(workspace_id):
+            return None
+        return self.rebuild(workspace_id)
+
     def _records(self, workspace_id: str) -> list[dict[str, Any]]:
         path = self.projection_path(workspace_id)
-        if not path.exists():
+        # Rebuild on miss AND when the ledger moved on since the last rebuild
+        # (node_01M9B9QPZEGK7FVMB9WTC6ZQ31: a claim-map that added assertions
+        # left search serving a weeks-old projection).
+        if not path.exists() or self.is_stale(workspace_id):
             self.rebuild(workspace_id)
         projection = _mapping(path)
         if not projection or projection.get("workspace_key") != _workspace_key(workspace_id):
@@ -650,7 +708,7 @@ class AssertionCatalog:
         return [dict(record) for record in records]
 
     def _build_records(self, workspace_id: str) -> list[dict[str, Any]]:
-        root = self.paths.root / "assertion_ledger" / "workspaces" / _workspace_key(workspace_id)
+        root = self._ledger_root(workspace_id)
         if not root.exists():
             return []
         if root.is_symlink():
