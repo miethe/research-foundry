@@ -182,3 +182,34 @@ def test_resumed_drive_refreshes_a_pre_fingerprint_projection(tmp_foundry, tmp_p
     assert refreshed.get("ledger_fingerprint")
     payload = catalog.search_read_only(identity=_IDENTITY, limit=100)
     assert {item["assertion_id"] for item in payload["items"]} == _ledger_assertion_ids(tmp_foundry)
+
+
+def test_interrupted_materialization_does_not_trigger_a_rebuild(tmp_foundry, tmp_path):
+    """Blobs written before the published pointer must stay invisible to a warm search."""
+
+    from research_foundry.services.assertion_materialization import (
+        AssertionMaterializer,
+        MaterializationInterrupted,
+    )
+    from research_foundry.services.claim_mapping import build_claim_ledger
+
+    _enable_ledger(tmp_foundry)
+    first = _staged_run(tmp_foundry, tmp_path, name="first", text="Latency dropped 30% with the new router.\n")
+    assert _claim_map_cli(tmp_foundry, first).exit_code == 0
+    before = _search_ids(tmp_foundry)
+
+    second = _staged_run(
+        tmp_foundry, tmp_path, name="second", text="Throughput rose 12% after the cache change.\n"
+    )
+    build_claim_ledger(second, paths=tmp_foundry)
+    assert _search_ids(tmp_foundry) == before  # warm, fresh projection (new edition seen)
+    try:
+        AssertionMaterializer(workspace_id="default", paths=tmp_foundry).materialize_run(
+            second, _interrupt_before_publish=True
+        )
+    except MaterializationInterrupted:
+        pass
+    assert len(_ledger_assertion_ids(tmp_foundry)) > len(before)  # unpublished blob exists
+
+    assert not AssertionCatalog(tmp_foundry).is_stale("default")
+    assert _search_ids(tmp_foundry) == before

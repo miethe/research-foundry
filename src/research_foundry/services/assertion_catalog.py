@@ -127,30 +127,49 @@ def _canonical_generation_digest(records: list[dict[str, Any]]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _ledger_fingerprint(root: Path) -> str:
-    """Cheap, bounded change detector for one workspace's ledger tree.
+#: Materializer blob directories. Their files become visible only when the
+#: run's ``materializations/runs/<run>/published.yaml`` pointer is replaced, so
+#: the fingerprint ignores them (a blob written before publication must not
+#: trigger a rebuild that could project it) and reads the pointers instead.
+_PRE_PUBLICATION_DIRS = frozenset({"assertions", "observations", "evaluations", "audits", "materializations"})
 
-    Sha256 over every DIRECTORY's relative path, ``mtime_ns`` and entry count.
-    Every ledger writer adds immutable blobs or replaces a pointer through a
-    temp file + ``os.replace`` in the same directory, and both change that
-    directory's mtime and/or entry count, so no per-file ``stat`` is needed:
-    cost grows with the number of directories, not records. It is stored
-    beside the records (never inside them), so ``catalog_generation_id``
+
+def _ledger_fingerprint(root: Path) -> str:
+    """Cheap change detector for one workspace's ledger, keyed on publication.
+
+    * Each materialized run contributes its ``published.yaml`` pointer
+      (path, size, ``mtime_ns``); the pointer is the visibility boundary, so
+      blobs written before it (``_PRE_PUBLICATION_DIRS``) never change this
+      value.
+    * Every other ledger directory contributes (path, ``mtime_ns``, entry
+      count): those writers add immutable blobs or ``os.replace`` a pointer in
+      place, which changes the directory, so no per-file ``stat`` is needed.
+
+    Stored beside the records (never inside them), so ``catalog_generation_id``
     stays a pure content digest (Seam 1).
     """
 
     if not root.is_dir():
         return "empty"
     entries: list[str] = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames.sort()
-        directory = Path(dirpath)
+    for pointer in sorted(root.glob("materializations/runs/*/published.yaml")):
         try:
-            stat = directory.lstat()
+            stat = pointer.lstat()
         except OSError:
             continue
-        rel = directory.relative_to(root).as_posix()
-        entries.append(f"{rel}\0{stat.st_mtime_ns}\0{len(dirnames) + len(filenames)}")
+        entries.append(f"{pointer.relative_to(root).as_posix()}\0{stat.st_size}\0{stat.st_mtime_ns}")
+    for top in sorted(root.iterdir()):
+        if top.name in _PRE_PUBLICATION_DIRS or top.is_symlink() or not top.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(top):
+            dirnames.sort()
+            directory = Path(dirpath)
+            try:
+                stat = directory.lstat()
+            except OSError:
+                continue
+            rel = directory.relative_to(root).as_posix()
+            entries.append(f"{rel}\0{stat.st_mtime_ns}\0{len(dirnames) + len(filenames)}")
     return hashlib.sha256("\n".join(entries).encode("utf-8")).hexdigest()
 
 
