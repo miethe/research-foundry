@@ -720,6 +720,12 @@ def drive_run(
                 and "claim_map" not in steps_run
             ):
                 steps_skipped.append("assertion_materialization")
+                if resolution.allowed and previous_materialization.get("status") in {"materialized", "reused"}:
+                    # A resumed drive still brings a stale (or pre-fingerprint)
+                    # projection up to date; a no-op when already fresh.
+                    from .assertion_stage import refresh_assertion_projection
+
+                    refresh_assertion_projection(resolution.workspace_id, paths=paths)
             elif resolution.allowed:
                 _started = now_iso()
                 try:
@@ -747,6 +753,10 @@ def drive_run(
                     logger.warning("Assertion materialization failed (%s)", error_type)
                     notes.append(f"assertion_materialization failed: {error_type}")
                     outcome = {"run_id": ctx.run_id, "status": "error", "error_type": error_type}
+                if outcome.get("status") in {"materialized", "reused"}:
+                    from .assertion_stage import refresh_assertion_projection
+
+                    refresh_assertion_projection(resolution.workspace_id, paths=paths)
                 outcome["inputs"] = materialization_inputs
                 _redacted_dump(outcome, receipt_path, config=config)
                 steps_run.append("assertion_materialization")

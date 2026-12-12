@@ -16,6 +16,9 @@ Behaviour mirrors the drive block:
   already, so only :meth:`AssertionMaterializer.materialize_run` runs here;
 * the outcome lands in ``writebacks/assertion_materialization.yaml`` in the
   same shape the drive loop writes, through the redacting write seam;
+* after a materialized or reused outcome the derived search projection is
+  refreshed, so ``/api/assertions/search`` and the read-only Knowledge path
+  see the new assertions;
 * it never raises: a materialization failure records only the exception type
   and leaves the claim ledger untouched, so claim-map itself never fails
   because of the ledger.
@@ -49,6 +52,23 @@ def _run_workspace_id(run_yaml: Any) -> str | None:
     if not isinstance(meta, dict):
         return None
     return meta.get("workspace_id", "default")
+
+
+def refresh_assertion_projection(workspace_id: str | None, *, paths: FoundryPaths) -> None:
+    """Bring the derived search projection up to date after a ledger write.
+
+    Best-effort: the projection is a rebuildable cache, so a failure is logged
+    by type only and never fails the caller (node_01M9B9QPZEGK7FVMB9WTC6ZQ31).
+    """
+
+    if not workspace_id:
+        return
+    try:
+        from .assertion_catalog import AssertionCatalog
+
+        AssertionCatalog(paths).refresh(workspace_id)
+    except Exception as exc:  # noqa: BLE001 -- cache refresh never aborts the stage
+        logger.warning("Assertion projection refresh failed (%s)", type(exc).__name__)
 
 
 def materialize_after_claim_map(
@@ -107,6 +127,9 @@ def materialize_after_claim_map(
             logger.warning("Assertion materialization failed (%s)", error_type)
             outcome = {"run_id": run_id, "status": "error", "error_type": error_type}
 
+    if resolution.allowed and outcome.get("status") in {"materialized", "reused"}:
+        refresh_assertion_projection(resolution.workspace_id, paths=paths)
+
     outcome["trigger"] = "claim_map_stage"
     try:
         receipt_path = run_paths.writebacks / RECEIPT_NAME
@@ -117,4 +140,4 @@ def materialize_after_claim_map(
     return outcome
 
 
-__all__ = ["RECEIPT_NAME", "materialize_after_claim_map"]
+__all__ = ["RECEIPT_NAME", "materialize_after_claim_map", "refresh_assertion_projection"]
