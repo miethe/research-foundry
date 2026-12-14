@@ -37,7 +37,7 @@ target_surfaces:
   - src/research_foundry/services/builder_service.py
 seam_tasks: []
 owner: python-backend-engineer
-contributors: [data-layer-expert, "ICA Sonnet 4.6", task-completion-validator]
+contributors: [data-layer-expert, "gateway Sonnet 4.6", task-completion-validator]
 priority: high
 risk_level: medium
 category: "product-planning"
@@ -60,7 +60,7 @@ files_affected:
 **Duration**: 3-4 days
 **Effort**: 5 story points
 **Dependencies**: P5.1 (auth-provider port + durable identity contract) for the identity-adjacent framing of the existence gate; otherwise this phase's three closes do not require RBAC, workspace isolation, or Clerk to exist.
-**Team Members**: `python-backend-engineer`, `data-layer-expert`, ICA Sonnet 4.6 (offload wave), `task-completion-validator` (mandatory gate)
+**Team Members**: `python-backend-engineer`, `data-layer-expert`, gateway Sonnet 4.6 (offload wave), `task-completion-validator` (mandatory gate)
 
 ---
 
@@ -108,16 +108,16 @@ accordingly: do not serialize this phase behind P5.2/P5.3 on the critical path.
   **adds** the existence-gate and global-source-index test cases to that suite; it does not
   replace or fork it.
 
-### Model & Offload Routing (mandatory labeling — one of only 3 phases with an ICA wave)
+### Model & Offload Routing (mandatory labeling — one of only 3 phases with a gateway wave)
 
 | What | Owner | Rationale |
 |------|-------|-----------|
 | Contract design for the global source index (Task 2): what "outside the caller's visible/reachable set" means precisely, and the fail-closed semantics when the index can't be built | **Claude (sonnet, adaptive)** — `python-backend-engineer` / `data-layer-expert` judgment call | Requires reasoning about workspace-visibility semantics ahead of P5.3's workspace isolation; the wrong call here reopens a silent-pass gap under a different name. |
 | Reverse-link schema decision for Task 3: read-time UNION resolution vs. a new persisted edge, and where the result surfaces in the API response shape | **Claude (sonnet, adaptive)** — `data-layer-expert` judgment call | D10 (catalog.db disposability) and "don't silently break existing `get_item()` consumers" are architectural constraints only a design pass can resolve safely. |
-| Mechanical implementation of Task 1 (existence-gate parity) once the shared-helper pattern is specified — the pattern is already proven in `get_run_anchors` | **ICA Sonnet 4.6**, behind review | Bounded, contract-clear: apply an existing, working pattern to 3 more call sites. |
-| Mechanical implementation of Task 2 once the index-building contract is written down | **ICA Sonnet 4.6**, behind review | Index-building and check-wiring are bounded once the semantics (above) are fixed. |
-| Mechanical implementation of Task 3 once the reverse-link schema decision is written down | **ICA Sonnet 4.6**, behind review | Query-writing against a fixed schema decision is bounded. |
-| **Validator gate** | `task-completion-validator` **MUST** review every ICA-produced wave before it is accepted into this phase | Non-negotiable per the decisions block's model-routing note — ICA output never merges without this gate. |
+| Mechanical implementation of Task 1 (existence-gate parity) once the shared-helper pattern is specified — the pattern is already proven in `get_run_anchors` | **gateway Sonnet 4.6**, behind review | Bounded, contract-clear: apply an existing, working pattern to 3 more call sites. |
+| Mechanical implementation of Task 2 once the index-building contract is written down | **gateway Sonnet 4.6**, behind review | Index-building and check-wiring are bounded once the semantics (above) are fixed. |
+| Mechanical implementation of Task 3 once the reverse-link schema decision is written down | **gateway Sonnet 4.6**, behind review | Query-writing against a fixed schema decision is bounded. |
+| **Validator gate** | `task-completion-validator` **MUST** review every gateway-produced wave before it is accepted into this phase | Non-negotiable per the decisions block's model-routing note — gateway output never merges without this gate. |
 
 ---
 
@@ -127,12 +127,12 @@ accordingly: do not serialize this phase behind P5.2/P5.3 on the critical path.
 
 | Task ID | Task Name | Description | Acceptance Criteria | Estimate | Assigned Subagent(s) | Model | Effort | Dependencies |
 |---------|-----------|--------------|----------------------|----------|------------------------|-------|--------|--------------|
-| P5.7.1 | Existence-gate parity (FU-4 #1) | Add the no-existence-leak gate to `get_run_detail`, `get_run_claims`, `get_source_card` (`runs.py:68-133`), matching `get_run_anchors` (`runs.py:136-188`) | AC-P5.7.1 | 2 pts | python-backend-engineer / ICA Sonnet 4.6 | sonnet | adaptive | None |
-| P5.7.2 | Global source index (FU-4 #2) | Build a workspace-wide source index so an unlinked-run quote in a report body is caught by `verify_draft`/D13 checks | AC-P5.7.2 | 2 pts | python-backend-engineer, data-layer-expert / ICA Sonnet 4.6 | sonnet | adaptive | None |
-| P5.7.3 | Reverse catalog links (FU-4 #3) | Surface draft→run/claim reverse links so catalog navigation shows citing drafts | AC-P5.7.3 | 1 pt | data-layer-expert / ICA Sonnet 4.6 | sonnet | adaptive | None |
+| P5.7.1 | Existence-gate parity (FU-4 #1) | Add the no-existence-leak gate to `get_run_detail`, `get_run_claims`, `get_source_card` (`runs.py:68-133`), matching `get_run_anchors` (`runs.py:136-188`) | AC-P5.7.1 | 2 pts | python-backend-engineer / gateway Sonnet 4.6 | sonnet | adaptive | None |
+| P5.7.2 | Global source index (FU-4 #2) | Build a workspace-wide source index so an unlinked-run quote in a report body is caught by `verify_draft`/D13 checks | AC-P5.7.2 | 2 pts | python-backend-engineer, data-layer-expert / gateway Sonnet 4.6 | sonnet | adaptive | None |
+| P5.7.3 | Reverse catalog links (FU-4 #3) | Surface draft→run/claim reverse links so catalog navigation shows citing drafts | AC-P5.7.3 | 1 pt | data-layer-expert / gateway Sonnet 4.6 | sonnet | adaptive | None |
 
 **Model Selection Guidance**: `.claude/config/multi-model.toml` for valid model values. Every task
-in this phase splits into a Claude-sonnet **design** sub-step and an ICA-Sonnet-4.6 **mechanical**
+in this phase splits into a Claude-sonnet **design** sub-step and a gateway-Sonnet-4.6 **mechanical**
 sub-step (see "Model & Offload Routing" above) — the table above shows the task-level assignment;
 the design/offload split is called out per-task below.
 
@@ -146,7 +146,7 @@ once the design decision (documented per task below) is fixed.
 ### Task P5.7.1: Existence-gate parity across the run-detail endpoint family
 
 **Estimate**: 2 points
-**Assigned Subagent(s)**: python-backend-engineer (design + review); ICA Sonnet 4.6 (mechanical apply, behind `task-completion-validator` gate)
+**Assigned Subagent(s)**: python-backend-engineer (design + review); gateway Sonnet 4.6 (mechanical apply, behind `task-completion-validator` gate)
 **Model**: sonnet
 **Effort**: adaptive
 **Dependencies**: None
@@ -206,7 +206,7 @@ for parity (today only `get_run_anchors` accepts it).
 ### Task P5.7.2: Global source index closing the blank-origin-draft residual
 
 **Estimate**: 2 points
-**Assigned Subagent(s)**: python-backend-engineer, data-layer-expert (design — **stays on Claude**); ICA Sonnet 4.6 (mechanical implementation once the index contract is fixed, behind `task-completion-validator` gate)
+**Assigned Subagent(s)**: python-backend-engineer, data-layer-expert (design — **stays on Claude**); gateway Sonnet 4.6 (mechanical implementation once the index contract is fixed, behind `task-completion-validator` gate)
 **Model**: sonnet
 **Effort**: adaptive
 **Dependencies**: None
@@ -234,7 +234,7 @@ workspace," and no existing function builds a workspace-wide `source_card_id -> 
 sensitivity)` index — `_index_source_cards` (`verification.py:245-270`) is per-run only, used by
 a different function (`verify_report`).
 
-**Design decision required (this is the judgment call that stays on Claude, not ICA)**: what does
+**Design decision required (this is the judgment call that stays on Claude, not gateway)**: what does
 "outside the caller's visible/reachable set" mean precisely for this check?
 
 - **Option A — full-workspace index (recommended for this phase)**: build a workspace-wide map of
@@ -280,7 +280,7 @@ build would reintroduce exactly the kind of silent-pass gap this task exists to 
 ### Task P5.7.3: Draft→run/claim reverse catalog links
 
 **Estimate**: 1 point
-**Assigned Subagent(s)**: data-layer-expert (design — **stays on Claude**); ICA Sonnet 4.6 (mechanical query implementation once the schema decision is fixed, behind `task-completion-validator` gate)
+**Assigned Subagent(s)**: data-layer-expert (design — **stays on Claude**); gateway Sonnet 4.6 (mechanical query implementation once the schema decision is fixed, behind `task-completion-validator` gate)
 **Model**: sonnet
 **Effort**: adaptive
 **Dependencies**: None
@@ -426,7 +426,7 @@ This phase is complete when:
       comparison logic (must reuse the shared helper across the 3 endpoints).
 - [ ] **Architecture**: no schema migration introduced (D10-compliant: catalog reverse-links resolved
       read-time, not persisted-duplicate).
-- [ ] **Offload validation**: `task-completion-validator` has reviewed and signed off the ICA
+- [ ] **Offload validation**: `task-completion-validator` has reviewed and signed off the gateway
       Sonnet 4.6-produced implementation wave for each of the 3 tasks before merge.
 - [ ] **Sensitivity regression suite green**: the existing P2/P3 fail-closed regression suite
       (`tests/unit/test_sensitivity_redaction.py`, `tests/unit/test_export_service.py`) passes with
@@ -465,9 +465,9 @@ This phase is complete when:
 
 | File Path | Lines | Purpose | Subagent |
 |-----------|-------|---------|----------|
-| `src/research_foundry/api/routers/runs.py` | 68-133 (+ new helper) | Existence-gate parity across 3 sibling endpoints | python-backend-engineer / ICA Sonnet 4.6 |
-| `src/research_foundry/services/verification.py` | 873-1048 (+ new index function) | Global source index + wired-in D13 check | python-backend-engineer, data-layer-expert / ICA Sonnet 4.6 |
-| `src/research_foundry/services/catalog_service.py` | 1375-1429 | `get_item()` gains `citing_drafts` read-time resolution | data-layer-expert / ICA Sonnet 4.6 |
+| `src/research_foundry/api/routers/runs.py` | 68-133 (+ new helper) | Existence-gate parity across 3 sibling endpoints | python-backend-engineer / gateway Sonnet 4.6 |
+| `src/research_foundry/services/verification.py` | 873-1048 (+ new index function) | Global source index + wired-in D13 check | python-backend-engineer, data-layer-expert / gateway Sonnet 4.6 |
+| `src/research_foundry/services/catalog_service.py` | 1375-1429 | `get_item()` gains `citing_drafts` read-time resolution | data-layer-expert / gateway Sonnet 4.6 |
 | `src/research_foundry/services/builder_service.py` | 1058-1091 | Verification only — confirm write-side edges are sufficient for the new read | data-layer-expert |
 | `tests/unit/test_sensitivity_redaction.py` | new cases | Blank-origin-draft + cross-run-quote fixtures | python-backend-engineer |
 | `tests/unit/test_export_service.py` | new cases | Existence-gate parametrized across 4 endpoints | python-backend-engineer |
@@ -518,7 +518,7 @@ This phase is complete when:
 
 - **Completion**: all 3 tasks (P5.7.1/2/3) checked off; all 3 structured ACs verified.
 - **Quality**: sensitivity regression suite green with the new existence-gate and global-source-
-  index cases added; `task-completion-validator` sign-off recorded for the ICA-produced wave.
+  index cases added; `task-completion-validator` sign-off recorded for the gateway-produced wave.
 - **Security**: 0 of 4 run-detail-family endpoints missing the existence gate (down from 3 of 4);
   0 silent passes on a blank-origin-draft or cross-run-quote sensitivity test.
 - **Coverage**: reverse catalog links resolve correctly for both the incremental and bulk-rebuild
@@ -532,9 +532,9 @@ This phase is complete when:
 
 Each of the three closes follows the same two-step pattern: (1) a Claude-sonnet design pass that
 fixes the precise contract/schema decision (documented per task above, not left to the
-implementer's discretion at execution time), then (2) an ICA Sonnet 4.6 mechanical-implementation
+implementer's discretion at execution time), then (2) a gateway Sonnet 4.6 mechanical-implementation
 pass applying that fixed contract, gated by mandatory `task-completion-validator` review before
-acceptance. Do not skip step (1) and hand a task straight to ICA — the offload note above exists
+acceptance. Do not skip step (1) and hand a task straight to gateway — the offload note above exists
 specifically because these three closes have one non-mechanical judgment call each (existence-gate
 helper extraction pattern is the exception — it's already fully proven in `get_run_anchors`, so
 Task P5.7.1's design step is comparatively thin).

@@ -1,4 +1,4 @@
-"""Offline tests for the journaled ICA leg fulfiller (leg_fulfilment.py).
+"""Offline tests for the journaled gateway leg fulfiller (leg_fulfilment.py).
 
 Fully offline: ``call_leg`` is always a fake injected by the test, matching
 the defect this module closes -- an ad-hoc fulfiller that lost the turn
@@ -33,7 +33,7 @@ def _planned_run(paths: FoundryPaths) -> str:
         "owner": "Tester",
         "status": "active",
         "type": "research",
-        "objective": "Exercise the journaled ICA leg fulfiller.",
+        "objective": "Exercise the journaled gateway leg fulfiller.",
         "governance": {
             "sensitivity": "personal",
             "key_profile_allowed": "personal",
@@ -204,11 +204,11 @@ def test_resume_after_crash_keeps_earlier_calls(tmp_foundry: FoundryPaths) -> No
 
 
 # ---------------------------------------------------------------------------
-# 4) fully-reported legs make swarm_drive._ica_turns measured
+# 4) fully-reported legs make swarm_drive._gateway_turns measured
 # ---------------------------------------------------------------------------
 
 
-def test_ica_turns_measured_when_all_legs_reported(tmp_foundry: FoundryPaths) -> None:
+def test_gateway_turns_measured_when_all_legs_reported(tmp_foundry: FoundryPaths) -> None:
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
     _write_bundle(
@@ -234,18 +234,18 @@ def test_ica_turns_measured_when_all_legs_reported(tmp_foundry: FoundryPaths) ->
 
     fulfil_run(run_id, call_leg=call_leg, paths=tmp_foundry, max_attempts=1)
 
-    result = swarm_drive._ica_turns(rp, "none")
+    result = swarm_drive._gateway_turns(rp, "none")
     assert result["measured"] is True
     assert result["total"] == 7 + 10 + 4
 
 
 # ---------------------------------------------------------------------------
-# 5) the script's call_leg parses canned ica stdout correctly
+# 5) the script's call_leg parses canned gateway stdout correctly
 # ---------------------------------------------------------------------------
 
 
 def test_script_call_leg_parses_canned_stdout(monkeypatch: pytest.MonkeyPatch) -> None:
-    import scripts.rf_fulfil_ica_legs as script_mod
+    import scripts.rf_fulfil_gateway_legs as script_mod
 
     canned_stdout = "\n".join(
         [
@@ -266,7 +266,7 @@ def test_script_call_leg_parses_canned_stdout(monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(script_mod.subprocess, "run", fake_run)
 
-    call_leg = script_mod.build_call_leg("~/ica-claude.sh")
+    call_leg = script_mod.build_call_leg("/usr/local/bin/leg-runner")
     out = call_leg("a prompt", "claude-haiku-4-5[1m]", 20)
     assert out == {"result": "hello world", "num_turns": 9, "is_error": False}
 
@@ -291,7 +291,7 @@ def test_a_call_that_raises_is_still_journaled_and_counted(tmp_path):
     journal = CallJournal(tmp_path)
 
     def boom(prompt, model, max_turns):
-        raise TimeoutError("ica timed out")
+        raise TimeoutError("gateway timed out")
 
     leg = {"id": "carding-1", "model": "m", "max_turns": 20}
     try:
@@ -329,7 +329,7 @@ def test_a_call_killed_mid_flight_is_counted_from_its_write_ahead_line(tmp_path)
 
 
 def test_off_schema_source_type_is_coerced_and_the_card_validates(tmp_foundry: FoundryPaths) -> None:
-    """Re-drive finding: ICA answered source_type 'documentation'/'forum'/'article',
+    """Re-drive finding: gateway answered source_type 'documentation'/'forum'/'article',
     the source_card schema rejected them, and the leg was still reported carded."""
     from research_foundry.frontmatter import load_md
 

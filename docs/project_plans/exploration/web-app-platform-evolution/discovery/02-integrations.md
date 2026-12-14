@@ -144,7 +144,7 @@ Hermes) that want that surface must use the HTTP API instead.
 ### RF HTTP API (`rf serve`)
 
 See §3 below for the full endpoint enumeration. Confirmed deployed and live
-on the agentic node per user memory (`10.42.10.76:7432`, token-auth). The API
+on the agentic node per user memory (`<node-host>:7432`, token-auth). The API
 surface is **broader than read-only**: `POST /api/runs` scaffolds+plans a run
 (does not spawn the discovery swarm — status is always `"planned"`), and
 `POST /api/agent-jobs` can spawn an actual agent subprocess when
@@ -205,7 +205,7 @@ Endpoint groups (all prefixed `/api` except `/health` and
 Access boundary (from user's global CLAUDE.md, corroborated by the
 `local_static` default + fail-closed gate above): local agents/orchestrators
 call the deployed API with `Authorization: Bearer $RF_TOKEN_AGENT`; external
-delegates (ICA, opencode) are not given the token; runs are launched via the
+delegates (gateway, opencode) are not given the token; runs are launched via the
 `rf` CLI in practice even though `POST /api/runs` exists in code (it only
 scaffolds+plans, never drives the actual Claude-agent discovery swarm — see
 Feature Contract `docs/project_plans/feature_contracts/features/

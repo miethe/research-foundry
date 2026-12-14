@@ -50,9 +50,9 @@ usage:
   - idea.links.* are placeholders to backfill with raw_idea_id / intent_id / intenttree_node_id / run_id
     as ideas move through the lifecycle.
 provenance_legs:
-- 'meatywiki: Backlog convention: the primary deferred-items tracker is at /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/deferred-items-backlog.md
+- 'meatywiki: Backlog convention: the primary deferred-items tracker is at <workspace>/meatywiki/docs/project_plans/deferred-items-backlog.md
   using DI-NNN identifiers. Open questions in design specs use OQ-N identifiers. Spikes use charter +
-  findings pairs in docs/project_plans/llm_wiki/compilation-engine/spikes/. The RF-local mirror at /Users/miethe/dev/homelab/development/research-foundry/meatywiki/
+  findings pairs in docs/project_plans/llm_wiki/compilation-engine/spikes/. The RF-local mirror at ./meatywiki/
   contains only one source note (what_is_the_minimum_viable_architecture.md) — the main vault is the canonical
   source. Research candidates are ordered roughly by strategic impact to the Agentic-OS vision: embedding/vector
   infrastructure, entity consolidation, and the origination-layer design are the highest-signal gaps.
@@ -60,12 +60,12 @@ provenance_legs:
   and should be researched before Q4 2026.'
 - 'rf_docs: RF does NOT define a single centralized "backlog" file. Instead, the backlog convention is
   distributed: each skill''s SPEC.md contains a Section 4 "Enhancement Backlog" with stable BL-N numbered
-  entries (candidate | planned | deferred | will-not-fix statuses). This convention is defined at /Users/miethe/dev/homelab/development/research-foundry/.claude/specs/artifact-structures/skill-spec-convention.md
-  §2.4 and mirrored at /Users/miethe/dev/homelab/development/research-foundry/.claude/context/key-context/spec-backed-skills-convention.md.
-  The authoritative SPEC.md files with active backlogs found are: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
-  (BL-1 through BL-5), /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/workflow-authoring/SPEC.md
-  (BL-1 through BL-5), /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/intenttree-cli/SPEC.md
-  (BL-1 through BL-6), /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/meatywiki-suite/SPEC.md
+  entries (candidate | planned | deferred | will-not-fix statuses). This convention is defined at ./.claude/specs/artifact-structures/skill-spec-convention.md
+  §2.4 and mirrored at ./.claude/context/key-context/spec-backed-skills-convention.md.
+  The authoritative SPEC.md files with active backlogs found are: ./.claude/skills/research-foundry-swarm/SPEC.md
+  (BL-1 through BL-5), ./.claude/skills/workflow-authoring/SPEC.md
+  (BL-1 through BL-5), ./.claude/skills/intenttree-cli/SPEC.md
+  (BL-1 through BL-6), ./.claude/skills/meatywiki-suite/SPEC.md
   (BL-1 through BL-8). There is no single backlog.yaml or backlog.md file at the project root or in .claude/.'
 - 'rf_runs: All candidates were mined from the single active intent/run, the spec, the bidirectional integrations
   plan, the implementation plan, and the agent memory files. The research-foundry/intents/{paused,completed,archived}
@@ -79,16 +79,16 @@ provenance_legs:
 - |-
   ideation: Sources explored: MeatyIdeas (README, docs/init-prd.md, docs/SEED.md, docs/init_implementation.md, docs/init-2-impl.md, docs/init-2-output.md, docs/BUNDLE_SCHEMA.md, app/api/search.py) and PKM MeatyBrain vault (App Ideas/Work/Agentic Control Plane/LLM Wiki/* including LLM-Wiki.md, llm-wiki-eval.md, llm-wiki-design-spec.md, llm-wiki-impl-spec.md, llm-wiki-workflow-os-addendum.md, compilation-engine-spec.md, meatywiki-overview.md; App Ideas/Ideations/consolidated_notes.md).
 
-  The Agentic Control Plane PKM backup directory at /Users/miethe/dev/homelab/development/claude-backup/projects/-Users-miethe-Documents-Other-PKM-MeatyBrain-App-Ideas-Work-Agentic-Control-Plane-LLM-Wiki/ contained only a .session-aliases file (no content) — the actual content lives at /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/.
+  The Agentic Control Plane PKM backup directory at <workspace>/claude-backup/projects/<private-notes-project> contained only a .session-aliases file (no content) — the actual content lives at <private-notes>/LLM Wiki/.
 
   No existing Research Foundry backlog convention was discovered in these source directories; the RF backlog would need to be checked in the research-foundry project itself.
 - 'agentic_os: Backlog convention: this ecosystem does not have a dedicated RF research backlog file.
   The closest analog is the AI-workflow audit''s improvement backlog (08-top-10-improvements.md) and the
   IntentTree deferred-items-backlog.md. Open questions (OQ-NN) are the primary signpost for research-worthy
-  gaps. Key source locations for future mining: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/
-  (the richest single source of cross-project OQs), /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/RECONCILIATION.md
-  (D1-D5 open decisions), /Users/miethe/dev/homelab/development/intenttree/docs/project_plans/deferred-items-backlog.md
-  (DI-001..030 operational deferrals), and /Users/miethe/dev/homelab/development/agentic-research/docs/project_plans/human-briefs/
+  gaps. Key source locations for future mining: <workspace>/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/
+  (the richest single source of cross-project OQs), <workspace>/agentic_meta_dev/docs/RECONCILIATION.md
+  (D1-D5 open decisions), <workspace>/intenttree/docs/project_plans/deferred-items-backlog.md
+  (DI-001..030 operational deferrals), and <workspace>/agentic-research/docs/project_plans/human-briefs/
   (ARC OQ ledgers). MAP (migration assistant) and signal_to_system (Astro starter shell) are peripheral
   to the AOS and yielded no research candidates. MeatyPrompts (prompt effectiveness / PSR metric) has
   latent research potential around cross-model prompt evaluation but is pre-production with no confirmed
@@ -338,13 +338,13 @@ ideas:
     - Every material claim in the report maps to a source card or is explicitly labeled inference/speculation
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: 'RF claim-ledger + verifier model: every material claim maps to a source card or is labeled
       inference/speculation; defines materiality and verification gate this review benchmarks against.'
-  - path: /Users/miethe/dev/homelab/development/research-foundry/SPEC.md
+  - path: ./SPEC.md
     note: Top-level RF spec; framing of evidence-first control plane and the verification invariant the
       comparison is measured against.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/claims/claim_ledger.yaml
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/claims/claim_ledger.yaml
     note: Concrete claim-ledger instance (claim_id, materiality, status, confidence, sources, inference_basis);
       the empirical schema the traceability comparison should target.
   rationale: Directly validates RF's core architectural bet — that an explicit claim ledger plus verifier
@@ -437,13 +437,13 @@ ideas:
     - Every material claim maps to a source card or is labeled inference/speculation
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: Defines source cards, evidence bundles, and the contradiction_log artifact this memo would design
       the detection layer for.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Prior evaluation of LLM-maintained knowledge structures; informs how to flag stale/orphaned/conflicting
       claims in a KG.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/compilation-engine/compilation-engine-spec.md
+  - path: <private-notes>/LLM Wiki/compilation-engine/compilation-engine-spec.md
     note: Compilation-engine design with consistency/conflict handling; reference architecture for KG-based
       contradiction flagging at cost.
   rationale: Contradiction detection is the missing piece between source cards and a trustworthy report;
@@ -619,10 +619,10 @@ ideas:
     - Every material claim maps to a source card or is labeled inference/speculation
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: Defines claim status, materiality, governance/policy gates, and writeback targets this brief
       would extend with a contradicted-claim publication policy.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/claims/contradiction_log.yaml
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/claims/contradiction_log.yaml
     note: Contradiction_log artifact shape (run_id, contradictions[]); the input this publication policy
       consumes at report time.
   rationale: 'Once contradictions are detected, RF needs a policy for what to do with them at publication
@@ -709,7 +709,7 @@ ideas:
     - Every material claim maps to a source card or is labeled inference/speculation
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: Defines source cards, the 180-day default freshness window, and claim-ledger linkage this memo
       would design stale-source detection and propagation against.
   rationale: 'Freshness is the slow-burn integrity risk: source cards silently decay and undermine claim
@@ -802,17 +802,17 @@ ideas:
     - per-stage-cost-quality-table
     - cheap-tier-escalation-rules
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: MVP spec establishes the cheap-extract/deep-synthesize principle this idea tests empirically.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/specs/provider-routing-spec.md
+  - path: ./.claude/specs/provider-routing-spec.md
     note: Authoritative routing spec defining model profiles (rf_extract_cheap, rf_synthesize_deep, rf_verify_balanced)
       and cost policy.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/compilation-engine/meatywiki-overview.md
+  - path: <private-notes>/LLM Wiki/compilation-engine/meatywiki-overview.md
     note: MeatyWiki compilation-engine overview; prior art on staged cheap/deep model use in a compilation
       pipeline.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/INTENT.md
+  - path: <workspace>/meatywiki/INTENT.md
     note: MeatyWiki intent doc framing the knowledge-compilation cost/quality tradeoff.
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/07-intent-and-workflows.md
+  - path: <workspace>/agentic_meta_dev/docs/07-intent-and-workflows.md
     note: Agentic meta-dev workflow doc; cross-project context on staged model routing across pipeline
       stages.
   rationale: This is the empirical backbone of RF's cost-routing thesis and is reused by the routing-classifier
@@ -904,14 +904,14 @@ ideas:
     - claude-agent-sdk-readiness-verdict
     - sdk-migration-cost-note
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/adr/0008-plain-text-skills-approach.md
+  - path: <workspace>/meatywiki/docs/adr/0008-plain-text-skills-approach.md
     note: ADR documenting the current plain-text skills approach the SDK would replace; the migration
       baseline.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/sdk-subagents-investigation.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/sdk-subagents-investigation.md
     note: Prior SDK subagent investigation; seed evidence on subagent-API suitability.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
+  - path: ./.claude/skills/research-foundry-swarm/SPEC.md
     note: Swarm SPEC shows claude_agent_sdk assigned to operator/critic/synthesizer roles awaiting real-mode.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/sources/src_20260613_claude_agent_sdk_3fc9e943.md
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/sources/src_20260613_claude_agent_sdk_3fc9e943.md
     note: Existing RF source card on the Claude Agent SDK; current capability snapshot to extend.
   rationale: The Claude Agent SDK underpins three RF roles (source_carder, claim_mapper, synthesis_lead),
     so its readiness gates the most adapter migrations; this merges four related questions into one deep,
@@ -998,9 +998,9 @@ ideas:
     - agentic-research-tool-capability-matrix
     - real-mode-adapter-priority-list
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: MVP spec defines adapter-contract requirements that the landscape must be mapped against.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
+  - path: ./.claude/skills/research-foundry-swarm/SPEC.md
     note: Swarm SPEC enumerates adapter roles and tool slots the scanned tools could fill.
   rationale: A current capability/pricing scan is the foundational input that several downstream comparisons
     depend on; it is freshness-sensitive market intelligence (a market_scan) rather than a deep synthesis,
@@ -1089,13 +1089,13 @@ ideas:
     - adapter-selection-rules
     - extraction-backbone-comparison-matrix
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: MVP spec defines the governed extraction pipeline and adapter-contract role the three tools
       must satisfy.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
+  - path: ./.claude/skills/research-foundry-swarm/SPEC.md
     note: Swarm SPEC defines adapter roles (source_scout, paper_analyst, source_carder) the comparison
       maps onto.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/swarm_plan.yaml
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/swarm_plan.yaml
     note: Concrete swarm plan showing gpt_researcher, paperqa2, and claude_agent_sdk assigned to distinct
       extraction roles with model profiles.
   rationale: Choosing the right extraction adapter directly drives RF's evidence yield per dollar, which
@@ -1255,9 +1255,9 @@ ideas:
     - batch-size-recommendation
     - batch-vs-linear-compatibility-note
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/edge-density-batch-synthesis.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/edge-density-batch-synthesis.md
     note: MeatyWiki edge-density batch-synthesis design spec; primary prior art on batch-size vs quality.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/adr/0003-linear-pipelines.md
+  - path: <workspace>/meatywiki/docs/adr/0003-linear-pipelines.md
     note: Linear-pipelines ADR; the non-DAG constraint batch synthesis must respect.
   rationale: A single focused optimization question (batch size vs quality, plus a compatibility check)
     makes this an atomic task. Batch-synthesis fundamentals are slow-moving (365-day freshness). Depends
@@ -1336,10 +1336,10 @@ ideas:
     - tier-router-architecture-shortlist
     - router-calibration-dataset-estimate
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/llm_wiki/portal/design-specs/portal-v2-oq-2-5-ml-routing.md
+  - path: <workspace>/meatywiki/docs/project_plans/llm_wiki/portal/design-specs/portal-v2-oq-2-5-ml-routing.md
     note: MeatyWiki Portal v2 open question on ML routing; prior design exploration of per-artifact tier
       classification.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/adr/0005-litellm-provider-adapter.md
+  - path: <workspace>/meatywiki/docs/adr/0005-litellm-provider-adapter.md
     note: LiteLLM provider-adapter ADR; defines the routing layer a learned classifier would sit in front
       of.
   rationale: A single well-scoped question (which architecture, what data size) makes this an atomic task
@@ -1425,11 +1425,11 @@ ideas:
     - litellm-strategy-recommendation
     - provider-abstraction-library-comparison
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: MVP spec defines the sync-first, schema-strict pipeline the provider abstraction must serve.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/adr/0005-litellm-provider-adapter.md
+  - path: <workspace>/meatywiki/docs/adr/0005-litellm-provider-adapter.md
     note: Existing LiteLLM provider-adapter ADR; prior decision and rationale to validate/extend.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/llm_wiki/compilation-engine/spikes/llm-provider-abstraction.md
+  - path: <workspace>/meatywiki/docs/project_plans/llm_wiki/compilation-engine/spikes/llm-provider-abstraction.md
     note: Prior spike comparing provider-abstraction libraries; seed evidence for the library comparison.
   rationale: Merges a LiteLLM-strategy question with a provider-abstraction landscape question; both are
     implementation-routing concerns that travel together, justifying a work package. Standard depth and
@@ -1514,9 +1514,9 @@ ideas:
     - scientific-adapter-eval-criteria
     - agentic-vs-traditional-rag-comparison
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/sources/src_20260613_paperqa2_5f264205.md
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/sources/src_20260613_paperqa2_5f264205.md
     note: Existing RF source card on PaperQA2; seed for the agentic-RAG capability claims.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/extractions/ext_20260613_6dcb557a_001.yaml
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/extractions/ext_20260613_6dcb557a_001.yaml
     note: Extraction card derived from the PaperQA2 source; shows what RF already captured about its RAG
       approach.
   rationale: Validating agentic RAG's citation-grounding advantage is foundational to trusting RF's scientific
@@ -1602,9 +1602,9 @@ ideas:
     - fan-in-merge-strategy
     - source-candidate-dedup-keys
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
+  - path: ./.claude/skills/research-foundry-swarm/SPEC.md
     note: Swarm SPEC defines adapter roles and the source_candidates output the merge must produce.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/specs/workflows/research-foundry-swarm-workflow-spec.md
+  - path: ./.claude/specs/workflows/research-foundry-swarm-workflow-spec.md
     note: Workflow spec constrains execution model (linear) and governance gating relevant to parallelism.
   rationale: An orchestration design question with two tightly-coupled cuts (execution mode and merge
     strategy), suited to a standard-depth work package. The merge-strategy fundamentals are slow-moving
@@ -1701,10 +1701,10 @@ ideas:
     - skillbom_candidate
     - meatywiki_writeback
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
     note: Workflow-OS addendum framing sensitivity-aware routing across providers; primary conceptual
       seed for the tier model.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: Specifies ARC and IntentTree as writeback targets gated by the run's key profile; the concrete
       targets needing tier assignment.
   rationale: RF is about to wire live ARC and IntentTree writebacks, but the permitted-sensitivity policy
@@ -1799,10 +1799,10 @@ ideas:
     reusable_output_candidates:
     - skillbom_candidate
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: Defines the four key profiles (personal|work_approved|client_approved|offline_only) and key_profile_used
       telemetry; the model under validation.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/config
+  - path: ./config
     note: Runtime config / per-profile .env layout where key isolation is actually enforced; baseline
       for the threat model.
   rationale: RF's entire safety posture rests on the four-profile key model, but it has never been validated
@@ -1980,11 +1980,11 @@ ideas:
     - skillbom_candidate
     - meatywiki_writeback
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/09-open-questions.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/09-open-questions.md
     note: AI-workflow audit open questions surfacing the autonomy-vs-reversibility tension; problem framing.
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/RECONCILIATION.md
+  - path: <workspace>/agentic_meta_dev/docs/RECONCILIATION.md
     note: Reconciliation doc on how agentic actions are tracked/reverted; reversibility context.
-  - path: /Users/miethe/dev/homelab/development/intenttree/docs/project_plans/PRDs/features/intenttree-prose-distillation-v1.md
+  - path: <workspace>/intenttree/docs/project_plans/PRDs/features/intenttree-prose-distillation-v1.md
     note: IntentTree feature PRD illustrating an SDLC pipeline where approval gates and escalation tiers
       apply.
   rationale: As RF moves toward continuous, mostly-autonomous swarms with live writebacks, the line between
@@ -2077,9 +2077,9 @@ ideas:
     - report
     - skillbom_candidate
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
+  - path: ./.claude/skills/research-foundry-swarm/SPEC.md
     note: Swarm SPEC describing adapter modes; defines where live vs offline behavior is selected.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: MVP spec establishing the offline-deterministic default and key-profile governance constraints
       the plumbing must not violate.
   rationale: RF's offline-deterministic default is a core invariant, yet live adapters require real credentials
@@ -2169,9 +2169,9 @@ ideas:
     - report
     - skillbom_candidate
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/agentic-research/README.md
+  - path: <workspace>/agentic-research/README.md
     note: Agentic-research overview; context for where the layered governance overlay stack lives.
-  - path: /Users/miethe/dev/homelab/development/agentic-research/docs/project_plans/human-briefs/arc-project-councils-skillmeat.md
+  - path: <workspace>/agentic-research/docs/project_plans/human-briefs/arc-project-councils-skillmeat.md
     note: Human brief introducing the ARC rank-lattice enhancement; the target consumer of the formal
       model.
   rationale: The ARC rank-lattice enhancement needs a sound formal foundation so overlays provably tighten
@@ -2263,9 +2263,9 @@ ideas:
     - skillbom_candidate
     - meatywiki_writeback
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: MVP spec naming Claude Code as the hook runner and governance gate; defines what the hooks enforce.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/CLAUDE.md
+  - path: ./CLAUDE.md
     note: Project methodology referencing governance hooks and the security patterns (atomic ops, validation,
       permissions) the hardening must satisfy.
   rationale: Governance hooks are the runtime gate enforcing RF/Agentic-OS policy, yet they run with full
@@ -2356,11 +2356,11 @@ ideas:
     - seam-integration-pattern-matrix
     - brokerless-event-failure-mode-catalog
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/03-friction-map.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/03-friction-map.md
     note: Friction map enumerating the manual handoff seams this investigation aims to close
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/01-executive-summary.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/01-executive-summary.md
     note: Executive summary framing the cross-tool friction problem and its impact
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/01-ecosystem-report.md
+  - path: <workspace>/agentic_meta_dev/docs/01-ecosystem-report.md
     note: Ecosystem report describing the tools between which the seams run and the local-first constraint
   rationale: Closing manual cross-tool seams is a high-value, high-uncertainty design problem with several
     competing patterns and a hard local-first/no-broker constraint, so it merits a deep technical memo
@@ -2453,14 +2453,14 @@ ideas:
     - rf-mvp-architecture-spec
     - agentic-research-prior-art-comparison
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: RF's current MVP spec — the architecture under self-validation
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/IMPLEMENTATION_PLAN.md
+  - path: ./docs/projects/research-foundry/IMPLEMENTATION_PLAN.md
     note: Implementation plan detailing what was built vs deferred — basis for the MUST-have/CAN-defer
       split
-  - path: /Users/miethe/dev/homelab/development/research-foundry/intents/active/intent_research_20260613_what_is_the_minimum_viable_architecture.yaml
+  - path: ./intents/active/intent_research_20260613_what_is_the_minimum_viable_architecture.yaml
     note: Existing seeded intent for this exact question — carries prior framing and scope
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/research_brief.md
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/research_brief.md
     note: Prior run's research brief — seed material and partial findings to build on rather than restart
   rationale: 'This is a foundational, self-referential investigation: RF using its own swarm to validate
     its own MVP architecture against the literature, which both stress-tests the tool and produces a durable
@@ -2554,14 +2554,14 @@ ideas:
     - routing-policy-decision-matrix
     - origination-layer-reference-architecture
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/INTENT.md
+  - path: <workspace>/meatywiki/INTENT.md
     note: MeatyWiki's stated long-horizon goal to become the origination point for agentic research —
       prompt/schema generation and routing decisions
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/llm-intent-extraction-di-102.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/llm-intent-extraction-di-102.md
     note: Concrete design spec for LLM-based intent extraction — primary evidence for the extraction option
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/RECONCILIATION.md
+  - path: <workspace>/agentic_meta_dev/docs/RECONCILIATION.md
     note: Cross-tool reconciliation context for how dispatch fits the broader ecosystem
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/01-ecosystem-report.md
+  - path: <workspace>/agentic_meta_dev/docs/01-ecosystem-report.md
     note: Ecosystem report describing the control-plane and tool landscape the origination layer routes
       into
   rationale: This is a multi-question architectural investigation (origination-layer design + three routing-strategy
@@ -2654,12 +2654,12 @@ ideas:
     - agentic-write-through-pattern-survey
     - concurrent-write-failure-mode-catalog
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/INTENT.md
+  - path: <workspace>/meatywiki/INTENT.md
     note: MeatyWiki intent asserting file-canonical guarantees and the origination-layer ambition that
       must be reconciled
-  - path: /Users/miethe/dev/homelab/development/meatywiki/README.md
+  - path: <workspace>/meatywiki/README.md
     note: MeatyWiki README describing the file-first/Obsidian-compatible vault model under study
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/07-intent-and-workflows.md
+  - path: <workspace>/agentic_meta_dev/docs/07-intent-and-workflows.md
     note: Intent-and-workflows doc covering how agents act within the ecosystem and where writes occur
   rationale: Reconciling agentic write access with a hard file-canonical/write-through invariant is a
     high-uncertainty problem with real corruption/drift risk, warranting a deep technical memo with red-team
@@ -2751,11 +2751,11 @@ ideas:
     - meatywiki-ccdash-writeback-contract-spec
     - pkm-api-prior-art-survey
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/research-foundry-swarm/SPEC.md
+  - path: ./.claude/skills/research-foundry-swarm/SPEC.md
     note: RF swarm spec defining what bundles/telemetry the writeback service produces and must push
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/meatywiki-suite/SPEC.md
+  - path: ./.claude/skills/meatywiki-suite/SPEC.md
     note: MeatyWiki suite spec describing the target's current surface and capabilities
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: Integrations plan establishing the writeback-target pattern that live MeatyWiki/CCDash contracts
       must satisfy
   rationale: Defining the contracts that unblock live writeback is a concrete, moderately scoped design
@@ -2841,10 +2841,10 @@ ideas:
     - candidate-first-push-second-reference-pattern
     - offline-integration-failure-mode-table
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: RF's own articulation of the candidate-first, push-second governing principle and per-target
       shape — primary internal evidence
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/agent-memory/python-backend-engineer/feedback_degrade_pattern.md
+  - path: ./.claude/agent-memory/python-backend-engineer/feedback_degrade_pattern.md
     note: Agent memory capturing observed behavior and feedback on the degrade pattern in practice
   rationale: This validates and hardens a pattern RF already implements, so the scope is bounded (pattern
     + failure modes + prior-art mapping) and fits a standard-depth technical memo. It is grouped as a
@@ -2934,9 +2934,9 @@ ideas:
     - cli-to-mcp-exposure-decision-memo
     - rf-command-to-mcp-tool-mapping
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/skills/intenttree-cli/SPEC.md
+  - path: ./.claude/skills/intenttree-cli/SPEC.md
     note: IntentTree CLI spec illustrating the command surface that would be mapped to MCP tools
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: Integrations plan establishing how agents currently invoke rf and the seams an MCP surface would
       replace
   rationale: Whether to expose rf as an MCP server is a concrete, current-tech decision (MCP libraries
@@ -3103,10 +3103,10 @@ ideas:
     - intenttree-inbound-dispatch-data-model
     - handoff-failure-mode-catalog
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: Plan section 3.3 specifying the IntentTree→RF inbound intake flow and context preservation —
       primary internal evidence
-  - path: /Users/miethe/dev/homelab/development/research-foundry/.claude/agent-memory/python-backend-engineer/project_integrations_phase1.md
+  - path: ./.claude/agent-memory/python-backend-engineer/project_integrations_phase1.md
     note: Agent memory from the phase-1 integrations build capturing observed handoff behavior and constraints
   rationale: This is a focused design investigation into one handoff direction (IntentTree→RF) with two
     tightly coupled questions (context-preserving contract and its failure modes), fitting a standard-depth
@@ -3200,15 +3200,15 @@ ideas:
     - At least one local-vs-API privacy/quality tradeoff quantified with evidence
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/entity-linkage-embedding-similarity-v1.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/entity-linkage-embedding-similarity-v1.md
     note: Existing MeatyWiki embedding/similarity design spec; baseline for current model and threshold
       choices.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/investigations/knowledge-artifact-consolidation-deep-research.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/investigations/knowledge-artifact-consolidation-deep-research.md
     note: Prior deep-research investigation; carries earlier vector/consolidation findings to extend,
       not repeat.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/INTENT.md
+  - path: <workspace>/meatywiki/INTENT.md
     note: MeatyWiki mission and file-first/Obsidian constraints that bound the backend choice.
-  - path: /Users/miethe/dev/homelab/development/MeatyIdeas/docs/init-prd.md
+  - path: <workspace>/MeatyIdeas/docs/init-prd.md
     note: MeatyIdeas PRD establishing artifact-scale targets and solo-operator context.
   rationale: 'Three near-identical merged stubs converge on the same decision: pick the embedding+vector
     stack for a personal, Git/Obsidian-compatible vault. High priority and high research potential because
@@ -3302,13 +3302,13 @@ ideas:
     - Fusion-method recommendation (e.g., RRF vs weighted) with rationale anchored to cited benchmarks
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: LLM-wiki concept doc; framing for retrieval over a compiled Markdown KB.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Evaluation notes; carries earlier thinking on search quality criteria.
-  - path: /Users/miethe/dev/homelab/development/MeatyIdeas/app/api/search.py
+  - path: <workspace>/MeatyIdeas/app/api/search.py
     note: Current search implementation; ground truth for existing FTS5/BM25 behavior to improve.
-  - path: /Users/miethe/dev/homelab/development/MeatyIdeas/docs/init_implementation.md
+  - path: <workspace>/MeatyIdeas/docs/init_implementation.md
     note: Implementation doc establishing the existing search stack and constraints.
   rationale: Merges two complementary stubs (hybrid architecture thresholds + FTS5 ranking craft) that
     must be answered together to produce one actionable search design. Pairs tightly with the embedding/vector-store
@@ -3405,13 +3405,13 @@ ideas:
     - Red-team analysis of failure modes (false-merge data loss, backlink breakage) with mitigations
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/SPIKEs/knowledge-artifact-consolidation.md
+  - path: <workspace>/meatywiki/docs/project_plans/SPIKEs/knowledge-artifact-consolidation.md
     note: Consolidation SPIKE; defines the auto-merge vs review problem framing to extend.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/investigations/knowledge-artifact-consolidation-deep-research.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/investigations/knowledge-artifact-consolidation-deep-research.md
     note: Prior deep-research on consolidation; baseline findings on similarity methods.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/entity-linkage-embedding-similarity-v1.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/entity-linkage-embedding-similarity-v1.md
     note: Embedding/similarity spec; current signal definitions and thresholds in use.
-  - path: /Users/miethe/dev/homelab/development/skillmeat/README.md
+  - path: <workspace>/skillmeat/README.md
     note: SkillMeat overview; consumer of consolidated/reusable artifact candidates (skillbom).
   rationale: Three merged stubs all target safe semantic deduplication and the auto-merge-vs-review decision
     boundary. High priority and high research potential because incorrect merges in a file-first vault
@@ -3502,9 +3502,9 @@ ideas:
     - A recommended evaluation methodology to validate the crossover on MeatyWiki's own corpus
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Evaluation notes contrasting compiled-wiki and RAG; primary framing source.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: Core LLM-wiki concept doc describing the compiled persistent wiki idea.
   rationale: 'Single-concept investigation but multi-question, so scoped as a work_package. Medium urgency
     (architectural validation, not blocking) yet high research potential because the answer determines
@@ -3592,13 +3592,13 @@ ideas:
     - Reproducibility/diffability claims grounded in concrete examples or source cards
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: LLM-wiki concept doc articulating the file-first thesis to test.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-impl-spec.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-impl-spec.md
     note: Implementation spec; concrete file-first design choices to evaluate.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/SPEC.md
+  - path: ./SPEC.md
     note: RF spec; states Markdown/YAML-as-truth and claim-ledger-as-authority invariants this study validates.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/IMPLEMENTATION_PLAN.md
+  - path: ./docs/projects/research-foundry/IMPLEMENTATION_PLAN.md
     note: RF implementation plan; the file-first control-plane design under evaluation.
   rationale: Foundational architecture question underpinning RF's stated Markdown/YAML-as-truth invariant;
     appears as a dependency of several other ideas (embedding strategy, open-source landscape). Marked
@@ -3686,9 +3686,9 @@ ideas:
     - All project-status claims traced to repos/release pages or labeled inference
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Names the candidate projects and evaluation lens for the scan.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/compilation-engine/compilation-engine-spec.md
+  - path: <private-notes>/LLM Wiki/compilation-engine/compilation-engine-spec.md
     note: MeatyWiki compilation-engine spec; the requirement baseline to map candidates against.
   rationale: 'A landscape/market-scan stub: enumerate and evaluate existing open-source LLM wikis to make
     a build-vs-fork call. Standard depth suffices since it is breadth-first cataloguing rather than deep
@@ -3772,9 +3772,9 @@ ideas:
     - Practical caching/reuse guidance to lower amortized query cost, source-anchored
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/llm-wiki-eval.md
+  - path: <private-notes>/LLM Wiki/llm-wiki-eval.md
     note: Evaluation notes introducing the L0-L3 progressive-disclosure budget framing.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: LLM-wiki concept doc; context-assembly and query-cost motivation.
   rationale: 'Single-concept but multi-question (tiering strategy plus per-query assembly), so a low-priority
     work_package. Standard depth and modest cost: the L0-L3 framing already exists in source notes, so
@@ -3856,9 +3856,9 @@ ideas:
     - Mapping/coverage-gap claims traced to schema sources or labeled inference
     reusable_output_candidates: []
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/edge-density-new-edge-types.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/edge-density-new-edge-types.md
     note: Existing design spec on edge density and candidate new edge types; direct baseline.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/architecture/entity-linkage-reference.md
+  - path: <workspace>/meatywiki/docs/architecture/entity-linkage-reference.md
     note: Defines the current seven-type EdgeType enum the audit maps against.
   rationale: 'Narrowly scoped single-question audit comparing external KG ontologies to MeatyWiki''s existing
     enum, hence atomic_task and low cost/priority. Standard depth and 365-day freshness because canonical
@@ -3956,10 +3956,10 @@ ideas:
     - tool-trajectory-assertion-pattern
     - eval-cost-ceiling-policy
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/llm_wiki/compilation-engine/spikes/claude-agent-sdk-observability-evals-charter.md
+  - path: <workspace>/meatywiki/docs/project_plans/llm_wiki/compilation-engine/spikes/claude-agent-sdk-observability-evals-charter.md
     note: Spike charter scoping Claude Agent SDK observability/evals — the harness this study informs
       and the SDK primitives to map against.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/llm_wiki/compilation-engine/spikes/claude-agent-sdk-observability-evals.md
+  - path: <workspace>/meatywiki/docs/project_plans/llm_wiki/compilation-engine/spikes/claude-agent-sdk-observability-evals.md
     note: Spike body with current findings on SDK eval/observability behavior, grounding the gap analysis.
   rationale: RF and MeatyWiki both need a CI eval harness for multi-turn swarms, and the open spike on
     Claude Agent SDK observability/evals makes this timely and high-leverage. The right artifact is a
@@ -4061,13 +4061,13 @@ ideas:
     - run-quality-telemetry-checklist
     - evidence-bundle-scoring-rubric
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: RF MVP spec — defines evidence bundles, claim ledger, and CCDash-lite telemetry the score must
       be built from.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/writebacks/ccdash_event.yaml
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/writebacks/ccdash_event.yaml
     note: 'Real RF run emitting quality_score: pending plus the full metrics block (claims_supported,
       drift_score, rework_count) the score would consume.'
-  - path: /Users/miethe/dev/homelab/development/CCDash/docs/guides/agentic-sdlc-intelligence.md
+  - path: <workspace>/CCDash/docs/guides/agentic-sdlc-intelligence.md
     note: CCDash workflow-intelligence consumers (leaderboards, Recommended-Stack scores) that read quality_score
       downstream.
   rationale: RF's CCDash event already reserves a quality_score field and ships it as pending — this idea
@@ -4163,10 +4163,10 @@ ideas:
     - fidelity-radar-mapping
     - artifact-promotion-gate-rubric
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-workflow-os-addendum.md
     note: Defines the F0-F4 fidelity tiers and 8-axis fidelity radar that the frameworks must be mapped
       onto (work-context spec).
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: Parent LLM-Wiki workflow-OS concept providing the artifact lifecycle (draft to durable) the
       fidelity scores gate.
   rationale: 'The F0-F4 fidelity radar is a work-context construct (sources under PKM Work/Agentic Control
@@ -4346,10 +4346,10 @@ ideas:
     - confidence-calibration-recipe
     - classify-abstain-threshold-policy
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/deferred-items-backlog.md
+  - path: <workspace>/meatywiki/docs/project_plans/deferred-items-backlog.md
     note: Origin of the deferred logprob-confidence question; defines the at-vault-scale framing and cost
       concern.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/adr/0001-schema-driven-artifacts.md
+  - path: <workspace>/meatywiki/docs/adr/0001-schema-driven-artifacts.md
     note: Schema-driven artifact classification context the confidence signal feeds into (the JSON confidence
       field lives here).
   rationale: 'MeatyWiki already emits a self-reported confidence field during schema-driven classification;
@@ -4448,13 +4448,13 @@ ideas:
     - reviewer-independence-checklist
     - arc-council-default-shape
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/agentic-research/README.md
+  - path: <workspace>/agentic-research/README.md
     note: agentic-research project overview — context for how councils fit the broader research/review
       system.
-  - path: /Users/miethe/dev/homelab/development/agentic-research/agent_review_council_spec.md
+  - path: <workspace>/agentic-research/agent_review_council_spec.md
     note: ARC spec defining reviewer roster, adjudication rules, dissent preservation, and run artifacts
       (findings.yaml, scorecard.json, risk_register.yaml) the patterns map onto.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: RF<->ARC integration plan — the evidence-bundle review gate that consumes council verdicts.
   rationale: 'ARC is already wired into RF as the review gate (bidirectional-integrations-plan), so understanding
     which council patterns preserve independence and actually outperform single-agent verification is
@@ -4548,12 +4548,12 @@ ideas:
     - telemetry_signal_taxonomy
     - feedback_loop_governance_playbook
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/skillmeat/INTENT.md
+  - path: <workspace>/skillmeat/INTENT.md
     note: SkillMeat intent — defines the artifact lifecycle whose versions the feedback loop would improve.
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/07-intent-and-workflows.md
+  - path: <workspace>/agentic_meta_dev/docs/07-intent-and-workflows.md
     note: Agentic meta-dev intent/workflows doc — describes the workflow telemetry surface that feeds
       the loop.
-  - path: /Users/miethe/dev/homelab/development/CCDash/docs/developer/workflow-skillmeat-integration.md
+  - path: <workspace>/CCDash/docs/developer/workflow-skillmeat-integration.md
     note: CCDash <-> SkillMeat integration — the concrete telemetry/event channel a closed loop would
       consume.
   rationale: 'This is the highest-leverage idea in the pillar: it is the mechanism that makes promotion
@@ -4648,13 +4648,13 @@ ideas:
     - agent_bundle_schema_matrix
     - rf_handoff_schema_draft
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/MeatyIdeas/docs/init-prd.md
+  - path: <workspace>/MeatyIdeas/docs/init-prd.md
     note: MeatyIdeas init PRD — context for the bundle concept and how planning artifacts originate.
-  - path: /Users/miethe/dev/homelab/development/MeatyIdeas/docs/BUNDLE_SCHEMA.md
+  - path: <workspace>/MeatyIdeas/docs/BUNDLE_SCHEMA.md
     note: MeatyIdeas BUNDLE_SCHEMA — concrete existing bundle schema to benchmark and interoperate with.
-  - path: /Users/miethe/dev/homelab/development/agentic-research/README.md
+  - path: <workspace>/agentic-research/README.md
     note: Agentic-research README — review/certification flow that a handoff format must carry.
-  - path: /Users/miethe/dev/homelab/development/agentic_meta_dev/docs/07-intent-and-workflows.md
+  - path: <workspace>/agentic_meta_dev/docs/07-intent-and-workflows.md
     note: Agentic meta-dev workflows — the planning-to-coding-agent handoff this schema sits between.
   rationale: Reuse is only realized when a promoted artifact can be handed cleanly into a downstream agent;
     the handoff schema is the contract that makes that possible. High research potential because there
@@ -4745,13 +4745,13 @@ ideas:
     - writeback_hygiene_policy
     - contamination_metrics_set
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: RF MVP spec — defines writebacks to MeatyWiki/SkillMeat/CCDash and the claim-ledger gate that
       bounds them.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/bidirectional-integrations-plan.md
+  - path: ./docs/projects/research-foundry/bidirectional-integrations-plan.md
     note: Bidirectional integrations plan — IntentTree/ARC writeback targets and their inbound/outbound
       contracts.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/writebacks/meatywiki_writeback.md
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/writebacks/meatywiki_writeback.md
     note: Concrete MeatyWiki writeback artifact — the exact output shape whose pollution risk this research
       addresses.
   rationale: Writebacks are how RF mutates shared knowledge bases, so memory hygiene is the governance
@@ -4846,13 +4846,13 @@ ideas:
     - sbom_to_skillbom_mapping
     - agentic_supply_chain_threat_model
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/skillmeat/INTENT.md
+  - path: <workspace>/skillmeat/INTENT.md
     note: SkillMeat intent — establishes the Ed25519 attestation and artifact-management posture this
       research benchmarks.
-  - path: /Users/miethe/dev/homelab/development/skillmeat/docs/ROADMAP.md
+  - path: <workspace>/skillmeat/docs/ROADMAP.md
     note: SkillMeat roadmap — provenance/attestation features in flight; defines what standards adoption
       must align with.
-  - path: /Users/miethe/dev/homelab/development/agentic-research/docs/project_plans/human-briefs/arc-project-councils-skillmeat.md
+  - path: <workspace>/agentic-research/docs/project_plans/human-briefs/arc-project-councils-skillmeat.md
     note: ARC councils + SkillMeat brief — context for how attested artifacts flow into review/promotion
       workflows.
   rationale: 'Provenance is the trust substrate for the whole Reuse & Promotion pillar: promotion decisions
@@ -4946,10 +4946,10 @@ ideas:
     - promotion_gate_matrix
     - skillbom_lifecycle_playbook
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/research-foundry/docs/projects/research-foundry/research-foundry-mvp-spec.md
+  - path: ./docs/projects/research-foundry/research-foundry-mvp-spec.md
     note: RF MVP spec — defines the claim-ledger authority and governance gating that the promotion lifecycle
       must align with.
-  - path: /Users/miethe/dev/homelab/development/research-foundry/runs/rf_run_20260613_what_is_the_minimum_viable_architecture/writebacks/skillbom_candidate.md
+  - path: ./runs/rf_run_20260613_what_is_the_minimum_viable_architecture/writebacks/skillbom_candidate.md
     note: Concrete skillbom_candidate writeback showing the existing frontmatter (status, validation,
       known_failure_modes, performance_evidence) the promotion gates must consume.
   rationale: 'RF already emits skillbom_candidate writebacks with a status field and performance evidence,
@@ -5043,12 +5043,12 @@ ideas:
     - control_plane_competitive_matrix
     - local_first_positioning_brief
   source_refs:
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/LLM-Wiki.md
+  - path: <private-notes>/LLM Wiki/LLM-Wiki.md
     note: Agentic Control Plane / LLM-Wiki idea note — the product vision this landscape positions against
       the market.
-  - path: /Users/miethe/dev/homelab/development/skillmeat/INTENT.md
+  - path: <workspace>/skillmeat/INTENT.md
     note: SkillMeat intent — the file-backed local-first approach being benchmarked vs SaaS competitors.
-  - path: /Users/miethe/dev/homelab/development/agentic-research/agent_review_council_landscape.md
+  - path: <workspace>/agentic-research/agent_review_council_landscape.md
     note: Existing agent-review council landscape scan — prior-art landscape to extend and avoid duplicating.
   rationale: 'A market scan grounds the Reuse & Promotion pillar''s strategic bets: it tells us which
     governance/portability capabilities are table stakes vs differentiators for a file-backed approach.
@@ -5143,13 +5143,13 @@ ideas:
     - source_cards
     - evidence_bundle
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/03-friction-map.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/03-friction-map.md
     note: 'Friction map T2.1 — names the missing unified capture harness as the audit''s #1 (S1) highest-ROI
       fix; lists tools and the IMP-05 remediation.'
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/09-open-questions.md
+  - path: <workspace>/meatywiki/docs/project_plans/reports/audits/ai-workflow-audit/09-open-questions.md
     note: OQ-1 — confirms ChatGPT deep-research / Perplexity / NotebookLM recur as the human input legs
       of WF-02; default assumption is to build the capture skill.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/README.md
+  - path: <workspace>/meatywiki/README.md
     note: MeatyWiki overview — the file-first vault and inbox that the harness must normalize into.
   rationale: 'The AI-workflow audit ranks the missing unified research-capture harness as its single highest-ROI
     fix (T2.1, severity S1), unblocking WF-02/06/56 and the MW-01..03 research input legs. The hard problem
@@ -5242,13 +5242,13 @@ ideas:
     - evidence_bundle
     - source_cards
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/deferred-items-backlog.md
+  - path: <workspace>/meatywiki/docs/project_plans/deferred-items-backlog.md
     note: Deferred-items backlog — tracks audio/transcription gaps (related DI-025/DI-045) as deferred
       intake capability.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/project_plans/design-specs/audio-bytes-persistence-v1.md
+  - path: <workspace>/meatywiki/docs/project_plans/design-specs/audio-bytes-persistence-v1.md
     note: Audio bytes persistence spec — documents the three concrete pipeline gaps (bytes discarded,
       no transcription trigger, no transcript-pending UX) the recommended pipeline must close.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Ideations/consolidated_notes.md
+  - path: <private-notes>/Ideations/consolidated_notes.md
     note: Ideation notes — Stream Deck + voice-notes desk capture flowing directly into AI processing
       with minimal friction.
   rationale: 'Voice is a high-friction-to-low-friction lever for capture, but the current vault discards
@@ -5344,12 +5344,12 @@ ideas:
     - source_cards
     - evidence_bundle
   source_refs:
-  - path: /Users/miethe/dev/homelab/development/meatywiki/INTENT.md
+  - path: <workspace>/meatywiki/INTENT.md
     note: MeatyWiki intent — the 'never a cognitive lift' / seamless create-save-consume-link goal this
       research operationalizes into measurable patterns.
-  - path: /Users/miethe/dev/homelab/development/meatywiki/docs/user/use-cases.md
+  - path: <workspace>/meatywiki/docs/user/use-cases.md
     note: Use cases — capture/triage/retrieval surfaces (Portal, CLI, mobile/PWA) the patterns must serve.
-  - path: /Users/miethe/Documents/Other/PKM/MeatyBrain/App Ideas/Work/Agentic Control Plane/LLM Wiki/initial-specs/llm-wiki-design-spec.md
+  - path: <private-notes>/LLM Wiki/initial-specs/llm-wiki-design-spec.md
     note: LLM-wiki design spec — capture/understand/produce modes emphasizing fast mobile intake and low-friction
       triage.
   rationale: 'The MeatyWiki intent explicitly demands capture and retrieval with ''never a cognitive lift,''

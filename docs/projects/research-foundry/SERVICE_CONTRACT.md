@@ -549,7 +549,7 @@ normal `rf extract` → `rf claim-map` pipeline unchanged.
 ## 14. `api/app.py` + `cli_commands.py:2396` — `rf serve` (HTTP API)
 
 **Maturity: shipped-enforced; confirmed deployed live** on the agentic node
-(`10.42.10.76:7432`, token-auth, `local_static` provider default).
+(`<node-host>:7432`, token-auth, `local_static` provider default).
 
 ```python
 # src/research_foundry/api/app.py
@@ -608,7 +608,7 @@ loopback bind; a non-loopback bind without an armed auth provider fails
 `rf plan`) but **never drives the discovery swarm** — status is always
 `"planned"`; runs are launched via the `rf` CLI in practice. Local
 agents/orchestrators call this API with `Authorization: Bearer $RF_TOKEN_AGENT`;
-external delegates (ICA, opencode) are not given the token.
+external delegates (gateway, opencode) are not given the token.
 
 ---
 

@@ -42,7 +42,7 @@ Only `high` confidence attributions count toward the "≥3 reviews flag the same
 
 ## Examples
 
-**Example 1 — ica-team-features-filtering retrospective**
+**Example 1 — example-team-features-filtering retrospective**
 - Symptom: 8.5pt → ~28pt (~3.3×), all phases over by similar margin, router phase especially compressed (32 endpoints/2pts).
 - Attribution:
   - **H1 (high)**: 8 new tables → noun floor was 16 pts, plan had 8.5

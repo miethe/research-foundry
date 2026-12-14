@@ -80,11 +80,11 @@ Plus SPA environment variables (set at build time):
 
 See the threat model section in `docs/dev/architecture/adr-runs-read-path.md` (amended June 2026).
 
-### agentic-nuc Scenario (v1.0)
+### node-host Scenario (v1.0)
 
 Supported:
-- `agentic-nuc` at `10.42.10.76:7432` runs `rf serve --bind-host 0.0.0.0 --auth-mode token`
-- Operator's laptop at `http://10.42.10.76:7432/api` with token in request header
+- `node-host` at `<node-host>:7432` runs `rf serve --bind-host 0.0.0.0 --auth-mode token`
+- Operator's laptop at `http://<node-host>:7432/api` with token in request header
 - Sensitivity threshold (`public` by default) is the primary data boundary
 
 ---
@@ -95,7 +95,7 @@ Supported:
 
 **Rationale**: Requires certificate provisioning infrastructure (CA, cert distribution). Disproportionate to the threat model (shared LAN, local users). Token auth covers current needs.
 
-**Promotion trigger**: Agentic-nuc deploys a certificate authority (e.g. HashiCorp Vault) **or** operator explicitly requests mTLS for multi-user untrusted networks.
+**Promotion trigger**: The deployment host deploys a certificate authority (e.g. HashiCorp Vault) **or** operator explicitly requests mTLS for multi-user untrusted networks.
 
 **Implementation sketch**: Starlette middleware to validate client certificate against trusted CA; optional server certificate pinning.
 
@@ -103,6 +103,6 @@ Supported:
 
 **Rationale**: Adds port-forwarding boilerplate. Token-over-loopback covers the threat adequately (shared secret, no cleartext credentials on the wire if HTTPS is added later). SSH-tunnel plumbing out of scope for v1.
 
-**Promotion trigger**: Operator uses `agentic-nuc` from an untrusted network where SSH-tunnel forwarding is preferred over exposed token API.
+**Promotion trigger**: Operator uses `node-host` from an untrusted network where SSH-tunnel forwarding is preferred over exposed token API.
 
-**Implementation sketch**: Document SSH-tunnel setup in README; no server-side changes needed. Example: `ssh -L 7432:localhost:7432 agentic-nuc`.
+**Implementation sketch**: Document SSH-tunnel setup in README; no server-side changes needed. Example: `ssh -L 7432:localhost:7432 node-host`.

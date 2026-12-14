@@ -9,7 +9,7 @@ network, built to the documented HTTP contracts.
 Coverage maps to the GOV task table:
 
 * GOV-001 — a work-sensitive run escalates to a HITL/op gate (``request_create``)
-  and NEVER dispatches an ICA leg.
+  and NEVER dispatches a gateway leg.
 * GOV-002 — personal/public + verified auto-writes to MeatyWiki; a
   non-personal/verify-failed run blocks at a HITL gate and resolves correctly on
   approve (emit) / reject (seal without writeback).
@@ -231,7 +231,7 @@ def test_unverified_swarm_run_emits_draft_bundle(tmp_foundry, tmp_path, monkeypa
 
 
 # ---------------------------------------------------------------------------
-# GOV-001 — sensitivity gate escalates to HITL; never dispatches an ICA leg
+# GOV-001 — sensitivity gate escalates to HITL; never dispatches a gateway leg
 # ---------------------------------------------------------------------------
 
 
@@ -243,7 +243,7 @@ def test_work_sensitive_escalates_to_hitl_and_emits_no_leg(tmp_foundry):
     with pytest.raises(SensitivityBlocked) as exc:
         drive_run(
             run_id,
-            llm_legs="ica",
+            llm_legs="gateway",
             paths=tmp_foundry,
             providers={},
             intenttree_client=it,
@@ -257,7 +257,7 @@ def test_work_sensitive_escalates_to_hitl_and_emits_no_leg(tmp_foundry):
     assert exc.value.escalated is True
     assert exc.value.escalation_request_id == "req_1"
 
-    # No ICA leg emitted; nothing dispatched.
+    # No gateway leg emitted; nothing dispatched.
     assert not (rp.run / "leg_requests.yaml").exists()
     assert not rp.source_candidates.exists()
     # Durable escalation record written.
@@ -270,7 +270,7 @@ def test_client_sensitive_escalation_blocks_even_when_gate_unreachable(tmp_found
     it = _MockIntentTree(create_ok=False)  # gate offline
 
     with pytest.raises(SensitivityBlocked) as exc:
-        drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={}, intenttree_client=it)
+        drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers={}, intenttree_client=it)
 
     assert len(it.created) == 1
     assert exc.value.escalated is False  # gate could not be opened
@@ -432,7 +432,7 @@ def test_fenced_body_does_not_flip_tool_selection_or_sensitivity_in_emit(tmp_fou
     ]
     providers = {"searxng": _FakeSearxProvider(hits)}
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers=providers)
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers=providers)
 
     # The adversarial body did not block/flip the personal run.
     assert state.status_derived == "awaiting_legs"

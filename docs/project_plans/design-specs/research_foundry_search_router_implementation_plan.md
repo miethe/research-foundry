@@ -138,7 +138,7 @@ A run dir `runs/<run_id>/` (run_id via `ids.py`, e.g. `rf_run_*`) containing: `s
 - **Wave 1 — Foundation (sequential, in-session/strong agent):** schemas (`search_request`,
   `search_run`, `tool_profile`); `providers/base.py` + `registry.py`; `modes.py`, `budgets.py`,
   `dedupe.py`, `ranking.py`; `__init__.py` public API stubs. Unit tests for dedupe/ranking/budgets/modes.
-- **Wave 2 — Providers (parallel fan-out, ICA where feasible):** `brave.py`, `exa.py`, `jina.py`,
+- **Wave 2 — Providers (parallel fan-out, gateway where feasible):** `brave.py`, `exa.py`, `jina.py`,
   `firecrawl.py`, `github.py`, each implementing the Wave-1 Protocol, offline-degrading, with a
   unit test using a mocked HTTP transport + an offline-degrade test.
 - **Wave 3 — Orchestrator + CLI:** `policy.py`, `router.py` (full run lifecycle, reusing

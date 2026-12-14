@@ -2785,7 +2785,7 @@ Adversarial cross-model review `gpt-5.6-sol` BLOCKED `RPC-1.G` on 2026-07-28 wit
 through SOL-15 (`.claude/worknotes/rpc-sol-round1-findings.md`); a separate
 `task-completion-validator` pass APPROVED with MINOR note V-1. This section maps every finding to
 its resolution, the exact file/section that resolves it, and the validation performed. All
-validation below was run with `/Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python`
+validation below was run with `./.venv/bin/python`
 using `jsonschema.Draft202012Validator` (`.check_schema()` on every touched/new schema, plus
 targeted positive/negative instance validation for each rewritten partition) as part of this fix
 cycle; no automated test suite file was added or modified (Mode B, no `src/**/*.py` changes).
@@ -2834,7 +2834,7 @@ resolution. **Framing principle applied throughout:** every fix below either (a)
 the schema layer (empirically re-verified), or (b) — where a schema alone cannot express
 cross-record integrity — names the exact enforcing service/function, states the MUST-grade rule, and
 names the P7 gate task that verifies it (§17.9 collects all such tasks). All validation below was run
-with `/Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python` using
+with `./.venv/bin/python` using
 `jsonschema.Draft202012Validator` (`.check_schema()` on all nine touched/new schemas, plus targeted
 positive/negative instance validation for every rewritten partition) and a canonical-JSON SHA-256
 script matching `assertion_identity.py`'s exact convention, both as part of this fix cycle.
@@ -2903,7 +2903,7 @@ BLOCKER findings landed (SOL-25 through SOL-28)
 (`.claude/worknotes/rpc-sol-round3-findings.md`). This round fixes by ROOT CAUSE rather than
 finding-by-finding — five root causes (RC-1 through RC-5) — per the dispatching instruction. All
 validation below was run with
-`/Users/miethe/dev/homelab/development/research-foundry/.venv/bin/python` using
+`./.venv/bin/python` using
 `jsonschema.Draft202012Validator` (`.check_schema()` on all nine touched/existing schemas — zero
 errors — plus targeted positive/negative instance validation for every rewritten partition) and a
 canonical-JSON SHA-256 script matching `assertion_identity.py`'s exact convention, both as part of

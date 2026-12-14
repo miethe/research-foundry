@@ -38,7 +38,7 @@ Measured blocking categories: **1 deployment-target defect** (the worktree manif
 ## R3 — primary-checkout deploy (2026-09-03)
 
 Executed by a Codex leg in the **primary** `research-foundry` checkout
-(`/Users/miethe/dev/homelab/development/research-foundry`, not this worktree) — the R2a worktree's
+(`.`, not this worktree) — the R2a worktree's
 SkillMeat manifest points at the primary checkout, so no enterprise deploy can materialize from
 inside the worktree itself. Leg transcript:
 `research-foundry/.claude/reports/legs/20260903T163259Z-46654-codex.report.jsonl`.

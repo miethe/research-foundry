@@ -172,7 +172,7 @@ _Gotchas, trap-doors, and retrospective hooks for real-time review during execut
 
 _Observable, human-verifiable post-ship outcomes. Not agent acceptance criteria._
 
-- [ ] **Linked Projects visible and primary on portfolio**: Navigate to `http://10.42.10.76:3030/runs`. Every RunCard that has a backlog-derived `linked_projects` value shows it as a primary labeled field (not hidden, not in a tooltip). Verify on at least 3 cards that have RIB backlog links.
+- [ ] **Linked Projects visible and primary on portfolio**: Navigate to `http://<node-host>:3030/runs`. Every RunCard that has a backlog-derived `linked_projects` value shows it as a primary labeled field (not hidden, not in a tooltip). Verify on at least 3 cards that have RIB backlog links.
 - [ ] **Category and tags chips on RunCard**: On any RunCard with a linked backlog idea, the pillar-derived `category` and `tags[]` appear as chips. Chips are visible without hovering or expanding the card.
 - [ ] **Category/tags chips on Overview tab**: Open a run that has backlog metadata. Navigate to the Overview tab. Category and tags chips are present in the metadata section. Same chips visible in the RunDetailModal header when opened from portfolio.
 - [ ] **Filter by linked project works**: Use the portfolio filter controls (FilterTabs or equivalent) to filter by a specific linked project (e.g., "Research Foundry"). Only runs linked to that project appear. Clear the filter and all runs return.

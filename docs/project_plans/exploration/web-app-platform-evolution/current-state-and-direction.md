@@ -101,7 +101,7 @@ real system) · **gap** (does not exist yet).
 
 | Capability | Maturity | Notes |
 |---|---|---|
-| Static-export mode (Portfolio, Run Detail, Catalog, Alerts, Policies, Settings, Help) | shipped-enforced | Deployed to `10.42.10.76:3030`; no backend required at runtime |
+| Static-export mode (Portfolio, Run Detail, Catalog, Alerts, Policies, Settings, Help) | shipped-enforced | Deployed to `<node-host>:3030`; no backend required at runtime |
 | Live loopback mode (`VITE_RUNS_FRONTEND_LOOPBACK_API=true`) | shipped, opt-in build flag | Only mode that unlocks `/agents` + Builder writes + admin panels |
 | Report Builder UI | experimental | Validated only against a typed client + mock draft, not a live backend integration test |
 | Agent-job launch/monitor UI (`/agents`) | shipped, loopback-only, no static-build nav entry | Discoverability dead-end outside a local `rf serve` |
@@ -150,7 +150,7 @@ this repo — first contact remains a real risk (§7).
 **HTTP/MCP API.** `rf serve` (`src/research_foundry/api/app.py`) exposes a broader-than-read-only
 surface — runs, catalog, reports/Builder, audit, auth, admin routers, plus a flag-gated agent-jobs
 router that can spawn a real subprocess (`api/routers/agent_jobs.py`). It is confirmed deployed live
-on the agentic node at `10.42.10.76:7432` (token-auth, `local_static` default). The only MCP tool
+on the agentic node at `<node-host>:7432` (token-auth, `local_static` default). The only MCP tool
 surface RF exposes is `rf-mcp` (Search Router only, `services/search_router/mcp_server.py`) — there
 is no MCP server for runs/claims/reports/writebacks; agent harnesses that want that must use the HTTP
 API directly.
@@ -158,7 +158,7 @@ API directly.
 **Web app.** `frontend/runs-viewer/` (Vite 5 + React 18.3 + `react-router-dom` v6, **not** Next.js —
 `frontend/runs-viewer/package.json:1-53`) is the only frontend in the repo. It runs in two modes from
 one codebase: a static-export mode (`scripts/prebuild-static-data.mjs`, deployed to
-`10.42.10.76:3030`, no backend required) and a live-loopback mode gated by the build-time flag
+`<node-host>:3030`, no backend required) and a live-loopback mode gated by the build-time flag
 `VITE_RUNS_FRONTEND_LOOPBACK_API=true` (`src/api/client.ts:33-55`), which is the only mode that makes
 the Report Builder's writes and the `/agents` agent-launch screen functional. Nine screens (Portfolio,
 Run Detail with 7 tabs, Alerts, Policies, Catalog, Builder, Agents, Settings, Help) cover the read

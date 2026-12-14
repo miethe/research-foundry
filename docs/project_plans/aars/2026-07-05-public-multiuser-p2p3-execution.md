@@ -10,7 +10,7 @@ outcome: shipped
 
 ## Outcome
 Phase 2 (Granular Report Audit) + Phase 3 (Report Builder) executed via wave-driven
-orchestration (Opus 4.8 orchestrator; Sonnet subagents; ICA Sonnet 4.6 for bounded backend
+orchestration (Opus 4.8 orchestrator; Sonnet subagents; gateway Sonnet 4.6 for bounded backend
 waves; Fable for visual-fidelity review) and squash-merged to `main` — PR #2 (`8b9d8be`),
 PR #3 (`cb6af8b`). Both adversarially reviewed; **R2 caught two critical security bugs
 pre-merge that would otherwise have shipped to a public multi-user release.**
@@ -27,10 +27,10 @@ pre-merge that would otherwise have shipped to a public multi-user release.**
   builder from a 2.5/5 "wireframe-grade" render to a faithful mockup match (clipped textareas,
   detached outline, generic inspector → fixed). Behavioral/unit gates cannot catch this.
 - **Trust-but-verify every delegate, always re-run authoritative gates.** Re-running caught an
-  ICA cross-tree collision, a schema-registry test regression, and the E↔F DELETE shape mismatch.
+  gateway cross-tree collision, a schema-registry test regression, and the E↔F DELETE shape mismatch.
 
 ## Process lessons (fix next time)
-1. **Scope bounded/ICA waves STRICTLY to their file tree.** Handing backend Wave B a "D4 parity
+1. **Scope bounded/gateway waves STRICTLY to their file tree.** Handing backend Wave B a "D4 parity
    directive" made it edit *frontend* files, colliding with the parallel frontend Wave C. A
    shared-contract directive that implies cross-tree edits breaks the disjoint-file guarantee
    that makes parallel waves safe. Fix: enumerate the exact files a delegate may touch; assign

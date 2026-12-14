@@ -120,10 +120,10 @@ frontend contract hook (`useClerkAuth.ts`) that Phase 8 (P5.8) will wrap inside 
 
 ## Mode & Agent Routing (read before assigning agents)
 
-**THIS PHASE IS MUST-STAY — NO ICA / CODEX OFFLOAD.** Per the decisions block §2 (Agent Routing)
+**THIS PHASE IS MUST-STAY — NO gateway / CODEX OFFLOAD.** Per the decisions block §2 (Agent Routing)
 and §6 (Model Routing), P5.1–P5.4 are the auth-core + RBAC + migration + Clerk verify surface and
 stay on the Claude subscription for every implementation task. Do not route any task in this phase
-to ICA Sonnet 4.6 or Codex gpt-5.5, including "bounded"-looking sub-tasks (role-mapping table,
+to gateway Sonnet 4.6 or Codex gpt-5.5, including "bounded"-looking sub-tasks (role-mapping table,
 config-flag wiring) — the whole phase sits on the Clerk verify path, which is Mode D.
 
 - **Primary**: `backend-architect` (also `integration_owner` for the R-P3 seam obligation below).

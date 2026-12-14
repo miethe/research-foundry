@@ -2,7 +2,7 @@
 
 Practical rules for sizing PRDs and implementation plans more accurately. Apply these **bottom-up** before locking a top-level estimate. If the bottom-up sum disagrees with the top-down "feels like a Medium" intuition, **trust the bottom-up sum**.
 
-These heuristics were extracted from a post-mortem on `ica-team-features-filtering-v1` (estimated 8.5 pts, landed ~3–4×). The failure modes are general; the rules below apply to any plan that introduces multiple new domain entities, dual implementations, or algorithmic services.
+These heuristics were extracted from a post-mortem on `example-team-features-filtering-v1` (estimated 8.5 pts, landed ~3–4×). The failure modes are general; the rules below apply to any plan that introduces multiple new domain entities, dual implementations, or algorithmic services.
 
 ## Quick Sanity Checks (run before locking the estimate)
 

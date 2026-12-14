@@ -405,7 +405,7 @@ Some commands behave differently on macOS (BSD) vs Linux (GNU):
 > My session crashed with 6 agents running. Help me recover.
 
 1. Finding project log directory...
-   LOG_DIR: ~/.Codex/projects/-Users-miethe-dev-skillmeat/
+   LOG_DIR: ~/.Codex/projects/-<home>-dev-skillmeat/
 
 2. Discovering recent agent logs (last 3 hours)...
    Found 6 agent logs

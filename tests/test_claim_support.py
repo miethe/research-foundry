@@ -1,6 +1,6 @@
 """Tests for the deterministic claim-support gate (research_foundry.services.claim_support).
 
-Fixture is the measured defect: an ICA claim-map leg produced 4 "supported"
+Fixture is the measured defect: a gateway claim-map leg produced 4 "supported"
 claims for the M3b L2 run citing a quantum-chemistry library roadmap whose
 only text borrowed the QUESTION's own "pass-1" vocabulary while never
 appearing in the actually-cited source text.

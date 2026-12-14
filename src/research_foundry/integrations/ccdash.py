@@ -15,7 +15,7 @@ Config (foundry.yaml)::
 
     integrations:
       ccdash:
-        base_url: http://10.42.10.76:9200   # example — no compiled default
+        base_url: http://ccdash.example.internal:9200   # example — no compiled default
 
 Token (per-profile .env file, gitignored)::
 

@@ -82,7 +82,7 @@ this operation itself is subject to.
 
 **F1 fix (M1 remainder pre-gate finding): missing secondary/upstream
 artifacts now deny with a reason code, never silently succeed.** Both
-lenses (codex + ICA) reproduced this empirically: `run.claim_map` on a run
+lenses (codex + gateway) reproduced this empirically: `run.claim_map` on a run
 with ZERO extraction cards returned `ok=True, claims_total=0`, and
 `run.synthesize` on a run with NO claim ledger returned `ok=True` with a
 fully "completed" placeholder report (`synthesis._load_ledger` silently

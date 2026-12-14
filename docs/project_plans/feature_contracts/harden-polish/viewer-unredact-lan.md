@@ -47,7 +47,7 @@ frontend display gate so it does not re-mask already-unredacted content.
 ## 2. User / Actor
 
 - **Primary user**: Nick Miethe — operator running the personal Research Foundry instance on a
-  private LAN at `10.42.10.76:3030`. This is the operator's own data; no third-party exposure
+  private LAN at `<node-host>:3030`. This is the operator's own data; no third-party exposure
   exists. The change is explicitly authorized and non-Mode-D.
 - **Secondary users**: None — viewer is single-operator, LAN-only, read-only.
 
@@ -314,7 +314,7 @@ systemctl --user restart research-foundry-ui.service
 - [ ] **Build** passes: `pnpm --filter runs-viewer build` exits 0.
 - [ ] **Pre-flight check** completed: unredacted source truth verified on disk (AC F4-002).
 - [ ] **Re-export completed**: `rf run export --all` run successfully after config change.
-- [ ] **Runtime smoke** (F4-SMOKE-001): deploy viewer to `10.42.10.76:3030` (or local dev server)
+- [ ] **Runtime smoke** (F4-SMOKE-001): deploy viewer to `<node-host>:3030` (or local dev server)
       and confirm at least one SourceCard renders a non-empty quote with no `[redacted:sensitivity]`
       text visible in SourceCard.tsx, ClaimInspector, and ProvenanceModal surfaces.
 - [ ] **Type-only unit test** (F4-VAL-002): `run-export.ts` compiles; `RFResolvedSource` accepts

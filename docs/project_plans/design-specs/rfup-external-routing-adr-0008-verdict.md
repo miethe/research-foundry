@@ -19,7 +19,7 @@ related_documents:
 related_prds:
   - docs/project_plans/PRDs/enhancements/rfup-external-routing-v1.md
 adr_refs:
-  - /Users/miethe/dev/homelab/development/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
+  - <workspace>/pediatric-anemia-site/docs/adr/0008-pathb-hardening-vs-native-adapter.md
 ---
 
 # Design Spec: ADR-0008 Verdict — `litellm_router` Native-Adapter Eval (rf-side)
@@ -90,7 +90,7 @@ discovery/synthesis swarm still runs out-of-band via Path B — is a poor trade 
 
 The adapter is demonstrably well-built, correct, and cheap to keep. A prior commit (`2d198a8`)
 already landed the dual-mode routing logic, the full provider→key mapping — including a correctness
-fix mapping the `ica` provider to its own `RF_LLM_API_KEY` rather than a real-vendor key, encoding
+fix mapping the `gateway` provider to its own `RF_LLM_API_KEY` rather than a real-vendor key, encoding
 the Mode-D Gate #2 invariant in code — plus `api_base` propagation and accompanying tests. It is
 dormant, deterministic, and imposes zero runtime cost while `litellm` is absent; deleting it would
 discard correct forward-compat groundwork for no gain.
@@ -154,7 +154,7 @@ document as the evidentiary basis.
 4. **(Separate feature) live-completion consumer** — the genuine Mode-D work (constructing a client
    and issuing a real `completion()` call) is out of scope for the adapter and for this install
    step. It is a distinct feature with its own Mode-D gate and credential handling, honoring the
-   `ica` → `RF_LLM_API_KEY` invariant. It must not be folded into the install change.
+   `gateway` → `RF_LLM_API_KEY` invariant. It must not be folded into the install change.
 5. **Audit-surface acknowledgement** — record in the install's change description that the base
    wheel lands a dormant proxy subtree plus secret-manager/MCP/rust-bridge/sandbox code on disk,
    kept inert by lazy imports and by RF never launching the `litellm`/`litellm-proxy`/`lite`

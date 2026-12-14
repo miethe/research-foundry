@@ -256,8 +256,8 @@ P3 is on a parallel rail (P1→P3→P4); it gates P4 but not P2.
 
 | Item ID | Category | Reason Deferred | Trigger for Promotion | Target Spec Path |
 |---------|----------|-----------------|-----------------------|-----------------|
-| DEF-01 | scope-cut | mTLS auth mode: requires certificate provisioning infrastructure absent on agentic-nuc; disproportionate to operator threat model | Promoted when agentic-nuc gets a certificate authority or operator requests mutual-TLS setup | `docs/project_plans/design-specs/runs-auth-lan.md` (annotate in-file; DOC-006 promotes the spec) |
-| DEF-02 | scope-cut | SSH-tunnel auth mode: token-over-loopback covers the threat adequately for v1; SSH plumbing in the server is out of scope | Promoted when operator uses agentic-nuc from an untrusted network where SSH-tunnel is preferred over exposed token | `docs/project_plans/design-specs/runs-auth-lan.md` (same spec; annotate deferred section) |
+| DEF-01 | scope-cut | mTLS auth mode: requires certificate provisioning infrastructure absent on node-host; disproportionate to operator threat model | Promoted when node-host gets a certificate authority or operator requests mutual-TLS setup | `docs/project_plans/design-specs/runs-auth-lan.md` (annotate in-file; DOC-006 promotes the spec) |
+| DEF-02 | scope-cut | SSH-tunnel auth mode: token-over-loopback covers the threat adequately for v1; SSH plumbing in the server is out of scope | Promoted when operator uses node-host from an untrusted network where SSH-tunnel is preferred over exposed token | `docs/project_plans/design-specs/runs-auth-lan.md` (same spec; annotate deferred section) |
 | DEF-03 | scope-cut | Filesystem-watch hot-reload cache: per-request disk reads are correct and simple at operator scale; inotify/watchdog dep + invalidation bugs not worth v1 | Promoted when run corpus exceeds ~500 runs or operator reports visible latency from per-request reads | `docs/project_plans/design-specs/runs-loopback-api.md` (annotate deferred v2 section) |
 
 **DOC-006 tasks for each deferred item are specified in Phase P7 below.**
@@ -494,7 +494,7 @@ Run tests under venv: `./.venv/bin/python -m pytest tests/test_serve_*.py` (per 
 | DOC-001 | CHANGELOG `[Unreleased]` entry | Add entries under `[Unreleased]` in `CHANGELOG.md`: `Added: rf serve command — read-only FastAPI server for runs-viewer live data (loopback mode, default port 7432)`; `Added: Loopback API mode — SPA can now read live runs without static export`; `Added: Gated LAN exposure — rf serve --bind-host 0.0.0.0 requires --auth-mode token and a configured token; fails closed without one`. Follow Keep A Changelog format. Set `changelog_ref: CHANGELOG.md` in plan frontmatter. | Three `Added` entries under `[Unreleased]`; no `Released` date set; `changelog_ref` frontmatter updated. | 0.2 pts | changelog-generator | haiku | adaptive | P6 quality gates |
 | DOC-002 | ADR update | Update `docs/dev/architecture/adr-runs-read-path.md` to record the dual-mode read path: (1) static export via `rf run export --json` (v1 path, unchanged), (2) live loopback API via `rf serve` (this feature). Link to this PRD and the threat model from P4-004. | ADR records both read paths; threat model linked; ADR status updated to `amended` if applicable. | 0.2 pts | documentation-writer | haiku | adaptive | P4-004 |
 | DOC-003 | README / CLI docs | Update project `README.md` (or CLI help doc) with `rf serve` usage: basic loopback mode, LAN mode with token, env vars table, port defaults, note on MeatyWiki conflict. | README includes `rf serve` section with loopback and LAN examples; port default `7432` documented; env vars table present. | 0.2 pts | documentation-writer | haiku | adaptive | DOC-001 |
-| DOC-004 | systemd unit file | Author `systemd/rf-serve.service` (or equivalent path). Unit runs `rf serve` as the agentic-nuc user with `RUNS_FRONTEND_LOOPBACK_API=true` and `RF_SERVE_TOKEN` sourced from an environment file. Include `Restart=on-failure`, `RestartSec=5`. | Unit file syntactically valid (`systemd-analyze verify`); environment file pattern documented; not auto-enabled (operator enables manually). | 0.2 pts | python-backend-engineer | sonnet | adaptive | DOC-003 |
+| DOC-004 | systemd unit file | Author `systemd/rf-serve.service` (or equivalent path). Unit runs `rf serve` as the node-host user with `RUNS_FRONTEND_LOOPBACK_API=true` and `RF_SERVE_TOKEN` sourced from an environment file. Include `Restart=on-failure`, `RestartSec=5`. | Unit file syntactically valid (`systemd-analyze verify`); environment file pattern documented; not auto-enabled (operator enables manually). | 0.2 pts | python-backend-engineer | sonnet | adaptive | DOC-003 |
 | DOC-005 | Design-spec promotion: `runs-loopback-api.md` | Update `docs/project_plans/design-specs/runs-loopback-api.md`: set `maturity: promoted`, `prd_ref: docs/project_plans/PRDs/features/runs-loopback-api-v1.md`. Annotate the deferred item DEF-03 (fs-watch hot-reload) in a `## Deferred (v2)` section. Append spec path to `deferred_items_spec_refs` in this plan's frontmatter. | `maturity: promoted`, `prd_ref` set, deferred fs-watch annotated; `deferred_items_spec_refs` updated. | 0.1 pts | documentation-writer | haiku | adaptive | DOC-001 |
 | DOC-006 | Design-spec promotion: `runs-auth-lan.md` + deferred auth modes | Update `docs/project_plans/design-specs/runs-auth-lan.md`: set `maturity: promoted`, `prd_ref: docs/project_plans/PRDs/features/runs-loopback-api-v1.md`. Annotate deferred items DEF-01 (mTLS) and DEF-02 (SSH-tunnel) in a `## Deferred (v2)` section with rationale and promotion trigger. Append spec path to `deferred_items_spec_refs` in this plan's frontmatter. | `maturity: promoted`, `prd_ref` set; mTLS and SSH-tunnel deferred sections annotated with rationale and promotion condition; `deferred_items_spec_refs` updated. | 0.1 pts | documentation-writer | haiku | adaptive | DOC-001 |
 | DOC-007 | Plan frontmatter finalization | Set `status: completed`, populate `commit_refs`, `files_affected`, `deferred_items_spec_refs` (three design spec paths), `updated` date in this plan's frontmatter. | Plan frontmatter reflects completed state; all three deferred spec refs present. | 0.1 pts | documentation-writer | haiku | adaptive | DOC-005, DOC-006 |
@@ -552,14 +552,14 @@ Run tests under venv: `./.venv/bin/python -m pytest tests/test_serve_*.py` (per 
 ### Operational Metrics
 
 - `rf serve` documented in README with loopback and LAN examples
-- systemd unit file authored for agentic-nuc deployment
+- systemd unit file authored for node-host deployment
 - Both design specs promoted with deferred-item annotations
 
 ---
 
 ## Post-Implementation
 
-- Monitor `rf serve` error logs on agentic-nuc for unexpected 500s after first real deployment
+- Monitor `rf serve` error logs on node-host for unexpected 500s after first real deployment
 - Watch for port `7432` conflicts if new services are added to `agentic-node/SERVICES.md`
 - Trigger DEF-03 (fs-watch cache) promotion if run corpus exceeds ~500 runs or operator reports latency
 

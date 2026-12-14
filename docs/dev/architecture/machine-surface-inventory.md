@@ -88,7 +88,7 @@ table lists all 7 — it supersedes the implementation-plan task table's stale c
       command group, then from 27/5/4 by itt-burndown-0926's re-measurement (node_01M3FKQYK8CPRBVS99B067TXNH),
       which caught `rf attribution validate` (array-root), `assertion_backfill`'s incidental
       field-echo match, four more `_stamp()`-routed sites added since, and the previously-uncounted
-      workspace-migrate linkage-file write, see row 2; then 31 -> 33 by ica-burndown-1004
+      workspace-migrate linkage-file write, see row 2; then 31 -> 33 by burndown-1004
       (node_01M24QWV6W45KKDHNYFWEZTMZ7) stamping the `rf run set-visibility`/`set-workspace`
       repair verbs), a
       live `export_run()` presence+value smoke test, and live CLI/`verify`/API presence+value smoke

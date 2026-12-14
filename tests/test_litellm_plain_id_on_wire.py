@@ -1,10 +1,10 @@
-"""TEST-002 (E2-P3) — plain-id-on-wire enforcement for the ICA ``complete()`` path.
+"""TEST-002 (E2-P3) — plain-id-on-wire enforcement for the gateway ``complete()`` path.
 
 Invariant (R2, FR-15)
 ---------------------
 A ``[1m]`` context suffix is a Claude-Code *client-side* hint; a raw
-LiteLLM/HTTP caller that sends the literal ``claude-sonnet-5[1m]`` to ICA gets
-HTTP 401 (``team_model_access_denied``). So the in-process completion path must
+LiteLLM/HTTP caller that sends the literal ``claude-sonnet-5[1m]`` to gateway gets
+an HTTP 4xx (unknown model). So the in-process completion path must
 put the **plain** model id on the wire, prefixed only by ``openai/`` (which
 forces litellm's OpenAI-compatible chat client against ``api_base``). This
 module proves no ``[1m]``-suffixed id ever reaches the raw ``litellm.completion``
@@ -12,10 +12,10 @@ call, at two levels:
 
 1. **Config level** — no ``model`` in ``config/model_profiles.yaml`` carries a
    ``[1m]`` suffix (a suffix planted there would propagate to the wire).
-2. **Wire level** — driving ``complete()`` for every ICA profile, the wired
+2. **Wire level** — driving ``complete()`` for every gateway profile, the wired
    ``model`` kwarg is exactly ``openai/<plain-id>`` and contains no ``[1m]``.
 
-``_EXPECTED_IDS`` is the allowlist of plain wire model ids the ICA lane may send
+``_EXPECTED_IDS`` is the allowlist of plain wire model ids the gateway lane may send
 (the E2-P3 "add the new provider id to _EXPECTED_IDS" obligation — the adapter's
 own registry id ``litellm_router`` is already covered by
 ``tests/test_adapters.py::_EXPECTED_IDS``).
@@ -34,10 +34,10 @@ from research_foundry.adapters.litellm_router import LiteLLMRouterAdapter
 from research_foundry.config import FoundryConfig
 from research_foundry.paths import FoundryPaths
 
-_ICA_KEY_VAR = "RF_LLM_API_KEY"
-_ICA_KEY_VALUE = "rf-secret-value-0002"
+_GATEWAY_KEY_VAR = "RF_LLM_API_KEY"
+_GATEWAY_KEY_VALUE = "rf-secret-value-0002"
 
-# Plain wire model ids the ICA lane is allowed to place on the wire (openai/<id>).
+# Plain wire model ids the gateway lane is allowed to place on the wire (openai/<id>).
 # Sourced from config/model_profiles.yaml — all plain, never a [1m] suffix.
 _EXPECTED_IDS = {
     "claude-haiku-4-5",
@@ -46,8 +46,8 @@ _EXPECTED_IDS = {
     "claude-opus-4-8",
 }
 
-# ICA-lane profiles that resolve to an ICA provider (all profiles in the config).
-_ICA_PROFILES = [
+# gateway-lane profiles that resolve to a gateway provider (all profiles in the config).
+_GATEWAY_PROFILES = [
     "rf_extract_free",
     "rf_extract_cheap",
     "rf_verify_balanced",
@@ -91,7 +91,7 @@ def test_litellm_router_registered_in_adapters_allowlist() -> None:
 
 def test_no_model_profile_id_carries_a_1m_suffix(tmp_foundry) -> None:
     """Config-level: no profile model id carries a ``[1m]`` suffix (which would
-    propagate onto the wire and 401 the ICA lane)."""
+    propagate onto the wire and 401 the gateway lane)."""
     pairs = _all_profile_model_ids(tmp_foundry)
     assert pairs, "expected at least one profile model id in the fixture config"
     offenders = [(p, m) for (p, m) in pairs if "[1m]" in m]
@@ -106,9 +106,9 @@ def test_no_model_profile_id_carries_a_1m_suffix(tmp_foundry) -> None:
         )
 
 
-@pytest.mark.parametrize("profile", _ICA_PROFILES)
+@pytest.mark.parametrize("profile", _GATEWAY_PROFILES)
 def test_wire_model_is_openai_prefixed_plain_id(tmp_foundry, profile: str) -> None:
-    """Wire-level: for each ICA profile the wired model is ``openai/<plain-id>``
+    """Wire-level: for each gateway profile the wired model is ``openai/<plain-id>``
     with no ``[1m]`` suffix, and the plain id is in the allowlist."""
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
@@ -119,7 +119,7 @@ def test_wire_model_is_openai_prefixed_plain_id(tmp_foundry, profile: str) -> No
             "ping",
             model_profile=profile,
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     assert result["degraded"] is False
@@ -150,7 +150,7 @@ def test_result_model_field_is_plain_not_suffixed(tmp_foundry) -> None:
             "ping",
             model_profile="rf_verify_balanced",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     assert "[1m]" not in str(result["model"])

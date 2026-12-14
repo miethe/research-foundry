@@ -1,14 +1,14 @@
-"""TEST-001 (E2-P3) — credential-isolation regression for the ICA ``complete()`` path.
+"""TEST-001 (E2-P3) — credential-isolation regression for the gateway ``complete()`` path.
 
 Mirrors the style of ``tests/security/test_credential_isolation_regression.py``:
 a load-bearing security regression that FAILS if the invariant is ever broken.
 
 Invariant (R3, FR-15, and E2-P1 LLM-003 credential-review obligation)
 ---------------------------------------------------------------------
-The in-process ICA completion path
+The in-process gateway completion path
 (:meth:`research_foundry.adapters.litellm_router.LiteLLMRouterAdapter.complete`)
 resolves its wire credential **exclusively** from ``RF_LLM_API_KEY`` (via
-``_PROVIDER_KEYS["ica"]``). It must **never** read ``ANTHROPIC_API_KEY`` or
+``_PROVIDER_KEYS["gateway"]``). It must **never** read ``ANTHROPIC_API_KEY`` or
 ``OPENAI_API_KEY`` — those point at the real-vendor APIs and are forbidden under
 Mode-D Gate #2. This module proves that with two independent, complementary
 tripwires:
@@ -39,8 +39,8 @@ import pytest
 
 from research_foundry.adapters.litellm_router import LiteLLMRouterAdapter
 
-_ICA_KEY_VAR = "RF_LLM_API_KEY"
-_ICA_KEY_VALUE = "rf-secret-value-0001"
+_GATEWAY_KEY_VAR = "RF_LLM_API_KEY"
+_GATEWAY_KEY_VALUE = "rf-secret-value-0001"
 _FORBIDDEN_VARS = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY")
 
 # Real-looking (but synthetic) poison values for the forbidden vendor vars.
@@ -80,16 +80,16 @@ def _fake_litellm() -> types.ModuleType:
     return mod
 
 
-def test_ica_complete_path_never_reads_vendor_key_env_vars(tmp_foundry) -> None:
+def test_gateway_complete_path_never_reads_vendor_key_env_vars(tmp_foundry) -> None:
     """TEST-001: driving the full live path, ANTHROPIC/OPENAI env vars are never read.
 
     The access tripwire records every ``env`` key touched by ``route()`` +
-    ``complete()``. For an all-ICA profile the only key that should be read is
+    ``complete()``. For an all-gateway profile the only key that should be read is
     ``RF_LLM_API_KEY``; the two forbidden vendor vars must be absent from the log.
     """
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
-    env = _RecordingEnv({_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"})
+    env = _RecordingEnv({_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"})
 
     with mock.patch.object(adapter, "available", return_value=True), mock.patch.dict(
         sys.modules, {"litellm": fake}
@@ -105,11 +105,11 @@ def test_ica_complete_path_never_reads_vendor_key_env_vars(tmp_foundry) -> None:
     # Hard invariant: neither forbidden vendor var was ever accessed.
     for var in _FORBIDDEN_VARS:
         assert var not in env.accessed, (
-            f"Forbidden vendor env var {var!r} was READ on the ICA completion path; "
+            f"Forbidden vendor env var {var!r} was READ on the gateway completion path; "
             f"access log = {env.accessed}"
         )
-    # Positive control: the ICA key WAS read (proves the tripwire is live).
-    assert _ICA_KEY_VAR in env.accessed, (
+    # Positive control: the gateway key WAS read (proves the tripwire is live).
+    assert _GATEWAY_KEY_VAR in env.accessed, (
         "RF_LLM_API_KEY was never read — the recording env is not on the path, "
         "so the negative assertion above would be vacuous"
     )
@@ -129,10 +129,10 @@ def test_vendor_keys_in_os_environ_never_reach_the_wire(
 
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
-    # env carries the poison AND the RF key; the ICA path must ignore the poison.
+    # env carries the poison AND the RF key; the gateway path must ignore the poison.
     env = {
-        _ICA_KEY_VAR: _ICA_KEY_VALUE,
-        "RF_ICA_API_BASE": "https://gateway.example.invalid/v1",
+        _GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE,
+        "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1",
         "ANTHROPIC_API_KEY": _POISON_ANTHROPIC,
         "OPENAI_API_KEY": _POISON_OPENAI,
     }
@@ -149,7 +149,7 @@ def test_vendor_keys_in_os_environ_never_reach_the_wire(
     kwargs = fake.completion.call_args.kwargs
 
     # The wire credential is the RF key — not either poison vendor value.
-    assert kwargs["api_key"] == _ICA_KEY_VALUE
+    assert kwargs["api_key"] == _GATEWAY_KEY_VALUE
 
     serialised = repr(kwargs)
     for poison in (_POISON_ANTHROPIC, _POISON_OPENAI):
@@ -176,7 +176,7 @@ def test_os_environ_is_not_mutated_by_the_completion_path(
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: _ICA_KEY_VALUE, "RF_ICA_API_BASE": "https://gateway.example.invalid/v1"},
+            env={_GATEWAY_KEY_VAR: _GATEWAY_KEY_VALUE, "RF_GATEWAY_API_BASE": "https://gateway.example.invalid/v1"},
         )
 
     # The ambient vendor vars are untouched (never-clobber contract).

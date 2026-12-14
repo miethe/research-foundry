@@ -174,7 +174,7 @@ class TestDisabledNonLoopbackRaisesAtAppCreate:
             tmp_path,
             provider=_PROVIDER_NONE,
             workspace_isolation_enforcement="disabled",
-            bind_host="10.42.10.76",
+            bind_host="10.0.0.5",
         )
         with pytest.raises(ValueError, match="non-loopback"):
             create_app(config)

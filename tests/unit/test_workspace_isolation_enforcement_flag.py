@@ -127,7 +127,7 @@ class TestResolveWorkspaceIsolationEnforced:
     def test_disabled_lan_ip_raises(self, tmp_path):
         """DISABLED + LAN-routable IP (not loopback) → also refused."""
         cfg = _make_config(
-            tmp_path, workspace_isolation_enforcement="disabled", bind_host="10.42.10.76"
+            tmp_path, workspace_isolation_enforcement="disabled", bind_host="10.0.0.5"
         )
         with pytest.raises(ValueError, match="non-loopback"):
-            cfg.resolve_workspace_isolation_enforced("none", "10.42.10.76")
+            cfg.resolve_workspace_isolation_enforced("none", "10.0.0.5")

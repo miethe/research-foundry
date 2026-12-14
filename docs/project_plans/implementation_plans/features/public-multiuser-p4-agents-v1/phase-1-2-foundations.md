@@ -65,7 +65,7 @@ Define the `ResearchAgentProvider` Protocol + registry (mirroring `adapters/base
 **Dependencies**: P4.1 complete + Mode-D Gate #1 logged
 **Isolation**: **worktree** (Mode D trigger — credential/secret-rotation infrastructure per the Isolation Decision Aid). Commit before returning; Opus integrates explicitly before P4.3 starts.
 **Assigned Subagent(s)**: python-backend-engineer (primary), backend-architect (secondary)
-**Agent Routing**: **MUST-stay, no ICA/Codex for implementation.** This is the crown-jewel security layer (SPIKE ADR-002). Codex gpt-5.5 is used only as a *read-only adversarial reviewer* in P4.7 (VAL-7.2), never here.
+**Agent Routing**: **MUST-stay, no gateway/Codex for implementation.** This is the crown-jewel security layer (SPIKE ADR-002). Codex gpt-5.5 is used only as a *read-only adversarial reviewer* in P4.7 (VAL-7.2), never here.
 
 ### Overview
 

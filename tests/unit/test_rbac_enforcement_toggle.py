@@ -135,7 +135,7 @@ class TestIsLoopback:
         assert _is_loopback("0.0.0.0") is False
 
     def test_lan_ip_not_loopback(self):
-        assert _is_loopback("10.42.10.76") is False
+        assert _is_loopback("10.0.0.5") is False
 
 
 class TestResolveRbacEnforced:
@@ -301,7 +301,7 @@ class TestScenarioD_DisabledNonLoopbackRefused:
             tmp_path,
             provider="none",
             rbac_enforcement="disabled",
-            bind_host="10.42.10.76",
+            bind_host="10.0.0.5",
         )
         with pytest.raises((ValueError, RuntimeError)):
             create_app(config)
@@ -376,7 +376,7 @@ class TestAuthNoneNonLoopbackCLIGate:
         with pytest.raises(ValueError):
             _validate_nonloopback_bind(
                 config,
-                effective_bind_host="10.42.10.76",
+                effective_bind_host="10.0.0.5",
                 effective_auth_mode="none",
                 env={},
             )

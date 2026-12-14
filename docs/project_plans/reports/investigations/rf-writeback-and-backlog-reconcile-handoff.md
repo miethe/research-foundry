@@ -36,7 +36,7 @@ any project's work graph** — they had to be harvested by hand. Two RF-side def
 This handoff scopes both as discrete, bounded fixes. They are independent; do **Gap 1 first** (it
 stops the bleeding — future runs self-harvest), then **Gap 2** (it repairs traceability drift).
 
-All paths below are relative to `/Users/miethe/dev/homelab/development/research-foundry`. The CLI is
+All paths below are relative to `.`. The CLI is
 registered flat in `src/research_foundry/cli_commands.py::register(app)`.
 
 ---

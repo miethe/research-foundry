@@ -229,7 +229,7 @@ class TestRunsRouterSweep:
 
         Was 1 (POST /runs, http-run-launch-endpoint contract) until dfaa593
         (feat(api): governed RF stage driver — drive endpoint + stage
-        receipts + ICA turn accounting) added POST /runs/{run_id}/drive,
+        receipts + gateway turn accounting) added POST /runs/{run_id}/drive,
         gated via the same _RBAC_RUN_LAUNCH Depends(require_role(...)) — see
         the RBAC-005/RBAC-901 audit comment in runs.py for the up-to-date
         route inventory.

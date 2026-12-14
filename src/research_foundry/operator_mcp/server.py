@@ -162,7 +162,7 @@ wrapper) only trades this bypass class for the `__self__`/`_inner` bypass
 class `knowledge_mcp/registry.py`'s own docstring already rejected a
 wrapper to avoid.
 
-**Unknown top-level tool arguments (M2 fix cycle 1, F1.4/ICA E2 -- claim
+**Unknown top-level tool arguments (M2 fix cycle 1, F1.4/gateway E2 -- claim
 correction).** Every tool's ADVERTISED `list_tools()` schema declares
 `additionalProperties: false` (D4, `_close_input_schema`) -- but this is
 advisory to a well-behaved client, not a runtime rejection this module
@@ -494,7 +494,7 @@ def _required_input_payload_keys(kind: str) -> frozenset[str]:
     **invoke_kwargs)` raises a raw `TypeError: invoke_X() missing 1
     required keyword-only argument: 'Y'`.
 
-    M3 pre-gate fix cycle, ICA-M3-1: this is the SAME `TypeError` ->
+    M3 pre-gate fix cycle, gateway-M3-1: this is the SAME `TypeError` ->
     `internal_error` misreporting class the M3 delta's own `job.status`
     fix (F1.3/TERRA-4's `confirmation_record`/`presented_token` gate,
     immediately above in `_make_operation_tool`) closed for exactly ONE
@@ -758,7 +758,7 @@ def build_server(paths: FoundryPaths | None = None) -> Any:
 
             missing_keys = _required_input_payload_keys(kind) - set(payload)
             if missing_keys:
-                # M3 pre-gate fix cycle, ICA-M3-1: a caller that omits a
+                # M3 pre-gate fix cycle, gateway-M3-1: a caller that omits a
                 # kind-specific required `input_payload` key (e.g.
                 # `writeback.preview` without `targets`, `run.plan` without
                 # `intent_id`) previously reached `adapter.invoke(

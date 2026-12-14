@@ -7,7 +7,7 @@ Vite + React SPA for browsing Research Foundry runs.
 ### Mode A — Static (default)
 
 Pre-exported run data served from `public/data/`.  No backend required.  Used
-for the default deployment on agentic-nuc (`http://10.42.10.76:3030`).
+for the default deployment on node-host (`http://<node-host>:3030`).
 
 Build and serve:
 
@@ -95,7 +95,7 @@ VITE_RUNS_FRONTEND_LOOPBACK_API=true \
 # Uses the viewer's same-origin /api proxy.
 ```
 
-**LAN exposure (agentic-nuc, auth_mode=token):**
+**LAN exposure (node-host, auth_mode=token):**
 
 ```sh
 # On the server — start with LAN bind and token auth:

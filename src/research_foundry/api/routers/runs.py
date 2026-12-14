@@ -617,7 +617,7 @@ def launch_run_endpoint(
 class DriveRunRequest(BaseModel):
     """Body for POST /api/runs/{run_id}/drive."""
 
-    llm_legs: Literal["none", "ica"] = "none"
+    llm_legs: Literal["none", "gateway"] = "none"
 
 
 @router.post("/runs/{run_id}/drive", summary="Drive a planned run through the swarm spine")
@@ -630,7 +630,7 @@ def drive_run_endpoint(
 ) -> dict[str, Any]:
     """Thin wrapper over :func:`swarm_drive.drive_run` — drives one step of
 
-    the deterministic (or ICA leg-emit) swarm spine for an already-planned
+    the deterministic (or gateway leg-emit) swarm spine for an already-planned
     run. See ``swarm_drive.drive_run`` for the actual pipeline; this route
     performs no logic of its own beyond error mapping + audit.
     """

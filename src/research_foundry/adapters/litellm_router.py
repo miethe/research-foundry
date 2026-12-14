@@ -49,7 +49,7 @@ def _resolve_api_base(value: Any, env: dict[str, str]) -> str | None:
 # it live. Used only to *prefer* a reachable provider when keys exist; absence
 # never fails routing (we fall back to the first preferred entry).
 #
-# ``ica`` is the IBM ICA gateway (OpenAI-compatible chat-completions), the default
+# ``gateway`` is the OpenAI-compatible model gateway (OpenAI-compatible chat-completions), the default
 # agentic-node model lane. It carries a dedicated ``RF_LLM_API_KEY`` (never the
 # real-vendor ``ANTHROPIC_API_KEY``/``OPENAI_API_KEY`` — those are forbidden under
 # Mode-D Gate #2) and a per-entry ``api_base``. Mapping it here (rather than
@@ -61,7 +61,7 @@ _PROVIDER_KEYS = {
     "openai": "OPENAI_API_KEY",
     "google": "GEMINI_API_KEY",
     "openrouter": "OPENROUTER_API_KEY",
-    "ica": "RF_LLM_API_KEY",  # IBM ICA gateway (OpenAI-compatible); api_base per entry
+    "gateway": "RF_LLM_API_KEY",  # OpenAI-compatible model gateway (OpenAI-compatible); api_base per entry
     "ollama": None,  # local; no key required
 }
 
@@ -128,7 +128,7 @@ class LiteLLMRouterAdapter(BaseAdapter):
             "model_profile": model_profile,
             "provider": selected.get("provider"),
             "model": selected.get("model"),
-            # ``api_base`` (e.g. the ICA gateway) propagates to the consumer so a
+            # ``api_base`` (e.g. the model gateway) propagates to the consumer so a
             # downstream completion — or the out-of-band swarm reading the routing
             # decision — targets the right OpenAI-compatible endpoint. None for
             # direct-vendor providers that use the SDK default base.
@@ -181,10 +181,10 @@ class LiteLLMRouterAdapter(BaseAdapter):
         ------------------------------------------
         The live wire call fires **only** when *all three* hold:
 
-        1. the routing decision selects ``provider == "ica"`` (the only
+        1. the routing decision selects ``provider == "gateway"`` (the only
            OpenAI-compatible lane wired for a raw completion here);
         2. :meth:`available` is True (``litellm`` importable in this env); and
-        3. the ICA key — resolved **exclusively** via ``_PROVIDER_KEYS["ica"]``
+        3. the gateway key — resolved **exclusively** via ``_PROVIDER_KEYS["gateway"]``
            (``RF_LLM_API_KEY``), *never* ``ANTHROPIC_API_KEY``/``OPENAI_API_KEY``
            — is present in ``env``.
 
@@ -204,7 +204,7 @@ class LiteLLMRouterAdapter(BaseAdapter):
           ``openai/`` prefix only forces litellm's OpenAI-compatible chat client
           against ``api_base``; a ``[1m]`` suffix is **never** appended (it 401s
           a raw caller);
-        * no ``anthropic``/``openai`` litellm provider entry is created for ICA
+        * no ``anthropic``/``openai`` litellm provider entry is created for gateway
           (that would read the real-vendor keys — a Gate #2 violation).
 
         Structured output — forced tool-call, never ``response_format`` (OQ-4, R5/R6)
@@ -231,9 +231,9 @@ class LiteLLMRouterAdapter(BaseAdapter):
         passing ``tools`` + ``tool_choice`` (OpenAI-compatible forced function
         call) straight through to ``litellm.completion``. This method **never**
         sets ``response_format`` and there is **no** ``output_config`` /
-        ``output_config.format`` key on the wire: ICA's OpenAI-compatible chat
+        ``output_config.format`` key on the wire: the gateway's OpenAI-compatible chat
         endpoint honours forced tool-calls but not JSON-mode ``response_format``
-        (R5/R6), and ``output_config.format`` is an ICA-native field that is
+        (R5/R6), and ``output_config.format`` is a gateway-native field that is
         dropped on the OpenAI-compatible path. Callers that need a schema pass
         ``tools``/``tool_choice``; this adapter forwards them verbatim and adds
         no alternate structured-output channel.
@@ -253,7 +253,7 @@ class LiteLLMRouterAdapter(BaseAdapter):
 
         The check builds a :class:`~research_foundry.services.governance.GuardContext`
         from the caller-supplied ``sensitivity``/``profile``/``run_id`` and the
-        *routed* ``provider`` (not a hardcoded ``"ica"``), so a future non-ICA
+        *routed* ``provider`` (not a hardcoded ``"gateway"``), so a future non-gateway
         routing decision is evaluated honestly too. Rule
         ``no_work_sensitive_to_unapproved_provider`` (severity ``block``,
         governance.py ~L283-297) fires whenever ``sensitivity`` is
@@ -307,10 +307,10 @@ class LiteLLMRouterAdapter(BaseAdapter):
         model = decision.get("model")
         api_base = decision.get("api_base")
 
-        # ICA key comes ONLY from RF_LLM_API_KEY, resolved via the provider→key
+        # gateway key comes ONLY from RF_LLM_API_KEY, resolved via the provider→key
         # map — the completion path never names ANTHROPIC_API_KEY/OPENAI_API_KEY.
-        ica_key_var = _PROVIDER_KEYS["ica"]
-        ica_key = env.get(ica_key_var) if ica_key_var else None
+        gateway_key_var = _PROVIDER_KEYS["gateway"]
+        gateway_key = env.get(gateway_key_var) if gateway_key_var else None
 
         base = {
             "model_profile": model_profile,
@@ -345,18 +345,18 @@ class LiteLLMRouterAdapter(BaseAdapter):
                 "violations": [v.rule_id for v in guard_result.violations],
             }
 
-        can_fire = provider == "ica" and self.available() and bool(ica_key) and bool(api_base)
+        can_fire = provider == "gateway" and self.available() and bool(gateway_key) and bool(api_base)
         if not can_fire:
-            if provider != "ica":
-                reason = "non_ica_provider_completion_unsupported"
+            if provider != "gateway":
+                reason = "non_gateway_provider_completion_unsupported"
             elif not self.available():
                 reason = "litellm_unavailable"
-            elif not ica_key:
-                reason = "no_ica_key"
+            elif not gateway_key:
+                reason = "no_gateway_key"
             else:
-                # An ICA entry without a resolved endpoint must never fall
-                # through to the SDK default base with the ICA key.
-                reason = "no_ica_api_base"
+                # A gateway entry without a resolved endpoint must never fall
+                # through to the SDK default base with the gateway key.
+                reason = "no_gateway_api_base"
             return {**base, "degraded": True, "reason": reason}
 
         # --- Live path (dark until Gate #2 + key; never reached offline) -------
@@ -367,7 +367,7 @@ class LiteLLMRouterAdapter(BaseAdapter):
             call_kwargs: dict[str, Any] = {
                 "model": wire_model,
                 "api_base": api_base,
-                "api_key": ica_key,
+                "api_key": gateway_key,
                 "messages": messages or [{"role": "user", "content": prompt}],
             }
             if temperature is None:

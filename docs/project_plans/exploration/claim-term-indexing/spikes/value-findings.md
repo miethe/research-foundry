@@ -71,7 +71,7 @@ that a term/usage-role pass would key off deterministically (e.g. "CBC" appearin
 block ⇒ usage-role `threshold`), without needing any new extraction step. The pediatric-anemia-site
 repo itself (out of scope per charter) is [model-knowledge, unverified]: I have prior exposure to it as
 a sibling project under active build (multiple worktrees named `evidence-foundry-*`,
-`wave0-ep*-*`, `multi-bundle-conversion-*` under `~/dev/homelab/development/pediatric-anemia-site`),
+`wave0-ep*-*`, `multi-bundle-conversion-*` under `<workspace>/pediatric-anemia-site`),
 consistent with an actively-growing bundle count, but I did not open that repo for this leg.
 
 ## User Segments + Frequency

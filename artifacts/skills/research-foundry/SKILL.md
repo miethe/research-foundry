@@ -11,13 +11,13 @@ Operate through the `rf` CLI. Each pipeline step has a subagent posture and a de
 
 ## Shared node instance (prefer for shared reads + launch)
 
-A persistent RF instance runs on the agentic node (`rocket-fedora`, `10.42.10.76`) — **prefer it over a local file workspace** for shared reads and for launching runs, so every agent sees one corpus.
+A persistent RF instance runs on the agentic node (`node-host`, `<node-host>`) — **prefer it over a local file workspace** for shared reads and for launching runs, so every agent sees one corpus.
 
-- **API:** `http://10.42.10.76:7432` — base path `/api`, health at `/health`.
+- **API:** `http://<node-host>:7432` — base path `/api`, health at `/health`.
 - **Auth:** `Authorization: Bearer $RF_TOKEN_AGENT` (owner token). Source it from `~/.config/research-foundry/serve.env` (mirrored on the laptop): `set -a; . ~/.config/research-foundry/serve.env; set +a`.
 - **Read:** `GET /api/runs`, `/api/runs/{run_id}`, `/api/runs/{run_id}/claims`, `/api/reports`, `/api/catalog`, `/api/audit`.
 - **Launch over HTTP:** `POST /api/runs` — body has exactly one of `text` | `intent_id`, plus optional `sensitivity`/`depth`/`audience`/`tags`/`project`; owner/admin token required; returns `201` + `run_id`. It **scaffolds + registers** the run (capture→triage→plan) — it does NOT drive the discovery swarm; continue the loop via the on-node `rf` CLI or agent-jobs.
-- **Viewer:** runs-viewer UI at `http://10.42.10.76:3030` (live — reflects the API, not static fixtures).
+- **Viewer:** runs-viewer UI at `http://<node-host>:3030` (live — reflects the API, not static fixtures).
 - **Visibility:** the node serves fully open (`--sensitivity-threshold client_sensitive`) — nothing is redacted (single-user trusted LAN).
 - **Local CLI scope:** the local `rf` CLI operates on the **local file workspace only** (no remote-target seam). Use the HTTP API above to read/launch against the shared node; use the local CLI for local-only runs or when SSH'd onto the node.
 

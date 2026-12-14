@@ -362,10 +362,10 @@ graph LR
 | Phase | Title | Estimate | Target Subagent(s) | Model(s) | Notes |
 |-------|-------|----------|--------------------|----------|-------|
 | P4.1 | Job model + `ResearchAgentProvider` port | 3 pts | backend-architect, python-backend-engineer | sonnet (extended) | MUST-stay; contract design. No provider impl. |
-| P4.2 | Credential isolation + firewall (Mode D) | 5 pts | python-backend-engineer, backend-architect | sonnet (extended) | **MUST-stay, no ICA/Codex.** Worktree isolation. Mode-D Gate #1 at entry. |
+| P4.2 | Credential isolation + firewall (Mode D) | 5 pts | python-backend-engineer, backend-architect | sonnet (extended) | **MUST-stay, no gateway/Codex.** Worktree isolation. Mode-D Gate #1 at entry. |
 | P4.3 | First provider adapter (`claude_agent_sdk`) e2e | 3 pts | python-backend-engineer | sonnet (adaptive) | MUST-stay. Mode-D Gate #2 before real keys. |
-| P4.4 | Agent-job APIs + event streaming + acceptance | 4 pts | python-backend-engineer | sonnet (adaptive) + **ICA Sonnet 4.6** (bounded endpoints, behind review gate) | Write-path (accept) stays MUST-stay. |
-| P4.5 | Frontend `/agents` route | 4 pts | ui-engineer-enhanced | sonnet (adaptive) + **ICA Sonnet 4.6** (job-list/event-log subcomponents, behind review gate) | Launch form/gates stay on primary (governance-visible UI). |
+| P4.4 | Agent-job APIs + event streaming + acceptance | 4 pts | python-backend-engineer | sonnet (adaptive) + **gateway Sonnet 4.6** (bounded endpoints, behind review gate) | Write-path (accept) stays MUST-stay. |
+| P4.5 | Frontend `/agents` route | 4 pts | ui-engineer-enhanced | sonnet (adaptive) + **gateway Sonnet 4.6** (job-list/event-log subcomponents, behind review gate) | Launch form/gates stay on primary (governance-visible UI). |
 | P4.6 | Second provider adapter (`openai_agents`) | 2 pts | python-backend-engineer, backend-architect | sonnet (adaptive) | Reuses P4.3 pattern; no new isolation code. **Loopback-only until P5.2+P5.3 green — hard exposure gate, see below.** |
 | P4.7 | Testing, benchmark, docs | 3 pts | python-backend-engineer, documentation-writer | sonnet (adaptive) / haiku (docs) + **Codex gpt-5.5** (read-only adversarial review) | Mode-D Gates #3/#4. |
 | **Total** | — | **24 pts** | — | — | — |
@@ -463,9 +463,9 @@ A phase is not "complete" until its reviewer(s) pass it. Silent reviewers (`kare
 Phase-level `model`/`effort` defaults live in this plan's `wave_plan.phases[]` frontmatter; per-task `Model`/`Effort` (and, where offload applies, `Provider`) columns in the phase files override those defaults. Canonical vocabulary: `.claude/skills/planning/references/multi-model-guidance.md`.
 
 **Offload waves (locked, verbatim from decisions block):**
-- **ICA Sonnet 4.6** (`~/ica-claude.sh`, `claude-sonnet-4-6[1m]`) takes P4.4's bounded, contract-clear endpoints and P4.5's job-list/event-log subcomponents — both **behind a `task-completion-validator` gate**. Pipe long prompts via stdin (ICA gotcha, per P2/P3 precedent); give the FE delegate the mockup + AppShell nav pattern.
+- **gateway Sonnet 4.6** (`the leg runner`, `claude-sonnet-4-6[1m]`) takes P4.4's bounded, contract-clear endpoints and P4.5's job-list/event-log subcomponents — both **behind a `task-completion-validator` gate**. Pipe long prompts via stdin (gateway gotcha, per P2/P3 precedent); give the FE delegate the mockup + AppShell nav pattern.
 - **Codex gpt-5.5** (`codex exec`, read-only sandbox): adversarial review of the credential firewall (P4.2 design, exercised in P4.7 task VAL-7.2) + final-plan review. Never used for Mode-D implementation.
-- **MUST-stay on Claude subscription (no ICA/Codex for implementation)**: P4.1, P4.2, P4.3, P4.6 — contract design, credentials, and both provider adapters.
+- **MUST-stay on Claude subscription (no gateway/Codex for implementation)**: P4.1, P4.2, P4.3, P4.6 — contract design, credentials, and both provider adapters.
 
 ## Resource Requirements
 

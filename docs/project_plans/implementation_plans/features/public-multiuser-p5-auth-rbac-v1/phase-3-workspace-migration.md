@@ -68,12 +68,12 @@ files_affected:
 
 # Phase 3: Workspace Isolation + Migration
 
-> ## ⚠️ MODE D — MUST-STAY — NO ICA/CODEX OFFLOAD, EVER
+> ## ⚠️ MODE D — MUST-STAY — NO gateway/CODEX OFFLOAD, EVER
 >
 > This is the **single most sensitive phase in the 46-point P5 plan**: an **irreversible data
 > migration** that flips `workspace_id`/`created_by` from unenforced forward-compat columns
 > (P2/P3 decision D12) into a live authorization boundary. Every task in this phase runs on
-> **Claude Sonnet, `sonnet` / `extended` effort, on the Anthropic subscription only** — never ICA
+> **Claude Sonnet, `sonnet` / `extended` effort, on the Anthropic subscription only** — never gateway
 > Sonnet 4.6, never Codex, never any offload path, at any point, for any sub-task. This is one of
 > only three phases in the whole plan requiring a **mid-feature `karen` review** (the other two are
 > P5.6 and P5.9), and the only phase with a **human sign-off gate that blocks enforcement**, not
@@ -168,7 +168,7 @@ naive reading of FR-7 suggests, and materially change the risk profile of each s
 | **Total** | — | — | — | **6 pts** | — | — | — | — |
 
 **Model Selection Guidance**: Every task in this phase is Claude Sonnet, `extended` effort, on the
-Anthropic subscription. No `nano-banana-pro`/`gemini`/Codex/ICA routing applies anywhere in this
+Anthropic subscription. No `nano-banana-pro`/`gemini`/Codex/gateway routing applies anywhere in this
 phase — see the Mode D banner above.
 
 ---

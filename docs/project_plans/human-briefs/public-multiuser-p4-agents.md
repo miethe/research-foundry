@@ -137,7 +137,7 @@ Ran per `.claude/skills/planning/references/estimation-heuristics.md` H1–H6. B
 
 ## 7. What to Watch For
 
-- **ICA delegate gotchas** (per P2/P3 precedent, confirmed in that handoff doc): pipe long prompts via stdin, pin `[1m]` aliases, watch turn caps. Applies to P4.4's API-4.2/API-4.3 and P4.5's UI-5.5/UI-5.6 offload waves.
+- **gateway delegate gotchas** (per P2/P3 precedent, confirmed in that handoff doc): pipe long prompts via stdin, pin `[1m]` aliases, watch turn caps. Applies to P4.4's API-4.2/API-4.3 and P4.5's UI-5.5/UI-5.6 offload waves.
 - **Silent-reviewer trap**: `karen` returning only an `idle_notification` is never a pass — this bit a prior RF execution (see memory: `dev-execute-plan-phase-owner-gap`). Re-invoke and demand an explicit verdict at all 3 `karen` gates (P4.2, P4.5, P4.7).
 - **Mode-D gate logging discipline**: all 4 gates must be logged with who/when/what-reviewed *at the time*, not reconstructed after the fact. If a gate gets skipped under delegation pressure, the phase is not actually complete regardless of what the task-completion-validator says about the code.
 - **Worktree merge-back for P4.2**: don't let the credential-isolation worktree branch sit unintegrated across a session boundary — explicit merge before P4.3 starts, per the git-workflow rule.

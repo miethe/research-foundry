@@ -109,7 +109,7 @@ Disabled tabs erode trust in the viewer as a complete tool. The operator sees pl
 
 ### Architectural Context
 
-The viewer is a **read-only React SPA** at `frontend/runs-viewer`, deployed LAN-only at `10.42.10.76:3030`. Data flows from a static export: `prebuild-static-data.mjs` runs `rf run export --all`, producing `public/data/<id>/run.json` + `public/data/index.json`; Vite bundles it. `client.ts` supports an optional loopback API but is not required for these tabs. New screens register in `app/routes.tsx`; the nav entry is enabled in `AppShell.tsx NAV_ITEMS`.
+The viewer is a **read-only React SPA** at `frontend/runs-viewer`, deployed LAN-only at `<node-host>:3030`. Data flows from a static export: `prebuild-static-data.mjs` runs `rf run export --all`, producing `public/data/<id>/run.json` + `public/data/index.json`; Vite bundles it. `client.ts` supports an optional loopback API but is not required for these tabs. New screens register in `app/routes.tsx`; the nav entry is enabled in `AppShell.tsx NAV_ITEMS`.
 
 ---
 

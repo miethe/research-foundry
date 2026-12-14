@@ -21,7 +21,7 @@ Coverage maps to the SD-001..SD-007 task table:
 * SD-004 — a fixture run reaches ``status_derived == "bundle_written"``; a
   telemetry-push failure never blocks the drive.
 * SD-005 — resume-at-first-missing-artifact; a completed re-run is a no-op.
-* SD-006 — ``--llm-legs ica`` fails loudly; the CLI ``drive`` path reaches
+* SD-006 — ``--llm-legs gateway`` fails loudly; the CLI ``drive`` path reaches
   ``bundle_written`` end-to-end in ``tmp_foundry``.
 """
 
@@ -566,25 +566,25 @@ def test_cli_drive_json_output(tmp_foundry, tmp_path):
     assert '"status_derived": "bundle_written"' in out.output
 
 
-def test_cli_drive_ica_emits_bundle(tmp_foundry):
+def test_cli_drive_gateway_emits_bundle(tmp_foundry):
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
     # Pre-seed empty source_candidates so discovery is a fully offline no-op.
     dump_yaml({"source_candidates": []}, rp.source_candidates)
 
-    out = _invoke(["swarm", "drive", run_id, "--llm-legs", "ica"], tmp_foundry.root)
+    out = _invoke(["swarm", "drive", run_id, "--llm-legs", "gateway"], tmp_foundry.root)
     assert out.exit_code == 0, out.output
     assert "awaiting_legs" in out.output
     assert "leg-request bundle" in out.output
     assert (rp.run / "leg_requests.yaml").exists()
 
 
-def test_cli_drive_ica_json(tmp_foundry):
+def test_cli_drive_gateway_json(tmp_foundry):
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
     dump_yaml({"source_candidates": []}, rp.source_candidates)
 
-    out = _invoke(["swarm", "drive", run_id, "--llm-legs", "ica", "--json"], tmp_foundry.root)
+    out = _invoke(["swarm", "drive", run_id, "--llm-legs", "gateway", "--json"], tmp_foundry.root)
     assert out.exit_code == 0, out.output
     assert '"status_derived": "awaiting_legs"' in out.output
     assert '"leg_bundle"' in out.output
@@ -685,11 +685,11 @@ def test_cli_swarm_run_dry_run_valid_adapters_still_all_shown_as_would_run(tmp_f
 
 
 # ---------------------------------------------------------------------------
-# SD-008 — --llm-legs ica emits a well-formed leg-request bundle (SEAM-001)
+# SD-008 — --llm-legs gateway emits a well-formed leg-request bundle (SEAM-001)
 # ---------------------------------------------------------------------------
 
 
-def test_ica_emit_bundle_shape_and_fences(tmp_foundry, monkeypatch):
+def test_gateway_emit_bundle_shape_and_fences(tmp_foundry, monkeypatch):
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
 
@@ -717,12 +717,12 @@ def test_ica_emit_bundle_shape_and_fences(tmp_foundry, monkeypatch):
 
     monkeypatch.setattr(governance, "redact_payload", _spy)
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers=providers)
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers=providers)
 
     # Terminal state = awaiting_legs, bundle returned in DriveState.
     assert isinstance(state, DriveState)
     assert state.status_derived == "awaiting_legs"
-    assert state.llm_legs == "ica"
+    assert state.llm_legs == "gateway"
     assert state.bundle_path is None
     assert state.leg_bundle is not None
 
@@ -760,7 +760,7 @@ def test_ica_emit_bundle_shape_and_fences(tmp_foundry, monkeypatch):
     assert cm["depends_on"] == ["carding-1", "carding-2"]
 
     # Emitted bundle routed through governance.redact_payload (D5).
-    assert seen, "ica emit bypassed governance.redact_payload"
+    assert seen, "gateway emit bypassed governance.redact_payload"
 
     # Written to a run artifact, and the on-disk copy matches.
     leg_path = rp.run / "leg_requests.yaml"
@@ -770,14 +770,14 @@ def test_ica_emit_bundle_shape_and_fences(tmp_foundry, monkeypatch):
     assert len([leg for leg in disk["legs"] if leg["leg_type"] == "carding"]) == 2
 
 
-def test_ica_emit_no_sources_still_emits_bundle(tmp_foundry):
+def test_gateway_emit_no_sources_still_emits_bundle(tmp_foundry):
     """Never a silent no-op: zero sources still emits a claim_map leg."""
 
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
 
     # providers={} → no discovery provider dispatched → zero candidates.
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={})
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers={})
 
     assert state.status_derived == "awaiting_legs"
     legs = state.leg_bundle["legs"]
@@ -822,7 +822,7 @@ def test_safety_instruction_covers_source_derived_fields():
     assert "tool_input" in si
 
 
-def test_ica_emit_sanitizes_attacker_derived_metadata(tmp_foundry):
+def test_gateway_emit_sanitizes_attacker_derived_metadata(tmp_foundry):
     """A2 (end-to-end): a malicious source title never rides the emitted leg
     unfenced/unsanitized in source_ref or tool_input."""
 
@@ -839,7 +839,7 @@ def test_ica_emit_sanitizes_attacker_derived_metadata(tmp_foundry):
     ]
     providers = {"searxng": _FakeSearxProvider(hits)}
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers=providers)
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers=providers)
 
     carding = [
         leg for leg in state.leg_bundle["legs"]
@@ -853,8 +853,8 @@ def test_ica_emit_sanitizes_attacker_derived_metadata(tmp_foundry):
     assert carding[0]["tool_input"]["title"] == title
 
 
-def test_ica_emit_blocked_for_work_sensitive(tmp_foundry):
-    """The ica emit path is gated by the same sensitivity guard as `none`."""
+def test_gateway_emit_blocked_for_work_sensitive(tmp_foundry):
+    """The gateway emit path is gated by the same sensitivity guard as `none`."""
 
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
@@ -863,13 +863,13 @@ def test_ica_emit_blocked_for_work_sensitive(tmp_foundry):
     dump_yaml(meta, rp.run_yaml)
 
     with pytest.raises(SensitivityBlocked):
-        drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={})
+        drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers={})
 
     # Nothing emitted before the guard.
     assert not (rp.run / "leg_requests.yaml").exists()
 
 
-def test_ica_emit_roster_drift_blocks_before_emit(tmp_foundry):
+def test_gateway_emit_roster_drift_blocks_before_emit(tmp_foundry):
     run_id = _planned_run(tmp_foundry)
     rp = tmp_foundry.run_paths(run_id)
     plan = load_yaml(rp.swarm_plan)
@@ -877,12 +877,12 @@ def test_ica_emit_roster_drift_blocks_before_emit(tmp_foundry):
     dump_yaml(plan, rp.swarm_plan)
 
     with pytest.raises(RosterSchemaError):
-        drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={})
+        drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers={})
     assert not (rp.run / "leg_requests.yaml").exists()
 
 
 # ---------------------------------------------------------------------------
-# Option A phase 2 — per-stage receipts + measured cost/ICA turn accounting
+# Option A phase 2 — per-stage receipts + measured cost/gateway turn accounting
 # ---------------------------------------------------------------------------
 
 
@@ -929,9 +929,9 @@ def test_stage_receipts_on_fixture_run(tmp_foundry, tmp_path):
         assert rec["turns_source"] == "deterministic_zero_model_calls"
         assert rec["artifact_digest"] is not None
         assert rec["artifact_digest"].startswith("sha256:")
-    assert state.ica_turns["measured"] is True
-    assert state.ica_turns["total"] == 0
-    assert state.ica_turns["source"] == "deterministic: no ICA legs emitted"
+    assert state.gateway_turns["measured"] is True
+    assert state.gateway_turns["total"] == 0
+    assert state.gateway_turns["source"] == "deterministic: no gateway legs emitted"
 
 
 def test_stage_receipts_empty_on_noop_rerun(tmp_foundry, tmp_path):
@@ -946,10 +946,10 @@ def test_stage_receipts_empty_on_noop_rerun(tmp_foundry, tmp_path):
     assert second.stage_receipts == ()
 
 
-def test_stage_receipts_on_ica_emit_path(tmp_foundry):
+def test_stage_receipts_on_gateway_emit_path(tmp_foundry):
     run_id = _planned_run(tmp_foundry)
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={})
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers={})
 
     assert state.status_derived == "awaiting_legs"
     stages = [rec["stage"] for rec in state.stage_receipts]
@@ -957,10 +957,10 @@ def test_stage_receipts_on_ica_emit_path(tmp_foundry):
     assert "discovery" in stages
     assert "emit_legs" in stages
     expected_turns = {"measured": False, "total": None, "source": "awaiting_legs"}
-    assert state.ica_turns == expected_turns
+    assert state.gateway_turns == expected_turns
 
 
-def test_ica_turns_measured_from_leg_receipts(tmp_foundry, tmp_path):
+def test_gateway_turns_measured_from_leg_receipts(tmp_foundry, tmp_path):
     run_id = _planned_run(tmp_foundry)
     _seed_evidence(tmp_foundry, run_id, tmp_path)
     rp = tmp_foundry.run_paths(run_id)
@@ -978,12 +978,12 @@ def test_ica_turns_measured_from_leg_receipts(tmp_foundry, tmp_path):
     dump_yaml(receipts_doc, rp.run / "leg_receipts.yaml")
 
     second = drive_run(run_id, llm_legs="none", paths=tmp_foundry, providers={})
-    assert second.ica_turns["measured"] is True
-    assert second.ica_turns["total"] == 12
-    assert second.ica_turns["source"] == "leg_receipts.yaml"
+    assert second.gateway_turns["measured"] is True
+    assert second.gateway_turns["total"] == 12
+    assert second.gateway_turns["source"] == "leg_receipts.yaml"
 
 
-def test_ica_turns_malformed_leg_receipts_never_raises(tmp_foundry, tmp_path):
+def test_gateway_turns_malformed_leg_receipts_never_raises(tmp_foundry, tmp_path):
     run_id = _planned_run(tmp_foundry)
     _seed_evidence(tmp_foundry, run_id, tmp_path)
     rp = tmp_foundry.run_paths(run_id)
@@ -1001,9 +1001,9 @@ def test_ica_turns_malformed_leg_receipts_never_raises(tmp_foundry, tmp_path):
     dump_yaml(receipts_doc, rp.run / "leg_receipts.yaml")
 
     second = drive_run(run_id, llm_legs="none", paths=tmp_foundry, providers={})
-    assert second.ica_turns["measured"] is False
-    assert second.ica_turns["total"] is None
-    assert second.ica_turns["source"] == "leg_receipts.yaml malformed"
+    assert second.gateway_turns["measured"] is False
+    assert second.gateway_turns["total"] is None
+    assert second.gateway_turns["source"] == "leg_receipts.yaml malformed"
 
 
 def test_budget_abort_carries_receipts_and_measured_cost(tmp_foundry):
@@ -1033,9 +1033,9 @@ def test_drivestate_to_dict_is_json_serializable(tmp_foundry, tmp_path):
     json.dumps(state.to_dict())  # must not raise
 
 
-def test_ica_turns_partial_leg_receipts_is_unmeasured(tmp_path):
+def test_gateway_turns_partial_leg_receipts_is_unmeasured(tmp_path):
     """Lead review: a receipt file missing an emitted leg must not read as measured."""
-    from research_foundry.services.swarm_drive import _ica_turns
+    from research_foundry.services.swarm_drive import _gateway_turns
     from research_foundry.yamlio import dump_yaml
 
     run_dir = tmp_path / "runs" / "rf_run_partial"
@@ -1049,7 +1049,15 @@ def test_ica_turns_partial_leg_receipts_is_unmeasured(tmp_path):
     class _RP:
         run = run_dir
 
-    out = _ica_turns(_RP(), "none")
+    out = _gateway_turns(_RP(), "none")
     assert out["measured"] is False
     assert out["missing_legs"] == ["claim-map"]
     assert out["partial_total"] == 3
+
+
+def test_legacy_leg_alias_normalizes_to_gateway(tmp_foundry):
+    """The pre-rename leg-mode spelling is accepted and recorded as ``gateway``."""
+
+    run_id = _planned_run(tmp_foundry)
+    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={})
+    assert state.llm_legs == "gateway"

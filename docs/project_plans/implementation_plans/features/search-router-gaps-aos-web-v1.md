@@ -171,7 +171,7 @@ deliverable** — the free aos-web/SearXNG discovery lane. P4 (monitoring/repo-s
 ## 2. Wave 1 — aos-web/SearXNG free discovery lane  (node_01KX…; 4 ACs)
 
 **Seam (from recon — authoritative):**
-- `aos-web` script: `/Users/miethe/dev/homelab/development/agentic_meta_dev/infra/agentic-node/scripts/aos-web`.
+- `aos-web` script: `<workspace>/agentic_meta_dev/infra/agentic-node/scripts/aos-web`.
   `aos-web search "<q>" --n N --json` → dumps **raw upstream SearXNG JSON verbatim** (top-level
   `results: [...]`, each with `title`, `url`, `content`, plus SearXNG extras `engine`/`score`/etc.),
   **unfenced**. `aos-web fetch <url> --max-chars N` → plain extracted text **wrapped** in

@@ -258,7 +258,7 @@ implements the exact `GET /catalog/items/{id}` binding OQ-1 resolves to.
 ### AC-7: Observed live payload
 
 Ran the runtime smoke against the **live `rf serve` on the agentic node's LAN loopback service**
-(`http://10.42.10.76:7432`, `research-foundry-api.service` — same `catalog.py`/`reports.py` code as
+(`http://<node-host>:7432`, `research-foundry-api.service` — same `catalog.py`/`reports.py` code as
 this worktree; a purely local `rf serve` could not be stood up quickly against real catalog data in
 this worktree, and starting one from scratch with synthetic data would not have exercised the real
 contract any better). This is a read-only diagnostic call made directly from my shell, not part of

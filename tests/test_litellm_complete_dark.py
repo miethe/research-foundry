@@ -1,7 +1,7 @@
 """E2-P1 — offline/dark tests for ``LiteLLMRouterAdapter.complete()``.
 
 These prove the DARK gate (D3, FR-13, R2/R3/R6): the live wire call fires only
-when *all three* of {provider==ica, available(), RF_LLM_API_KEY present} hold.
+when *all three* of {provider==gateway, available(), RF_LLM_API_KEY present} hold.
 In the default offline env ``litellm`` is absent, so ``available() is False`` and
 ``complete()`` returns ``degraded=True`` with zero live calls — verified here by
 asserting a mocked ``litellm.completion`` is never invoked.
@@ -18,9 +18,9 @@ import unittest.mock as mock
 
 from research_foundry.adapters.litellm_router import LiteLLMRouterAdapter
 
-# rf_extract_cheap's first preferred entry is provider=ica (see model_profiles.yaml).
-_ICA_KEY_VAR = "RF_LLM_API_KEY"
-_ICA_BASE_VAR = "RF_ICA_API_BASE"
+# rf_extract_cheap's first preferred entry is provider=gateway (see model_profiles.yaml).
+_GATEWAY_KEY_VAR = "RF_LLM_API_KEY"
+_GATEWAY_BASE_VAR = "RF_GATEWAY_API_BASE"
 _TEST_BASE = "https://gateway.example.invalid/v1"
 
 
@@ -49,7 +49,7 @@ def test_default_env_is_dark_and_degraded(tmp_foundry) -> None:
 
     assert result["degraded"] is True
     assert result["text"] is None
-    assert result["reason"] in {"litellm_unavailable", "no_ica_key"}
+    assert result["reason"] in {"litellm_unavailable", "no_gateway_key"}
 
 
 def test_no_live_call_when_litellm_unavailable(tmp_foundry) -> None:
@@ -67,7 +67,7 @@ def test_no_live_call_when_litellm_unavailable(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value"},
+            env={_GATEWAY_KEY_VAR: "rf-secret-value"},
         )
 
     assert result["degraded"] is True
@@ -76,7 +76,7 @@ def test_no_live_call_when_litellm_unavailable(tmp_foundry) -> None:
 
 
 def test_no_live_call_when_key_absent(tmp_foundry) -> None:
-    """provider==ica + available() but NO RF_LLM_API_KEY → degraded, no fire."""
+    """provider==gateway + available() but NO RF_LLM_API_KEY → degraded, no fire."""
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
     with mock.patch.object(adapter, "available", return_value=True), mock.patch.dict(
@@ -87,19 +87,19 @@ def test_no_live_call_when_key_absent(tmp_foundry) -> None:
         )
 
     assert result["degraded"] is True
-    assert result["reason"] == "no_ica_key"
-    assert result["provider"] == "ica"
+    assert result["reason"] == "no_gateway_key"
+    assert result["provider"] == "gateway"
     fake.completion.assert_not_called()
 
 
-def test_non_ica_provider_is_unsupported(tmp_foundry) -> None:
-    """A non-ICA routing decision never attempts a completion (unsupported lane)."""
+def test_non_gateway_provider_is_unsupported(tmp_foundry) -> None:
+    """A non-gateway routing decision never attempts a completion (unsupported lane)."""
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
     with mock.patch.object(adapter, "available", return_value=True), mock.patch.dict(
         sys.modules, {"litellm": fake}
     ):
-        # Force the decision to a non-ica provider.
+        # Force the decision to a non-gateway provider.
         with mock.patch.object(
             adapter,
             "route",
@@ -113,7 +113,7 @@ def test_non_ica_provider_is_unsupported(tmp_foundry) -> None:
             result = adapter.complete("ping", paths=tmp_foundry, env={"ANY": "x"})
 
     assert result["degraded"] is True
-    assert result["reason"] == "non_ica_provider_completion_unsupported"
+    assert result["reason"] == "non_gateway_provider_completion_unsupported"
     fake.completion.assert_not_called()
 
 
@@ -138,7 +138,7 @@ def test_live_path_fires_only_when_all_gates_open(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value", _ICA_BASE_VAR: _TEST_BASE},
+            env={_GATEWAY_KEY_VAR: "rf-secret-value", _GATEWAY_BASE_VAR: _TEST_BASE},
         )
 
     fake.completion.assert_called_once()
@@ -153,8 +153,8 @@ def test_live_path_fires_only_when_all_gates_open(tmp_foundry) -> None:
 
 
 def test_no_live_call_when_api_base_unresolved(tmp_foundry) -> None:
-    """Key present and litellm available, but ${RF_ICA_API_BASE} unset → stays dark;
-    the ICA key is never sent to the SDK default base."""
+    """Key present and litellm available, but ${RF_GATEWAY_API_BASE} unset → stays dark;
+    the gateway key is never sent to the SDK default base."""
     adapter = LiteLLMRouterAdapter()
     fake = _fake_litellm()
     with mock.patch.object(adapter, "available", return_value=True), mock.patch.dict(
@@ -164,9 +164,9 @@ def test_no_live_call_when_api_base_unresolved(tmp_foundry) -> None:
             "ping",
             model_profile="rf_extract_cheap",
             paths=tmp_foundry,
-            env={_ICA_KEY_VAR: "rf-secret-value"},
+            env={_GATEWAY_KEY_VAR: "rf-secret-value"},
         )
 
     assert result["degraded"] is True
-    assert result["reason"] == "no_ica_api_base"
+    assert result["reason"] == "no_gateway_api_base"
     fake.completion.assert_not_called()

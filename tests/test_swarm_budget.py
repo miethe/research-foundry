@@ -6,8 +6,8 @@ Every test here is fully offline and makes **zero** model/network calls:
   abort is deterministic without a wall-clock sleep;
 * the cost breach is driven with an injected fake discovery provider carrying a
   nonzero ``estimated_cost_usd`` (no network);
-* the ICA turn-cap + one-leg-per-source assertions read the emitted leg-request
-  bundle (``--llm-legs ica`` — also zero model calls in rf).
+* the gateway turn-cap + one-leg-per-source assertions read the emitted leg-request
+  bundle (``--llm-legs gateway`` — also zero model calls in rf).
 
 Coverage maps to the SCHED-002 (rf side) contract:
 
@@ -15,7 +15,7 @@ Coverage maps to the SCHED-002 (rf side) contract:
   ``writebacks/budget_abort.yaml`` record + terminal ``status_derived ==
   "budget_exceeded"`` (never silently stuck).
 * ``swarm_plan.budget.max_cost_usd`` breach -> same clean abort.
-* the emitted ICA leg-request bundle carries the per-leg turn-cap ceiling.
+* the emitted gateway leg-request bundle carries the per-leg turn-cap ceiling.
 * carding is strictly one leg per discovered source.
 """
 
@@ -242,15 +242,15 @@ def test_cost_budget_breach_aborts_cleanly(tmp_foundry):
     assert abort["limit"] == 0.01
 
 
-def test_ica_path_cost_breach_aborts_before_emit(tmp_foundry):
-    """The ICA emit path is gated by the same budget guard as `none`."""
+def test_gateway_path_cost_breach_aborts_before_emit(tmp_foundry):
+    """The gateway emit path is gated by the same budget guard as `none`."""
 
     run_id = _planned_run(tmp_foundry)
     _set_budget(tmp_foundry, run_id, max_runtime_minutes=60, max_cost_usd=0.01)
     rp = tmp_foundry.run_paths(run_id)
 
     providers = {"searxng": _CostlySearxProvider(cost_usd=5.0)}
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers=providers)
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers=providers)
 
     assert state.status_derived == "budget_exceeded"
     assert state.aborted is True
@@ -293,7 +293,7 @@ def test_absent_budget_is_unbounded(tmp_foundry, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# ICA turn-cap constraint emitted in the leg-request bundle
+# gateway turn-cap constraint emitted in the leg-request bundle
 # ---------------------------------------------------------------------------
 
 
@@ -305,11 +305,11 @@ def test_turn_cap_constraint_in_emitted_bundle(tmp_foundry):
     ]
     providers = {"searxng": _FakeSearxProvider(hits)}
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers=providers)
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers=providers)
 
     assert state.status_derived == "awaiting_legs"
     b = state.leg_bundle
-    ceiling = swarm_drive._ICA_TURN_CAP_CEILING
+    ceiling = swarm_drive._GATEWAY_TURN_CAP_CEILING
     # Band ceiling is within the 100–120 turns/leg contract.
     assert 100 <= ceiling <= 120
     # Bundle-level cap present.
@@ -339,7 +339,7 @@ def test_carding_one_leg_per_source(tmp_foundry):
     ]
     providers = {"searxng": _FakeSearxProvider(hits)}
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers=providers)
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers=providers)
 
     legs = state.leg_bundle["legs"]
     carding = [leg for leg in legs if leg["leg_type"] == swarm_drive._LEG_CARDING]
@@ -372,7 +372,7 @@ def test_carding_skips_sources_without_locator(tmp_foundry):
         rp.source_candidates,
     )
 
-    state = drive_run(run_id, llm_legs="ica", paths=tmp_foundry, providers={})
+    state = drive_run(run_id, llm_legs="gateway", paths=tmp_foundry, providers={})
 
     carding = [
         leg for leg in state.leg_bundle["legs"]
