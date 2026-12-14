@@ -1,13 +1,15 @@
 """GPT Researcher adapter — research discovery (spec §13.1).
 
-Real mode (when ``gpt_researcher`` is importable and a key is present) runs a
-broad web scan and returns cited findings. GPT Researcher's output is *never*
-the final Research Foundry report — it is source discovery + draft input that
-still flows through the claim ledger.
+Real mode is NOT implemented: :meth:`GPTResearcherAdapter.run` always returns
+the degraded stub, whether or not the ``gpt_researcher`` package is importable.
+GPT Researcher's output would never be the final Research Foundry report — it
+is source discovery + draft input that still flows through the claim ledger.
 
-Degraded (default) mode performs no network calls: it turns the research
-brief's questions into deterministically-labeled ``source_candidates`` so the
-pipeline can complete and is testable with no API keys.
+The stub performs no network calls: it turns the research brief's questions
+into deterministically-labeled ``source_candidates`` so the pipeline can
+complete and is testable with no API keys. Real, keyless web discovery is the
+Search Router's ``free_discovery`` (SearXNG) lane: ``rf search <query> --mode
+free_discovery`` or ``rf swarm drive <run>`` (node_01M9B9R3HX5M0D5F2SPV52N7ES).
 """
 
 from __future__ import annotations
@@ -53,6 +55,17 @@ def _questions_from_request(request: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+#: Where real (web) discovery lives; printed whenever discovery is a stub.
+#: ``rf swarm drive`` resumes off ``source_candidates.yaml``, so it only runs
+#: SearXNG discovery for a planned run that ``rf swarm run`` has not touched.
+REAL_DISCOVERY_HINT = (
+    "for real web discovery use `rf search <query> --mode free_discovery` "
+    "(then `rf ingest <url> --run <run> --fetch`), or `rf swarm drive <run>` on a "
+    "freshly planned run (keyless SearXNG lane; drive skips discovery once "
+    "source_candidates.yaml exists)"
+)
+
+
 class GPTResearcherAdapter(BaseAdapter):
     """Wraps GPT Researcher for broad source discovery."""
 
@@ -60,11 +73,10 @@ class GPTResearcherAdapter(BaseAdapter):
     requires = ("gpt_researcher",)
 
     def run(self, request: dict[str, Any]) -> AdapterResult:
-        if not self.available():
-            return self._degraded(request)
-        return self._degraded(request, note="gpt_researcher present but real mode is opt-in")
+        # No real mode exists, installed package or not: always the stub.
+        return self._degraded(request)
 
-    def _degraded(self, request: dict[str, Any], *, note: str | None = None) -> AdapterResult:
+    def _degraded(self, request: dict[str, Any]) -> AdapterResult:
         questions = _questions_from_request(request)
         candidates: list[dict[str, Any]] = []
         for idx, q in enumerate(questions, start=1):
@@ -86,13 +98,12 @@ class GPTResearcherAdapter(BaseAdapter):
                 }
             )
         notes = [
-            "gpt_researcher unavailable: derived source_candidates from brief "
-            "questions without network access"
+            "gpt_researcher stub (this adapter has no real mode): derived "
+            "source_candidates from brief questions without network access",
+            REAL_DISCOVERY_HINT,
         ]
         if not candidates:
             notes.append("no research questions in request; returned empty candidate set")
-        if note:
-            notes.append(note)
         return AdapterResult(
             adapter=self.id,
             degraded=True,
@@ -103,4 +114,4 @@ class GPTResearcherAdapter(BaseAdapter):
 
 register(GPTResearcherAdapter())
 
-__all__ = ["GPTResearcherAdapter"]
+__all__ = ["GPTResearcherAdapter", "REAL_DISCOVERY_HINT"]
