@@ -151,6 +151,13 @@ class _FakeSearxProvider:
         return ProviderResult(provider=self.id, role="extraction", status="skipped")
 
 
+class _OfflineIntentTree:
+    """Deterministic unavailable HITL client for offline drive tests."""
+
+    def available(self) -> bool:
+        return False
+
+
 class _RecordingJobService:
     """Wraps a real ``AgentJobService`` and records tool-call names (SD-003)."""
 
@@ -513,14 +520,27 @@ def test_rerun_completed_run_is_noop(tmp_foundry, tmp_path):
     run_id = _planned_run(tmp_foundry)
     _seed_evidence(tmp_foundry, run_id, tmp_path)
 
-    first = drive_run(run_id, llm_legs="none", paths=tmp_foundry, providers={})
+    offline_intenttree = _OfflineIntentTree()
+    first = drive_run(
+        run_id,
+        llm_legs="none",
+        paths=tmp_foundry,
+        providers={},
+        intenttree_client=offline_intenttree,
+    )
     assert first.status_derived == "bundle_written"
 
     # Snapshot mtimes of every run artifact, then re-drive.
     rp = tmp_foundry.run_paths(run_id)
     before = {p: p.stat().st_mtime_ns for p in rp.run.rglob("*") if p.is_file()}
 
-    second = drive_run(run_id, llm_legs="none", paths=tmp_foundry, providers={})
+    second = drive_run(
+        run_id,
+        llm_legs="none",
+        paths=tmp_foundry,
+        providers={},
+        intenttree_client=offline_intenttree,
+    )
     assert second.status_derived == "bundle_written"
     assert second.steps_run == ()  # pure no-op
 

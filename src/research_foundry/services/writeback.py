@@ -2227,6 +2227,20 @@ def _hitl_gate(
         request_id = str(receipt["request_id"])
 
     if request_id is None:
+        # Do not materialize a proposal or persist an intent receipt when the
+        # HITL service is already known to be offline. A failed request_create
+        # is retryable, so an offline attempt must leave no durable state that
+        # makes a completed deterministic drive observably write to disk.
+        if not it_client.available():
+            return GovernedWritebackResult(
+                run_id=run_id,
+                bundle_id=bundle_ident,
+                writeback_id=writeback_id,
+                status="skipped_unavailable",
+                emitted=False,
+                requires_review=True,
+            )
+
         # Render the proposed (requires_review) note so the reviewer sees it.
         _render_meatywiki(
             rp,

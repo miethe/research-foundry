@@ -141,6 +141,9 @@ class _MockIntentTree:
         self.rejected: list[str] = []
         self._status: dict[str, str] = {}
 
+    def available(self) -> bool:
+        return self.create_ok
+
     def request_create(
         self, *, node_id=None, kind, title, body="", artifacts=None, sensitivity=None
     ):
@@ -347,6 +350,24 @@ def test_verify_failed_reject_seals_without_writeback(tmp_foundry, tmp_path):
     assert res.status == "hitl_rejected_sealed"
     assert res.emitted is False
     assert mw.posts == []  # sealed without writeback
+
+
+def test_unavailable_hitl_writeback_leaves_no_artifacts(tmp_foundry, tmp_path):
+    run_id = _planned_run(tmp_foundry, sensitivity="personal")
+    _seed_evidence(tmp_foundry, run_id, tmp_path)
+    _mark_verify_failed(tmp_foundry, run_id)
+    _drive_to_bundle(tmp_foundry, run_id)
+    rp = tmp_foundry.run_paths(run_id)
+    it = _MockIntentTree(create_ok=False)
+
+    result = governed_writeback(
+        run_id, paths=tmp_foundry, intenttree_client=it, poll_interval=0
+    )
+
+    assert result.status == "skipped_unavailable"
+    assert it.created == []
+    assert not (rp.writebacks / "meatywiki_intake_receipt.yaml").exists()
+    assert not (rp.writebacks / "meatywiki_writeback.md").exists()
 
 
 def test_offline_writeback_is_pure_noop(tmp_foundry, tmp_path):
