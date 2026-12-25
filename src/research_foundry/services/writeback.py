@@ -20,7 +20,7 @@ from typing import Any
 
 from ..config import FoundryConfig
 from ..errors import GovernanceError, RFError
-from ..frontmatter import dump_md, load_md
+from ..frontmatter import dump_md, join_frontmatter, load_md
 from ..ids import (
     bundle_id,
     meatywiki_writeback_id,
@@ -330,6 +330,14 @@ class WritebackResult:
     requires_review: bool
 
 
+def _dump_md_if_changed(front: dict[str, Any], body: str, path: Path) -> None:
+    """``dump_md``, but a file that already holds exactly this text is left untouched."""
+
+    if path.is_file() and path.read_bytes() == join_frontmatter(front, body).encode("utf-8"):
+        return
+    dump_md(front, body, path)
+
+
 def _render_meatywiki(
     rp,
     paths: FoundryPaths,
@@ -409,10 +417,10 @@ def _render_meatywiki(
     )
 
     target_write = dest if dest is not None else rp.meatywiki_writeback
-    dump_md(front, body, target_write)
+    _dump_md_if_changed(front, body, target_write)
     if not stage_only and not requires_review:
         mirror = paths.meatywiki / "sources" / f"{slug}.md"
-        dump_md(front, body, mirror)
+        _dump_md_if_changed(front, body, mirror)
     return target_write
 
 
@@ -1698,6 +1706,21 @@ def _write_receipt(rp, receipt: dict[str, Any], *, config: FoundryConfig | None 
     dump_yaml(safe, _writeback_receipt_path(rp))
 
 
+def _write_intent_receipt(rp, receipt: dict[str, Any], *, config: FoundryConfig | None = None) -> None:
+    """Persist a pre-network intent marker, unless the same marker is already on disk.
+
+    A retry after a failed call repeats an attempt that is already marked, so it
+    must not rewrite the file. ``intent_at`` is therefore the time of the FIRST
+    attempt with these values; a marker that differs in anything else is replaced.
+    """
+
+    prior = _load_writeback_receipt(rp)
+    marker = governance.redact_payload(receipt, config=config)
+    if {**prior, "intent_at": None} == {**marker, "intent_at": None}:
+        return
+    _write_receipt(rp, receipt, config=config)
+
+
 # A1 (governance review): the one irreversible hop (POST /api/intake/note) and the
 # HITL request_create must not be raced by two concurrent wakes, nor re-fired on a
 # crash between the network call and its receipt. This per-run advisory lock closes
@@ -2120,7 +2143,7 @@ def _auto_emit(
     reconciling = str(prior.get("status") or "") == "emit_pending" and (
         str(prior.get("writeback_id") or "") == writeback_id
     )
-    _write_receipt(
+    _write_intent_receipt(
         rp,
         {
             "writeback_id": writeback_id,
@@ -2278,7 +2301,7 @@ def _hitl_gate(
         # which only that later write persists). Closing that fully needs an
         # IntentTree-side idempotency key or a node request lookup (out of scope
         # here); the per-run lock still prevents the *concurrent-wake* duplicate.
-        _write_receipt(
+        _write_intent_receipt(
             rp,
             {
                 "writeback_id": writeback_id,
