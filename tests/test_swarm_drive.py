@@ -151,6 +151,32 @@ class _FakeSearxProvider:
         return ProviderResult(provider=self.id, role="extraction", status="skipped")
 
 
+class _OfflineIntentTree:
+    """Deterministic unavailable HITL client for offline drive tests."""
+
+    def available(self) -> bool:
+        return False
+
+
+class _MeatyWikiFailingPost:
+    """MeatyWiki client whose health check answers; ``post_note`` fails until told not to."""
+
+    def __init__(self) -> None:
+        self.post_ok = False
+        self.attempts = 0
+        self.notes: list[dict] = []
+
+    def available(self) -> bool:
+        return True
+
+    def post_note(self, payload):
+        self.attempts += 1
+        if not self.post_ok:
+            return None
+        self.notes.append(payload)
+        return {"note_id": f"note_{len(self.notes)}", "status": "written"}
+
+
 class _RecordingJobService:
     """Wraps a real ``AgentJobService`` and records tool-call names (SD-003)."""
 
@@ -513,19 +539,56 @@ def test_rerun_completed_run_is_noop(tmp_foundry, tmp_path):
     run_id = _planned_run(tmp_foundry)
     _seed_evidence(tmp_foundry, run_id, tmp_path)
 
-    first = drive_run(run_id, llm_legs="none", paths=tmp_foundry, providers={})
-    assert first.status_derived == "bundle_written"
-
-    # Snapshot mtimes of every run artifact, then re-drive.
+    # Both clients are injected, so this test can never reach a real MeatyWiki.
+    offline_intenttree = _OfflineIntentTree()
+    meatywiki = _MeatyWikiFailingPost()
     rp = tmp_foundry.run_paths(run_id)
-    before = {p: p.stat().st_mtime_ns for p in rp.run.rglob("*") if p.is_file()}
 
-    second = drive_run(run_id, llm_legs="none", paths=tmp_foundry, providers={})
+    def _drive() -> DriveState:
+        return drive_run(
+            run_id,
+            llm_legs="none",
+            paths=tmp_foundry,
+            providers={},
+            intenttree_client=offline_intenttree,
+            meatywiki_client=meatywiki,
+        )
+
+    def _snapshot() -> dict[Path, tuple[int, bytes]]:
+        return {
+            p: (p.stat().st_mtime_ns, p.read_bytes())
+            for root in (rp.run, tmp_foundry.meatywiki)
+            for p in root.rglob("*")
+            if p.is_file()
+        }
+
+    first = _drive()
+    assert first.status_derived == "bundle_written"
+    assert "writeback: skipped_unavailable" in first.notes
+    assert meatywiki.attempts == 1
+
+    # Snapshot every run artifact + the rendered notes, then re-drive.
+    before = _snapshot()
+
+    second = _drive()
     assert second.status_derived == "bundle_written"
     assert second.steps_run == ()  # pure no-op
+    assert meatywiki.attempts == 2  # the POST was retried, and failed again
+    assert before == _snapshot(), "re-running a completed run wrote to disk"
 
-    after = {p: p.stat().st_mtime_ns for p in rp.run.rglob("*") if p.is_file()}
-    assert before == after, "re-running a completed run wrote to disk"
+    # Once the POST works the pending note goes out, exactly once.
+    meatywiki.post_ok = True
+    third = _drive()
+    assert "writeback: written" in third.notes
+    receipt = load_yaml(rp.writebacks / "meatywiki_intake_receipt.yaml")
+    assert receipt["status"] == "written"
+    assert receipt["note_id"] == "note_1"
+
+    settled = _snapshot()
+    fourth = _drive()
+    assert "writeback: skipped_idempotent" in fourth.notes
+    assert len(meatywiki.notes) == 1
+    assert settled == _snapshot(), "re-running a written-back run wrote to disk"
 
 
 # ---------------------------------------------------------------------------

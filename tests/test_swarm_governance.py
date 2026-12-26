@@ -22,11 +22,14 @@ Coverage maps to the GOV task table:
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from research_foundry import ids
+from research_foundry.frontmatter import dump_md, load_md
 from research_foundry.paths import FoundryPaths
 from research_foundry.services import (
     extraction,
@@ -141,6 +144,9 @@ class _MockIntentTree:
         self.rejected: list[str] = []
         self._status: dict[str, str] = {}
 
+    def available(self) -> bool:
+        return self.create_ok
+
     def request_create(
         self, *, node_id=None, kind, title, body="", artifacts=None, sensitivity=None
     ):
@@ -180,14 +186,17 @@ class _MockIntentTree:
 class _MockMeatyWiki:
     """Mock MeatyWiki intake client (records every posted note)."""
 
-    def __init__(self, *, available: bool = True) -> None:
+    def __init__(self, *, available: bool = True, post_ok: bool = True) -> None:
         self._available = available
+        self.post_ok = post_ok
         self.posts: list[dict] = []
 
     def available(self, timeout: float = 2.0) -> bool:
         return self._available
 
     def post_note(self, payload):
+        if not self.post_ok:
+            return None
         self.posts.append(payload)
         return {"note_id": f"note_{len(self.posts)}", "status": "written"}
 
@@ -347,6 +356,24 @@ def test_verify_failed_reject_seals_without_writeback(tmp_foundry, tmp_path):
     assert res.status == "hitl_rejected_sealed"
     assert res.emitted is False
     assert mw.posts == []  # sealed without writeback
+
+
+def test_unavailable_hitl_writeback_leaves_no_artifacts(tmp_foundry, tmp_path):
+    run_id = _planned_run(tmp_foundry, sensitivity="personal")
+    _seed_evidence(tmp_foundry, run_id, tmp_path)
+    _mark_verify_failed(tmp_foundry, run_id)
+    _drive_to_bundle(tmp_foundry, run_id)
+    rp = tmp_foundry.run_paths(run_id)
+    it = _MockIntentTree(create_ok=False)
+
+    result = governed_writeback(
+        run_id, paths=tmp_foundry, intenttree_client=it, poll_interval=0
+    )
+
+    assert result.status == "skipped_unavailable"
+    assert it.created == []
+    assert not (rp.writebacks / "meatywiki_intake_receipt.yaml").exists()
+    assert not (rp.writebacks / "meatywiki_writeback.md").exists()
 
 
 def test_offline_writeback_is_pure_noop(tmp_foundry, tmp_path):
@@ -581,6 +608,169 @@ def test_intent_receipt_written_before_post(tmp_foundry, tmp_path):
     )
     assert res.status == "written"
     assert seen_status == ["emit_pending"]  # intent receipt preceded the POST
+
+
+def _snapshot(paths: FoundryPaths) -> dict[Path, tuple[int, bytes]]:
+    """Modification time + content of every file in the workspace."""
+
+    return {
+        p: (p.stat().st_mtime_ns, p.read_bytes()) for p in paths.root.rglob("*") if p.is_file()
+    }
+
+
+def _advance_clock() -> None:
+    """Move the pinned clock on, so a rewritten timestamp also shows in the content."""
+
+    later = ids.now() + timedelta(minutes=5)
+    ids.set_clock(lambda: later)
+
+
+def test_failed_post_retry_writes_nothing(tmp_foundry, tmp_path):
+    """Health answers but the POST fails: the first attempt leaves its marker, a
+    retry changes no file, and the emit that finally lands is marked reconciled."""
+
+    run_id = _planned_run(tmp_foundry, sensitivity="personal")
+    _seed_evidence(tmp_foundry, run_id, tmp_path)
+    _drive_to_bundle(tmp_foundry, run_id)
+    rp = tmp_foundry.run_paths(run_id)
+    mw = _MockMeatyWiki(post_ok=False)
+
+    def _attempt():
+        return governed_writeback(
+            run_id, paths=tmp_foundry, meatywiki_client=mw, poll_interval=0
+        )
+
+    assert _attempt().status == "skipped_unavailable"
+    assert writeback._load_writeback_receipt(rp)["status"] == "emit_pending"
+
+    before = _snapshot(tmp_foundry)
+    _advance_clock()
+    assert _attempt().status == "skipped_unavailable"
+    assert _snapshot(tmp_foundry) == before
+
+    mw.post_ok = True
+    assert _attempt().status == "written"
+    assert len(mw.posts) == 1
+    receipt = writeback._load_writeback_receipt(rp)
+    assert receipt["status"] == "written"
+    assert receipt["reconciled_from_pending"] is True
+
+
+@pytest.mark.parametrize("changed", ["ledger", "bundle", "sensitivity"])
+def test_change_after_pending_marker_is_rendered_anew(tmp_foundry, tmp_path, changed):
+    """An unchanged retry is a no-op, but new content never goes out as the old note."""
+
+    run_id = _planned_run(tmp_foundry, sensitivity="personal")
+    _seed_evidence(tmp_foundry, run_id, tmp_path)
+    _drive_to_bundle(tmp_foundry, run_id)
+    rp = tmp_foundry.run_paths(run_id)
+    mw = _MockMeatyWiki(post_ok=False)
+
+    governed_writeback(run_id, paths=tmp_foundry, meatywiki_client=mw, poll_interval=0)
+    old_note = rp.meatywiki_writeback.read_text(encoding="utf-8")
+
+    if changed == "ledger":
+        ledger = load_yaml(rp.claim_ledger)
+        supported = [c for c in ledger["claims"] if c["status"] == "supported"]
+        supported[0]["text"] = "Reworded after the failed attempt."
+        dump_yaml(ledger, rp.claim_ledger)
+    elif changed == "bundle":
+        bundle = load_yaml(rp.evidence_bundle)
+        bundle["id"] = f"{bundle['id']}_v2"
+        dump_yaml(bundle, rp.evidence_bundle)
+    else:
+        meta, body = load_md(rp.report_draft)
+        dump_md({**meta, "sensitivity": "public"}, body, rp.report_draft)
+
+    # Still failing: the marker on disk already describes the changed attempt.
+    _advance_clock()
+    governed_writeback(run_id, paths=tmp_foundry, meatywiki_client=mw, poll_interval=0)
+    marker = writeback._load_writeback_receipt(rp)
+    assert marker["status"] == "emit_pending"
+
+    mw.post_ok = True
+    res = governed_writeback(run_id, paths=tmp_foundry, meatywiki_client=mw, poll_interval=0)
+    assert res.status == "written"
+    assert len(mw.posts) == 1
+    new_note = rp.meatywiki_writeback.read_text(encoding="utf-8")
+    if changed == "ledger":
+        assert new_note != old_note
+        assert "Reworded after the failed attempt." in mw.posts[0]["body"]
+    elif changed == "bundle":
+        assert new_note != old_note
+        assert marker["bundle_id"].endswith("_v2")
+        assert mw.posts[0]["metadata"]["evidence_bundle_id"].endswith("_v2")
+    else:
+        assert marker["sensitivity"] == "public"
+        assert mw.posts[0]["metadata"]["sensitivity"] == "public"
+
+
+def test_pending_marker_does_not_bypass_review(tmp_foundry, tmp_path):
+    """A run that becomes work-sensitive after a failed POST goes to review, unsent."""
+
+    run_id = _planned_run(tmp_foundry, sensitivity="personal")
+    _seed_evidence(tmp_foundry, run_id, tmp_path)
+    _drive_to_bundle(tmp_foundry, run_id)
+    rp = tmp_foundry.run_paths(run_id)
+    mw = _MockMeatyWiki(post_ok=False)
+    governed_writeback(run_id, paths=tmp_foundry, meatywiki_client=mw, poll_interval=0)
+
+    meta, body = load_md(rp.report_draft)
+    dump_md({**meta, "sensitivity": "work_sensitive"}, body, rp.report_draft)
+    mw.post_ok = True
+    it = _MockIntentTree(resolve="pending")
+    res = governed_writeback(
+        run_id,
+        paths=tmp_foundry,
+        meatywiki_client=mw,
+        intenttree_client=it,
+        wait=False,
+        poll_interval=0,
+    )
+
+    assert res.status == "hitl_pending"
+    assert len(it.created) == 1
+    assert mw.posts == []
+    note, _ = load_md(rp.meatywiki_writeback)
+    assert note["status"] == "proposed"
+    assert note["approval"]["required"] is True
+
+
+def test_failed_review_request_retry_writes_nothing(tmp_foundry, tmp_path):
+    """Same rule at the review gate: the service answers but creating the request fails."""
+
+    class _CreateFails(_MockIntentTree):
+        def available(self) -> bool:
+            return True
+
+    run_id = _planned_run(tmp_foundry, sensitivity="personal")
+    _seed_evidence(tmp_foundry, run_id, tmp_path)
+    _mark_verify_failed(tmp_foundry, run_id)
+    rp = tmp_foundry.run_paths(run_id)
+    mw = _MockMeatyWiki()
+    it = _CreateFails(create_ok=False)
+
+    def _attempt():
+        return governed_writeback(
+            run_id,
+            paths=tmp_foundry,
+            meatywiki_client=mw,
+            intenttree_client=it,
+            poll_interval=0,
+        )
+
+    assert _attempt().status == "skipped_unavailable"
+    assert writeback._load_writeback_receipt(rp)["status"] == "hitl_intent"
+
+    before = _snapshot(tmp_foundry)
+    _advance_clock()
+    assert _attempt().status == "skipped_unavailable"
+    assert _snapshot(tmp_foundry) == before
+    assert mw.posts == []
+
+    it.create_ok = True
+    assert _attempt().status == "hitl_approved_written"
+    assert len(mw.posts) == 1
 
 
 def test_stale_writeback_lock_is_reclaimed(tmp_foundry, tmp_path):
